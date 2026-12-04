@@ -14,20 +14,19 @@
  * - If an admin user already exists, the script exits without making changes.
  * - Only creates a single admin user; subsequent runs are no-ops.
  *
+ * Password hashing uses bcryptjs (12 salt rounds), matching the auth system
+ * in apps/ai-institute/src/lib/api-auth.ts so the created account can log in.
+ *
  * Usage:
  *   ADMIN_EMAIL=founder@bhavya-foundation.org ADMIN_PASSWORD=<secure> \
  *     node apps/ai-institute/scripts/bootstrap-admin.mjs
  */
 
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { getReadWriteDatabase } from "../../../packages/database/src/registry";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_NAME = process.env.ADMIN_NAME || "Founder";
-
-const DB_PATH = process.env.DATABASE_PATH || "packages/database/data/bhavya.db";
 
 if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   console.error(
@@ -47,6 +46,9 @@ if (ADMIN_PASSWORD.length < 8) {
 }
 
 async function main() {
+  const bcrypt = await import("bcryptjs");
+  const passwordHash = await bcrypt.default.hash(ADMIN_PASSWORD, 12);
+
   const db = getReadWriteDatabase("ai-institute");
 
   try {
@@ -73,13 +75,6 @@ async function main() {
         "INFO: No users exist. Creating first user as admin.",
       );
       const crypto = await import("node:crypto");
-      const passwordHash = await crypto.subtle.digest(
-        "SHA-256",
-        new TextEncoder().encode(ADMIN_PASSWORD),
-      );
-      const hashHex = Array.from(new Uint8Array(passwordHash))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
 
       db.prepare(
         `INSERT INTO users (id, email, name, password_hash, role, provider, created_at, updated_at)
@@ -88,7 +83,7 @@ async function main() {
         crypto.randomUUID(),
         ADMIN_EMAIL,
         ADMIN_NAME,
-        hashHex,
+        passwordHash,
         "admin",
         "email",
       );
@@ -106,13 +101,6 @@ async function main() {
       "INFO: Users exist but no admin found. Creating admin user.",
     );
     const crypto = await import("node:crypto");
-    const passwordHash = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(ADMIN_PASSWORD),
-    );
-    const hashHex = Array.from(new Uint8Array(passwordHash))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
 
     db.prepare(
       `INSERT INTO users (id, email, name, password_hash, role, provider, created_at, updated_at)
@@ -121,7 +109,7 @@ async function main() {
       crypto.randomUUID(),
       ADMIN_EMAIL,
       ADMIN_NAME,
-      hashHex,
+      passwordHash,
       "admin",
       "email",
     );
@@ -141,4 +129,3 @@ async function main() {
 }
 
 main();
-
