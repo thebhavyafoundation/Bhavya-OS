@@ -167,4 +167,39 @@ None — these support existing infrastructure.
 
 **Critical blocker:** No admin user exists. `/os` is permanently inaccessible via self-registration. Founder must approve running the bootstrap script or calling the bootstrap endpoint to create the first admin account.
 
-**Next mission:** Create execution reports (§22) and continue with GitHub OS investigation (§6).
+---
+
+## Entry: 2026-12-04 — Task Contracts for Mission Control
+
+### Mission
+Integrate Phase 4.9 autonomous work into Mission Control task contract system.
+
+### Changes
+
+| File | Action | Description |
+|------|--------|-------------|
+| `.ai/tasks/contracts/TASK-009.json` | Created | Founder access bootstrap for /os (critical, requires founder approval) |
+| `.ai/tasks/contracts/TASK-010.json` | Created | Chief Control Loop for autonomous execution (high, depends on TASK-009) |
+| `.ai/tasks/contracts/TASK-011.json` | Created | Build identity endpoint for preview verification (medium, standalone) |
+| `.ai/tasks/graph.json` | Modified | Added TASK-009, TASK-010, TASK-011 nodes; TASK-010 depends on TASK-009 |
+
+### Next Mission
+Await founder approval for TASK-009 (bootstrap admin user). Without this, /os remains inaccessible. All other Phase 4.9 work is complete and committed.
+
+---
+
+## Summary
+
+| Milestone | Status |
+|-----------|--------|
+| §0 Baseline verification | COMPLETE |
+| §3 Founder access investigation | COMPLETE (gap identified, solution created, needs founder approval to activate) |
+| §4 Bhavya OS route mapping | COMPLETE |
+| §6 GitHub OS audit | COMPLETE |
+| §9 Chief control loop | COMPLETE (code written, committed) |
+| §22 Execution reports | COMPLETE (all 4 documents) |
+| Task contracts | COMPLETE (TASK-009, TASK-010, TASK-011 added) |
+
+**Critical blocker:** Founder approval needed to run bootstrap script and activate Founder access to /os.
+
+**Branch:** `feat/phase49-autonomous-execution` @ `e0dc6c3a` (ahead of master by 8 commits)
