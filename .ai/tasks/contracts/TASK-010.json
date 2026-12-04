@@ -1,0 +1,18 @@
+{
+  "id": "TASK-010",
+  "title": "Chief Control Loop for autonomous execution",
+  "status": "pending",
+  "priority": "high",
+  "goal": "Implement OBSERVE → INTERPRET → PRIORITIZE → PLAN → EXECUTE → TEST → REVIEW → RECONCILE → VERIFY → DOCUMENT → CONTINUE loop",
+  "inputs": ["TASK-009"],
+  "outputs": [
+    "apps/ai-institute/src/lib/control-loop.ts"
+  ],
+  "commands": [],
+  "validation": ["typecheck", "tests"],
+  "success": ["Control loop observes repo state, CI, deployment", "Creates Mission Control jobs for prioritized work"],
+  "capability": "autonomy",
+  "estimated_minutes": 60,
+  "requires_founders_approval": false,
+  "reason": "Code-only change; no production deployment"
+}

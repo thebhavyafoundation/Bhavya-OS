@@ -1,0 +1,21 @@
+{
+  "id": "TASK-011",
+  "title": "Build identity endpoint for preview verification",
+  "status": "pending",
+  "priority": "medium",
+  "goal": "Allow verification of which commit is serving on preview worker",
+  "inputs": ["GITHUB_SHA", "BUILD_TIME"],
+  "outputs": [
+    "apps/ai-institute/scripts/write-build-identity.mjs",
+    "apps/ai-institute/src/app/api/build-identity/route.ts",
+    "apps/ai-institute/src/lib/build-identity.ts",
+    "apps/ai-institute/src/lib/build-info.generated.ts"
+  ],
+  "commands": [],
+  "validation": ["typecheck", "tests"],
+  "success": ["GET /api/build-identity returns commit SHA", "Identity persists across preview deploys"],
+  "capability": "devops",
+  "estimated_minutes": 30,
+  "requires_founders_approval": false,
+  "reason": "Code-only change; no production deployment"
+}
