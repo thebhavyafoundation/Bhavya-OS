@@ -24,7 +24,7 @@
 ## Notes
 
 - PR #62 carries `scripts/build-with-retry.sh` — bounded retry for intermittent Google Fonts fetch failures during CI builds.
-- PR #71 changes production cache policy (`s-maxage=300`, `stale-while-revalidate=600`) per R-15/T-703 founder approval. Verified live on production.
+- PR #71 changes production cache policy (`s-maxage=300`, `stale-while-revalidate=600`) per R-15/T-703 founder approval.
 - PR #70 is stacked on #69 and merged after #69.
 - Production worker `bhavya-foundation` is live and serving with `Cache-Control: s-maxage=300, stale-while-revalidate=600` per R-15.
 - All 11 PRs (#61–#71) are now merged and deployed to production.
