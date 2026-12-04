@@ -1,4 +1,4 @@
-# Phase 4.8 — Release Log
+# BFAOS — Phase 4.8 — Release Log
 
 **Date:** 2026-11-19  
 **Branch:** `feat/phase48-controlled-release-execution`
@@ -23,9 +23,8 @@
 
 ## Notes
 
-- All 11 PRs (#61–#71) are merged and deployed to production.
 - PR #62 carries `scripts/build-with-retry.sh` — bounded retry for intermittent Google Fonts fetch.
-- PR #71 changes production cache policy to `s-maxage=300, stale-while-revalidate=600` (R-15/T-703 founder-approved).
-- PR #70 stacked on #69 and merged after #69.
-- Production worker `bhavya-foundation` is live and serving.
-- D-08 and D-09 remain founder-owned and are NOT implemented.
+- PR #71 changes production cache policy (`s-maxage=300`, `stale-while-revalidate=600`) per R-15/T-703 founder approval.
+- PR #70 is stacked on #69 and merged after #69.
+- Production worker `bhavya-foundation` is live and serving with `Cache-Control: s-maxage=300, stale-while-revalidate=600`.
+- D-08 and D-09 remain founder-controlled and are NOT implemented.
