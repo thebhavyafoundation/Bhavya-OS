@@ -202,4 +202,30 @@ Await founder approval for TASK-009 (bootstrap admin user). Without this, /os re
 
 **Critical blocker:** Founder approval needed to run bootstrap script and activate Founder access to /os.
 
-**Branch:** `feat/phase49-autonomous-execution` @ `e0dc6c3a` (ahead of master by 8 commits)
+---
+
+## Entry: 2026-12-04 — Founder Approval: TASK-009 Founder Access Bootstrap
+
+### Decision
+**Founder approved TASK-009** — Founder access bootstrap for `/os`.
+
+### Approved Action
+Run `scripts/bootstrap-admin.mjs` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables to create the first admin (founder) account in `packages/database/data/bhavya.db`.
+
+### Scope
+- Creates exactly one user with `role = "admin"`
+- Password hashed with bcryptjs (12 rounds), matching `api-auth.ts`
+- No-op if admin user already exists
+- No production deployment triggered by this script alone
+
+### Reversibility
+Yes — admin user can be deleted or role changed via admin UI at `/os/admin/users`
+
+### Next Action After Approval
+1. Founder runs bootstrap script locally or via secure terminal
+2. Founder signs in at `https://bhavya-foundation.thebhavyafoundation.workers.dev/login`
+3. Founder navigates to `https://bhavya-foundation.thebhavyafoundation.workers.dev/os`
+4. TASK-010 (Chief Control Loop) becomes unblocked — depends on TASK-009
+
+### Branch State
+`feat/phase49-autonomous-execution` @ `7c3cbce1` (ahead of master by 9 commits)
