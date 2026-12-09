@@ -1,0 +1,20 @@
+{
+  "id": "TASK-009",
+  "title": "Founder access bootstrap for /os",
+  "status": "pending",
+  "priority": "critical",
+  "goal": "Create first admin account so Founder can access /os",
+  "inputs": ["ADMIN_EMAIL", "ADMIN_PASSWORD"],
+  "outputs": [
+    "apps/ai-institute/src/app/api/auth/bootstrap/route.ts",
+    "apps/ai-institute/scripts/bootstrap-admin.mjs",
+    "docs/bfaos-v2/FOUNDER-ACCESS-GUIDE.md"
+  ],
+  "commands": [],
+  "validation": ["typecheck", "tests"],
+  "success": ["Admin user exists with admin role", "/os accessible after sign-in"],
+  "capability": "auth",
+  "estimated_minutes": 15,
+  "requires_founders_approval": true,
+  "reason": "Creates admin user in database; production DB write"
+}
