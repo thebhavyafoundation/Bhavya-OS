@@ -9,13 +9,24 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const student = await getStudentByUserId(user.id);
+    // The student profile is optional and lives outside the auth tables, so
+    // it can be unavailable on a deployment whose schema has not caught up.
+    // Losing it must not take down the user payload: AuthProvider treats a
+    // non-OK response as "signed out", which locks the UI out of /os.
+    const student = await getStudentByUserId(user.id).catch((err: unknown) => {
+      console.error("[api/auth/me] student profile unavailable", err);
+      return null;
+    });
 
     return NextResponse.json({
       user: stripSensitive(user),
       student,
     });
-  } catch {
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (err) {
+    console.error("[api/auth/me] failed", err);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }
