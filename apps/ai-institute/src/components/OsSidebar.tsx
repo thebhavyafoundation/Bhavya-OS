@@ -76,7 +76,7 @@ export function OsSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
   const userRole = (user?.role || "student") as Role;
   const hasOsAccess = OS_ROLES.includes(userRole);
@@ -166,7 +166,10 @@ export function OsSidebar() {
 
       {/* Navigation */}
       <nav style={{ flex: 1, overflowY: "auto", padding: "var(--space-3)" }}>
-        {!hasOsAccess ? (
+        {/* While the session resolves, neither state is known yet — claiming
+            "no access" here would flash the denial to signed-in admins on
+            every load. */}
+        {isLoading ? null : !hasOsAccess ? (
           <div
             style={{
               padding: "var(--space-6) var(--space-4)",
