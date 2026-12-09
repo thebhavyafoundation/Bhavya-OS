@@ -3,10 +3,11 @@ import {
   findUserByEmail,
   createUser,
   hashPassword,
-  requireAuth,
+  deleteAllSessionsForUser,
   stripSensitive,
 } from "@/lib/api-auth";
 import { getAsyncDb } from "@/lib/db";
+import { getUserRepository } from "@/lib/repositories";
 import { checkRateLimit, RateLimits } from "@/lib/rate-limit";
 import { createLogger, extractCorrelationId } from "@/lib/logger";
 import { recordAuditEvent } from "@/lib/audit-repository";
@@ -17,11 +18,17 @@ import { recordAuditEvent } from "@/lib/audit-repository";
  * Creates the first admin (founder) account if no admin exists.
  *
  * Security model:
- * - If NO users exist: creates the first user as admin (bootstrap mode).
- *   This is the only time the endpoint is open without authentication.
- * - If users exist but NO admin exists: requires an existing admin session
- *   cookie to create another admin.
- * - If users exist AND an admin already exists: returns 403 (no-op).
+ * - If an admin (or trustee/staff) already exists: returns 403. This is the
+ *   only terminal state — the endpoint is dead once the first admin exists.
+ * - Otherwise the database is in its bootstrap window, so the endpoint is open
+ *   without authentication. It creates the first admin, or, if that email was
+ *   already registered before bootstrap (registration can run first), promotes
+ *   that account to admin and sets the supplied password so the operator can
+ *   sign in with it.
+ *
+ * The window must not require an admin session: no admin exists yet, so
+ * requiring one would deadlock and make a first admin impossible whenever any
+ * user pre-exists. scripts/bootstrap-admin.mjs applies the same rule.
  *
  * Environment variables:
  * - ADMIN_EMAIL: email for the admin user (required)
@@ -48,11 +55,6 @@ export async function POST(request: NextRequest) {
         { status: 403, headers: { "X-Correlation-Id": correlationId } },
       );
     }
-
-    // Check if ANY user exists
-    const anyUser = await db.get<{ id: string } | null>(
-      "SELECT id FROM users LIMIT 1",
-    );
 
     const body = await request.json();
     const { email, password, name } = body;
@@ -87,43 +89,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If users exist but no admin, require admin authentication
-    if (anyUser) {
-      const user = await requireAuth(request);
-      if (!user) {
-        return NextResponse.json(
-          { error: "Authentication required to create admin user" },
-          {
-            status: 401,
-            headers: { "X-Correlation-Id": correlationId },
-          },
-        );
-      }
+    const passwordHash = await hashPassword(password);
 
-      if (!["admin", "trustee", "staff"].includes(user.role)) {
-        return NextResponse.json(
-          { error: "Admin privileges required" },
-          {
-            status: 403,
-            headers: { "X-Correlation-Id": correlationId },
-          },
-        );
-      }
-    }
-
-    // Check if this specific email already exists
+    // This email may already exist: registration can run before bootstrap, and
+    // the first admin must still be obtainable. Promote that account instead
+    // of rejecting it, and set the supplied password so the operator can sign
+    // in with the credentials they just presented.
     const existing = await findUserByEmail(email);
     if (existing) {
+      const users = getUserRepository();
+      await users.updateRole(existing.id, "admin");
+      const promoted = await users.updatePassword(existing.id, passwordHash);
+      await deleteAllSessionsForUser(existing.id);
+
+      await recordAuditEvent({
+        actorId: existing.id,
+        actorEmail: existing.email,
+        action: "admin_bootstrap",
+        resource: "user",
+        resourceId: existing.id,
+        result: "success",
+      });
+
+      log.info("Existing account promoted to admin", { userId: existing.id });
+
       return NextResponse.json(
-        { error: "User with this email already exists" },
         {
-          status: 409,
-          headers: { "X-Correlation-Id": correlationId },
+          success: true,
+          promoted: true,
+          user: stripSensitive(promoted ?? { ...existing, role: "admin" }),
+          message: "Existing account promoted to admin.",
         },
+        { status: 200, headers: { "X-Correlation-Id": correlationId } },
       );
     }
 
-    const passwordHash = await hashPassword(password);
     const user = await createUser({
       email,
       name: name || "Founder",
