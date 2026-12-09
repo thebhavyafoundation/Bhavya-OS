@@ -6,13 +6,13 @@ Bhavya OS uses role-based access control (RBAC) to govern access to protected
 administrative surfaces. The `/os` administrative area and its sub-routes are
 restricted to users with specific roles:
 
-| Role | Can Access |
-|------|------------|
-| `admin` | All OS surfaces (`/os`, `/os/admin`, `/os/mission`, etc.) |
-| `trustee` | `/os` and most sub-routes (except admin-only) |
-| `staff` | `/os` and most sub-routes (except admin-only) |
-| `educator`, `researcher`, `builder`, `mentor` | Not `/os` |
-| `student` | Not `/os` |
+| Role                                          | Can Access                                                |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `admin`                                       | All OS surfaces (`/os`, `/os/admin`, `/os/mission`, etc.) |
+| `trustee`                                     | `/os` and most sub-routes (except admin-only)             |
+| `staff`                                       | `/os` and most sub-routes (except admin-only)             |
+| `educator`, `researcher`, `builder`, `mentor` | Not `/os`                                                 |
+| `student`                                     | Not `/os`                                                 |
 
 By default, new users register with the `student` role. **No admin user is
 created automatically.** A Founder account must be explicitly bootstrapped.
@@ -26,16 +26,19 @@ There are two ways to establish this:
 
 ### Option A: Bootstrap via environment variable (first-time setup)
 
-If no users exist in the database yet, the first user created via the bootstrap
-endpoint becomes an admin automatically.
+If no admin exists yet, the bootstrap endpoint creates one. If the email was
+already registered before bootstrap, that account is promoted to admin instead.
 
 **Prerequisites:**
+
 - Access to the server environment where the app is deployed
 - Ability to set environment variables
 
 **Steps:**
 
-1. Set the following environment variables in your deployment environment:
+1. Set the following environment variables in your deployment environment. The
+   password line below is a placeholder — never paste a real password into this
+   repository, and never commit one to version control:
 
    ```bash
    export ADMIN_EMAIL="founder@bhavya-foundation.org"
@@ -50,6 +53,7 @@ endpoint becomes an admin automatically.
    ```
 
    Expected output:
+
    ```
    INFO: No users exist. Creating first user as admin.
    SUCCESS: Admin user created.
@@ -94,14 +98,15 @@ If users already exist in the database but no admin has been created:
 ## Security Notes
 
 - The bootstrap endpoint (`POST /api/auth/bootstrap`) is **unauthenticated only
-  when no users exist in the database**. Once any user exists, it requires an
-  authenticated admin session.
+  while no admin exists in the database**. Registration may run first, so a
+  non-admin user can already exist; in that case the endpoint promotes the
+  supplied email to admin and sets the supplied password rather than failing.
 - The bootstrap script reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from environment
   variables. **Do not commit these values to version control.**
 - The admin password is hashed with SHA-256 before storage. The plaintext
   password is never stored.
 - After the first admin is created, the bootstrap endpoint returns `403` if
-  called again without admin authentication.
+  called again — the window closes permanently.
 - To change the admin password, use the sign-in flow with password reset, or
   have an existing admin update the user's credentials.
 
@@ -109,12 +114,11 @@ If users already exist in the database but no admin has been created:
 
 ## Troubleshooting
 
-| Symptom | Cause | Resolution |
-|---------|-------|------------|
-| `Admin user already exists` | An admin already exists | Use the existing admin credentials to sign in |
-| `Authentication required` | Users exist but you're not authenticated | Log in first, then use the bootstrap API with your session cookie |
-| `Admin privileges required` | You're authenticated but not an admin | An existing admin must create your admin account |
-| `Invalid email or password` | Wrong credentials | Use the correct email/password or reset via the login flow |
+| Symptom                     | Cause                       | Resolution                                                 |
+| --------------------------- | --------------------------- | ---------------------------------------------------------- |
+| `Admin user already exists` | An admin already exists     | Use the existing admin credentials to sign in              |
+| `403` from bootstrap        | Bootstrap already completed | An admin exists; create further admins from `/os/admin`    |
+| `Invalid email or password` | Wrong credentials           | Use the correct email/password or reset via the login flow |
 
 ---
 
@@ -122,14 +126,14 @@ If users already exist in the database but no admin has been created:
 
 Once authenticated as an admin, you can access:
 
-| Route | Purpose |
-|-------|---------|
-| `/os` | Mission Control dashboard — overview of all operations |
-| `/os/admin` | Admin dashboard — user management, content moderation |
-| `/os/mission` | Mission Control — job management, decisions, approvals |
-| `/os/github` | GitHub repository intelligence |
-| `/os/knowledge` | Knowledge management |
-| `/os/dashboard` | Dashboard overview |
+| Route           | Purpose                                                |
+| --------------- | ------------------------------------------------------ |
+| `/os`           | Mission Control dashboard — overview of all operations |
+| `/os/admin`     | Admin dashboard — user management, content moderation  |
+| `/os/mission`   | Mission Control — job management, decisions, approvals |
+| `/os/github`    | GitHub repository intelligence                         |
+| `/os/knowledge` | Knowledge management                                   |
+| `/os/dashboard` | Dashboard overview                                     |
 
 If you cannot access `/os` after following these steps, contact the system
 administrator to verify your account has the `admin`, `trustee`, or `staff`
