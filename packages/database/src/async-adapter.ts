@@ -45,6 +45,7 @@ interface TursoClient {
     rowsAffected?: number;
     lastInsertRowid?: string | number | bigint;
   }>;
+  executeMultiple?: (sql: string) => Promise<void>;
 }
 
 // ─── better-sqlite3 statement shape ──────────────────────────────────────────
@@ -92,6 +93,12 @@ class TursoAdapter implements AsyncDatabase {
   }
 
   async exec(sql: string): Promise<void> {
+    // execute() accepts exactly one statement, so a schema script has to go
+    // through executeMultiple() or Turso rejects it.
+    if (this.client.executeMultiple) {
+      await this.client.executeMultiple(sql);
+      return;
+    }
     await this.client.execute({ sql, args: [] });
   }
 }
@@ -156,9 +163,11 @@ export async function initAsyncAdapter(
     const url = process.env.TURSO_DATABASE_URL!;
     const authToken = process.env.TURSO_AUTH_TOKEN;
 
-    // Dynamic import — only loaded when TURSO_DATABASE_URL is set
+    // The /http entry point keeps the native libsql addon out of the bundle:
+    // the bare package resolves to lib-cjs/node.js on Cloudflare Workers and
+    // throws "Neon: unsupported Linux architecture" before any query runs.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { createClient } = require("@libsql/client");
+    const { createClient } = require("@libsql/client/http");
     const client = createClient({ url, authToken });
     _asyncAdapter = new TursoAdapter(client);
   } else {

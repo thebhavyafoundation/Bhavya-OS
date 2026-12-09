@@ -49,7 +49,8 @@ export interface Observation {
     | "security"
     | "performance"
     | "dependency"
-    | "documentation";
+    | "documentation"
+    | "code";
   source: string;
   severity: "low" | "medium" | "high" | "critical";
   title: string;
@@ -526,10 +527,18 @@ async function prioritize(observations: Observation[]): Promise<Priority[]> {
 
     // Base score by severity
     switch (obs.severity) {
-      case "critical": score += 50; break;
-      case "high": score += 30; break;
-      case "medium": score += 15; break;
-      case "low": score += 5; break;
+      case "critical":
+        score += 50;
+        break;
+      case "high":
+        score += 30;
+        break;
+      case "medium":
+        score += 15;
+        break;
+      case "low":
+        score += 5;
+        break;
     }
 
     // Boost for certain types
@@ -543,9 +552,7 @@ async function prioritize(observations: Observation[]): Promise<Priority[]> {
       reason: `${obs.severity} severity ${obs.type} issue from ${obs.source}`,
       estimatedEffort: score > 50 ? "large" : score > 20 ? "medium" : "small",
       safeToAutomate:
-        obs.type === "build" ||
-        obs.type === "test" ||
-        obs.severity === "low",
+        obs.type === "build" || obs.type === "test" || obs.severity === "low",
     });
   }
 
@@ -577,8 +584,8 @@ async function plan(
         priority.estimatedEffort === "small"
           ? 300
           : priority.estimatedEffort === "medium"
-          ? 900
-          : 1800,
+            ? 900
+            : 1800,
       riskLevel:
         priority.score > 50 ? "high" : priority.score > 20 ? "medium" : "low",
     };

@@ -33,9 +33,10 @@ export async function initRemoteDatabase(): Promise<void> {
     );
   }
 
-  // Dynamic import — only loaded when TURSO_DATABASE_URL is set
+  // Dynamic import — only loaded when TURSO_DATABASE_URL is set.
+  // /http avoids the native libsql addon, which cannot load on Workers.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { createClient } = require("@libsql/client");
+  const { createClient } = require("@libsql/client/http");
   _remoteClient = createClient({ url, authToken });
 }
 

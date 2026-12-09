@@ -69,9 +69,10 @@ async function getRemoteDb(): Promise<{
     );
   }
 
-  // Dynamic import — only loaded when remote URL is set
+  // Dynamic import — only loaded when remote URL is set.
+  // /http avoids the native libsql addon, which cannot load on Workers.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { createClient } = require("@libsql/client");
+  const { createClient } = require("@libsql/client/http");
   _remoteDb = createClient({ url, authToken });
   return _remoteDb!;
 }
