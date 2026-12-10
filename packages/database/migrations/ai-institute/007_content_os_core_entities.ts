@@ -17,6 +17,10 @@ export const migration: Migration = {
 -- packages/database/src/migration-manifest.ts). This migration's status and
 -- domain indexes are therefore omitted too: github-os's tables have no
 -- status or domain column, and creating them would fail outright.
+--
+-- certificates is a fourth shared name, owned by the retired
+-- ai-institute/006_certificates migration, whose table persists on Turso
+-- and must not be replaced (see the Certificates note below).
 
 -- Courses
 CREATE TABLE IF NOT EXISTS courses (
@@ -367,24 +371,20 @@ CREATE INDEX IF NOT EXISTS idx_cohorts_learning_path ON cohorts(learning_path_id
 -- CREDENTIALS
 -- ============================================================
 
--- Certificates
-CREATE TABLE IF NOT EXISTS certificates (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  student_id TEXT NOT NULL,
-  competency_id TEXT,
-  issued_date TEXT NOT NULL DEFAULT (datetime('now')),
-  expiry_date TEXT,
-  verification_url TEXT,
-  evidence TEXT NOT NULL DEFAULT '[]',
-  type TEXT NOT NULL DEFAULT 'completion' CHECK (type IN ('foundation', 'specialist', 'professional', 'mentor', 'completion')),
-  lifecycle TEXT NOT NULL DEFAULT 'pending' CHECK (lifecycle IN ('pending', 'issued', 'verified', 'expired')),
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_certificates_student ON certificates(student_id);
+-- Certificates: intentionally NOT created here.
+-- 'certificates' is owned by the retired ai-institute/006_certificates
+-- migration (a credential record keyed by user_id/credential_id, still the
+-- live table on Turso: it was applied there before this migration set was
+-- renumbered, and it must not be dropped or replaced — it may hold issued
+-- credentials). The content-OS shape below (student_id-based) would collide
+-- with it: CREATE TABLE IF NOT EXISTS silently no-ops against the legacy
+-- table, and the student_id index then fails with "no such column" — the
+-- exact production error this comment prevents from recurring. No current
+-- code reads the content-OS shape: /verify is a stub against a third,
+-- never-created schema and /api/certificates never persists anything.
+-- So this migration does not claim the name. If the content-OS certificate
+-- entity is ever implemented, it needs a new table name or an explicit,
+-- reviewed data migration, not a CREATE IF NOT EXISTS.
 
 -- Badges
 CREATE TABLE IF NOT EXISTS badges (
@@ -655,7 +655,6 @@ DROP TABLE IF EXISTS portfolios;
 DROP TABLE IF EXISTS competencies;
 DROP TABLE IF EXISTS skills;
 DROP TABLE IF EXISTS badges;
-DROP TABLE IF EXISTS certificates;
 DROP TABLE IF EXISTS cohorts;
 DROP TABLE IF EXISTS batches;
 DROP TABLE IF EXISTS mentors;
