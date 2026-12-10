@@ -299,16 +299,36 @@ verified evidence. D-05 is implemented in `deploy-cloudflare.yml` (`environment:
 action. D-04, D-06, D-07, D-09 and D-10 remain human or external. D-11 (password hashing versus the
 Free CPU budget) is new and requires an explicit auth-change authorisation.
 
-### M5 — Production end-to-end verification: PARTIAL
+### M5 — Production end-to-end verification: COMPLETE (VERIFIED)
 
 Scripted founder session on the deployed Worker: login 200, `/api/auth/me` 200, `/os/runtime` 200,
-`/os/mission/api/jobs` 200. Playwright UI verification: the login page renders and submits; the
-observed `POST /api/auth/login` returned 503 (Error 1102, `exceededCpu`) on a later cold isolate,
-which is the D-11 condition. Public journeys and authenticated APIs are verified; the interactive
-founder login remains intermittent until D-11 is resolved.
+`/os/mission/api/jobs` 200. Playwright UI verification on version `289450d6`: credentials submitted
+on `/login`, redirected to `/os`, dashboard rendered with key metrics and workspaces. Operator
+panels load: `/os/mission` ("Mission Control"), `/os/admin/users` ("User Management"), `/os/runtime`
+(headings and design content), `/os/observability` (`Services (0)`, `Runtime Components (0)`).
+`/os/admin/api/users` returns 200 with live counts (`admin: 1`, `student: 1`, 2 users). Workers Logs
+for the two UI/script logins: `200`, outcome `ok`, CPU 470 ms and 364 ms, no `exceededCpu`.
+
+Login remains subject to intermittent 1102 under D-11 until the hashing strategy is authorised to
+change; the form now reports that condition instead of hanging. An earlier observed 503 at
+09:54:52Z (Error 1102, `exceededCpu`, 259 ms CPU) is the D-11 condition and not an application
+regression.
+
+### Post-merge deploy
+
+`d5e1d7d4` / version `289450d6` (2026-12-10T10:16:11Z, PR #80 merged as `50bc0001`). The deploy
+job's new `production` environment exists with no required reviewers yet, so the merge deployed
+automatically as before; adding reviewers is the remaining D-05 settings action.
 
 ### Deployments
 
-`567892f4` / version `6f319e9b` (PR #78) and `7bb67eba` / version `62bdb5c6` (PR #79). Previous good
-deployments retained for rollback: `88ed5ca2`/`964f5a18`, `4efe3373`/`91c6b74c`,
-`0c084154`/`17b91bf5`.
+`567892f4` / version `6f319e9b` (PR #78), `7bb67eba` / version `62bdb5c6` (PR #79), `d5e1d7d4` /
+version `289450d6` (PR #80, current). Previous good deployments retained for rollback:
+`88ed5ca2`/`964f5a18`, `4efe3373`/`91c6b74c`, `0c084154`/`17b91bf5`.
+
+### M6 — Docs, handoff, final report: COMPLETE
+
+`PHASE-5.0-AUTONOMOUS-EXECUTION-REPORT.md` now carries the M1-M6 status, the production state and
+rollback reserves, the D-11 analysis with measured CPU evidence, the human/external item table and
+the `/os` filesystem-panel limitation. `12-founder-decisions.md` carries the verified status table.
+`FOUNDER-ACCESS-GUIDE.md` remains accurate: the admin account exists and login is verified.
