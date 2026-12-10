@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-10  
 **Branch merged:** `feat/phase49-autonomous-execution` → `master`  
-**Head at report time:** `6a648b57` (PR #82, D-11 follow-up)  
+**Head described:** `6a648b57` (PR #82, D-11 follow-up)  
 **Production:** `https://bhavya-foundation.thebhavyafoundation.workers.dev`
 
 ---
@@ -39,14 +39,18 @@ authorised by the founder and resolved in PR #82.
 
 ## Production State
 
-| Item                | Value                                                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current deployment  | `0b055016` · version `72dac0a9` (2026-12-10T18:14:24Z, PR #82)                                                                                     |
-| Previous deployment | `a150a4ea` · version `c92bba72` (PR #81)                                                                                                           |
-| Rollback reserves   | `0b055016`/`72dac0a9` (current), `a150a4ea`/`c92bba72`, `d5e1d7d4`/`289450d6`, `7bb67eba`/`62bdb5c6`, `567892f4`/`6f319e9b`, `88ed5ca2`/`964f5a18` |
-| Schema              | 14 migrations applied; `_migration_meta` carries the manifest fingerprint                                                                          |
-| Auth                | PBKDF2-HMAC-SHA256 (100,000 iterations); legacy bcrypt upgraded on first login; cookie flow verified                                               |
-| CI at merge         | 11/11 green on PR #82 (`aca2bd08`, merged `6a648b57`)                                                                                              |
+| Item                         | Value                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D-11 verification deployment | `0b055016` · version `72dac0a9` (2026-12-10T18:14:24Z, PR #82)                                                                                               |
+| Previous deployment          | `a150a4ea` · version `c92bba72` (PR #81)                                                                                                                     |
+| Rollback reserves            | `0b055016`/`72dac0a9` (D-11 verification), `a150a4ea`/`c92bba72`, `d5e1d7d4`/`289450d6`, `7bb67eba`/`62bdb5c6`, `567892f4`/`6f319e9b`, `88ed5ca2`/`964f5a18` |
+| Schema                       | 14 migrations applied; `_migration_meta` carries the manifest fingerprint                                                                                    |
+| Auth                         | PBKDF2-HMAC-SHA256 (100,000 iterations); legacy bcrypt upgraded on first login; cookie flow verified                                                         |
+| CI at merge                  | 11/11 green on PR #82 (`aca2bd08`, merged `6a648b57`)                                                                                                        |
+
+Docs-only merges also trigger the deploy workflow and produce new deployment IDs for the same
+application code, so the D-11 measurements are tied to version `72dac0a9` rather than to whichever
+deployment happens to be latest.
 
 ---
 
