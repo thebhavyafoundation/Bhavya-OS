@@ -297,7 +297,8 @@ D-01 (PR #63), D-02 (PRs #64/#65) and D-08 (reuse the existing job vocabulary) a
 verified evidence. D-05 is implemented in `deploy-cloudflare.yml` (`environment: production`,
 `concurrency: deploy-production`, no cancellation); adding required reviewers is a repository-settings
 action. D-04, D-06, D-07, D-09 and D-10 remain human or external. D-11 (password hashing versus the
-Free CPU budget) is new and requires an explicit auth-change authorisation.
+Free CPU budget) is new and requires an explicit auth-change authorisation; the founder authorised
+it later the same day, and PR #82 resolved it (see the D-11 entry below).
 
 ### M5 — Production end-to-end verification: COMPLETE (VERIFIED)
 
@@ -309,10 +310,10 @@ panels load: `/os/mission` ("Mission Control"), `/os/admin/users` ("User Managem
 `/os/admin/api/users` returns 200 with live counts (`admin: 1`, `student: 1`, 2 users). Workers Logs
 for the two UI/script logins: `200`, outcome `ok`, CPU 470 ms and 364 ms, no `exceededCpu`.
 
-Login remains subject to intermittent 1102 under D-11 until the hashing strategy is authorised to
-change; the form now reports that condition instead of hanging. An earlier observed 503 at
-09:54:52Z (Error 1102, `exceededCpu`, 259 ms CPU) is the D-11 condition and not an application
-regression.
+Login was subject to intermittent 1102 under D-11 until the hashing strategy changed; the form
+reported that condition instead of hanging. An earlier observed 503 at 09:54:52Z (Error 1102,
+`exceededCpu`, 259 ms CPU) was the D-11 condition and not an application regression. PR #82
+replaced the hashing strategy; the measured result is in the D-11 entry below.
 
 ### Post-merge deploy
 
@@ -323,7 +324,8 @@ automatically as before; adding reviewers is the remaining D-05 settings action.
 ### Deployments
 
 `567892f4` / version `6f319e9b` (PR #78), `7bb67eba` / version `62bdb5c6` (PR #79), `d5e1d7d4` /
-version `289450d6` (PR #80, current). Previous good deployments retained for rollback:
+version `289450d6` (PR #80), `a150a4ea` / version `c92bba72` (PR #81), `0b055016` / version
+`72dac0a9` (PR #82, current). Previous good deployments retained for rollback:
 `88ed5ca2`/`964f5a18`, `4efe3373`/`91c6b74c`, `0c084154`/`17b91bf5`.
 
 ### M6 — Docs, handoff, final report: COMPLETE
@@ -332,3 +334,60 @@ version `289450d6` (PR #80, current). Previous good deployments retained for rol
 rollback reserves, the D-11 analysis with measured CPU evidence, the human/external item table and
 the `/os` filesystem-panel limitation. `12-founder-decisions.md` carries the verified status table.
 `FOUNDER-ACCESS-GUIDE.md` remains accurate: the admin account exists and login is verified.
+
+---
+
+## Entry: 2026-12-10 — D-11 PBKDF2 auth migration (authorised)
+
+### Mission
+
+Replace bcrypt password hashing with PBKDF2-HMAC-SHA256 so founder login fits the Workers Free
+CPU budget. The founder explicitly authorised the auth change on 2026-12-10.
+
+### Implementation
+
+| Path                                                     | Change                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `apps/ai-institute/src/lib/password.ts`                  | New PBKDF2 hasher/verifier: 100,000 iterations, 16-byte salt, 256-bit key, stored per hash |
+| `apps/ai-institute/src/lib/api-auth.ts`                  | Re-exports the new hasher so existing call sites keep one import surface                   |
+| `apps/ai-institute/src/app/api/auth/login/route.ts`      | Consumes `{ valid, needsRehash }`; rewrites a legacy hash after a successful login         |
+| `apps/ai-institute/src/app/api/auth/password/route.ts`   | Uses the new verification result                                                           |
+| `apps/ai-institute/scripts/bootstrap-admin.mjs`          | Writes PBKDF2 via `node:crypto` instead of bcrypt                                          |
+| `apps/ai-institute/src/scripts/create-admin-user.ts`     | Writes PBKDF2 via the shared hasher                                                        |
+| `apps/ai-institute/src/scripts/db-seed.ts`               | Writes PBKDF2 via `node:crypto`                                                            |
+| `docs/` (architecture, decision register, founder guide) | Current-state hashing statements updated                                                   |
+
+Stored format: `pbkdf2$sha256$<iterations>$<salt-base64>$<key-base64>`. Legacy bcrypt and bare
+64-hex SHA-256 hashes still verify once, then are upgraded. Malformed hashes return invalid without
+throwing.
+
+### Local verification
+
+- `vitest` on `password.test.ts` and `auth.test.ts`: 9/9 passed.
+- `tsc --noEmit` exit 0.
+- `eslint` on all changed TypeScript files exit 0.
+- `node --check` on the bootstrap script exit 0.
+- Prettier applied; push gate passed with a review record.
+
+### Delivery
+
+- PR #82 (`aca2bd08`), 11/11 CI checks green, merged as `6a648b57`.
+- Deployed `0b055016` / version `72dac0a9` at 2026-12-10T18:14:24Z.
+
+### Production evidence (version `72dac0a9`)
+
+| Time (UTC) | Event                                                     | CPU    | Result                        |
+| ---------- | --------------------------------------------------------- | ------ | ----------------------------- |
+| 18:14:44   | First login, legacy bcrypt path; `Password hash upgraded` | 485 ms | `200`, `ok`                   |
+| 18:14:51   | Login after upgrade                                       | 40 ms  | `200`, `ok`                   |
+| 18:15:40   | Login                                                     | 45 ms  | `200`, `ok`                   |
+| 18:15:50   | Login                                                     | 33 ms  | `200`, `ok`                   |
+| 18:18:55   | Playwright UI login → `/os`                               | 34 ms  | `200`, `ok`, 0 console errors |
+
+Workers Logs recorded zero `exceededCpu` events for the Worker in the surrounding hour. The first
+login paid the legacy bcrypt cost once; every later login measured 33–45 ms. PBKDF2 remains above
+the 10 ms nominal Free-plan figure but far below the 259 ms+ range where bcrypt requests were being
+terminated, and login is rate-limited to five attempts per fifteen minutes.
+
+Earlier entries in this log that describe bcrypt (the bootstrap script and the auth layer) describe
+the state before PR #82 and are retained as history.
