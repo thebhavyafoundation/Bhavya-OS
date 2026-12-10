@@ -17,6 +17,11 @@ restricted to users with specific roles:
 By default, new users register with the `student` role. **No admin user is
 created automatically.** A Founder account must be explicitly bootstrapped.
 
+**Current status (2026-12-10).** The production database contains the founder
+admin account and login has been verified end to end: sign-in redirects to `/os`
+and the operator panels load. One platform limitation remains: see D-11 in the
+Troubleshooting table below.
+
 ---
 
 ## Prerequisites
@@ -103,8 +108,8 @@ If users already exist in the database but no admin has been created:
   supplied email to admin and sets the supplied password rather than failing.
 - The bootstrap script reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from environment
   variables. **Do not commit these values to version control.**
-- The admin password is hashed with SHA-256 before storage. The plaintext
-  password is never stored.
+- The admin password is hashed with bcrypt (12 salt rounds) before storage. The
+  plaintext password is never stored.
 - After the first admin is created, the bootstrap endpoint returns `403` if
   called again — the window closes permanently.
 - To change the admin password, use the sign-in flow with password reset, or
@@ -114,11 +119,12 @@ If users already exist in the database but no admin has been created:
 
 ## Troubleshooting
 
-| Symptom                     | Cause                       | Resolution                                                 |
-| --------------------------- | --------------------------- | ---------------------------------------------------------- |
-| `Admin user already exists` | An admin already exists     | Use the existing admin credentials to sign in              |
-| `403` from bootstrap        | Bootstrap already completed | An admin exists; create further admins from `/os/admin`    |
-| `Invalid email or password` | Wrong credentials           | Use the correct email/password or reset via the login flow |
+| Symptom                                          | Cause                                                                                                                                                            | Resolution                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Admin user already exists`                      | An admin already exists                                                                                                                                          | Use the existing admin credentials to sign in                                                                                                                                                                                |
+| `403` from bootstrap                             | Bootstrap already completed                                                                                                                                      | An admin exists; create further admins from `/os/admin`                                                                                                                                                                      |
+| `Invalid email or password`                      | Wrong credentials                                                                                                                                                | Use the correct email/password or reset via the login flow                                                                                                                                                                   |
+| `503 Worker exceeded resource limits` on sign-in | Workers Free plan allows 10 ms CPU per request; bcrypt-12 needs roughly 400–700 ms, so an isolate whose overrun slack is exhausted terminates the request (D-11) | Retry after a few seconds — the form now reports the failure instead of hanging. The permanent fix is the PBKDF2 migration described in D-11 of `12-founder-decisions.md`, which requires explicit auth-change authorisation |
 
 ---
 
