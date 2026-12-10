@@ -13,6 +13,7 @@ import {
   initAsyncAdapter,
   type AsyncDatabase,
 } from "@bhavya/database/async-adapter";
+import { runStaticMigrations } from "@bhavya/database/production-migrate";
 import { isProduction } from "./sqlite";
 
 let initialized = false;
@@ -21,14 +22,23 @@ let _asyncDb: AsyncDatabase | null = null;
 // Cache for dynamically imported local-mode functions
 let _getAdaptedDatabase:
   typeof import("@bhavya/database/registry").getAdaptedDatabase | null = null;
-let _migrate: typeof import("@bhavya/database/migrate").migrate | null = null;
 
 /**
  * Baseline schema SQL — applied to Turso on first init.
- * Kept in sync with packages/database/migrations/ai-institute/
- * 001_baseline_schema.ts through 006_module_progress.ts
+ *
+ * This is the minimal auth/session core needed before the first request can
+ * be served. It is deliberately *not* a copy of the migration set: the
+ * comment that used to claim it was "kept in sync with 001 through 006" was
+ * false — it never contained `student_profiles`, and it contained nothing of
+ * the mission-control, IOC, github-os or social-os domains. That mismatch is
+ * how production drifted. Completeness is now guaranteed by
+ * `runStaticMigrations()` in `initDatabase()`, which applies the real
+ * migrations from packages/database/migrations.
+ *
+ * Exported so the production bootstrap sequence (baseline, then the static
+ * manifest) can be reproduced exactly in tests.
  */
-const BASELINE_SCHEMA = `
+export const BASELINE_SCHEMA = `
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
@@ -103,10 +113,6 @@ async function loadLocalDeps() {
     const registry = await import("@bhavya/database/registry");
     _getAdaptedDatabase = registry.getAdaptedDatabase;
   }
-  if (!_migrate) {
-    const migrateMod = await import("@bhavya/database/migrate");
-    _migrate = migrateMod.migrate;
-  }
 }
 
 /**
@@ -125,6 +131,18 @@ export async function initDatabase(): Promise<void> {
 
     // Apply baseline schema to Turso (IF NOT EXISTS makes this idempotent)
     await _asyncDb.exec(BASELINE_SCHEMA);
+
+    // Then apply the full migration set.
+    //
+    // Workers has no filesystem, so `migrate()` cannot discover migrations
+    // here — production previously ran only BASELINE_SCHEMA above and
+    // silently drifted from the migration set: `student_profiles`, every
+    // `mc_*` mission-control table, and all IOC / github-os / social-os
+    // tables never existed on Turso, which is what caused the 500s on
+    // /api/student and /os/mission/api/jobs. The static manifest carries
+    // those migrations into the bundle instead. Idempotent: once recorded
+    // it costs one CREATE IF NOT EXISTS plus one SELECT per cold start.
+    await runStaticMigrations(_asyncDb);
   } else {
     // Local: dynamically import better-sqlite3-dependent functions
     await loadLocalDeps();
@@ -132,7 +150,16 @@ export async function initDatabase(): Promise<void> {
     _asyncDb = await initAsyncAdapter("ai-institute", () => {
       return _getAdaptedDatabase!("ai-institute");
     });
-    await _migrate!("ai-institute");
+
+    // Apply the exact same migration set, in the same order, as production.
+    //
+    // This used to be `migrate("ai-institute")`, which discovered only one
+    // domain's files from disk against a database all four domains share.
+    // A fresh local database therefore never received the github-os, ioc or
+    // social-os tables and silently diverged from Turso. The static manifest
+    // carries all of them, and `github-os/001` runs before `ai-institute/007`
+    // so `repositories` keeps the schema the application actually queries.
+    await runStaticMigrations(_asyncDb);
   }
 
   initialized = true;
