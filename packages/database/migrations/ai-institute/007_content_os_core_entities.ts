@@ -8,22 +8,15 @@ export const migration: Migration = {
 -- LEARNING PATH HIERARCHY
 -- ============================================================
 
--- Learning Paths
-CREATE TABLE IF NOT EXISTS learning_paths (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  description TEXT,
-  difficulty TEXT CHECK (difficulty IN ('beginner', 'intermediate', 'advanced', 'expert')),
-  estimated_duration TEXT,
-  outcomes TEXT NOT NULL DEFAULT '[]',
-  prerequisites TEXT NOT NULL DEFAULT '[]',
-  courses TEXT NOT NULL DEFAULT '[]',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'published', 'active', 'archived')),
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_learning_paths_status ON learning_paths(status);
+-- Learning Paths: intentionally NOT created here.
+-- learning_paths, repositories and knowledge_packages are shared table
+-- names whose schemas collide with github-os/001_baseline_schema. The app
+-- reads repositories.slug and repositories.bhavya_score, which only the
+-- github-os definition provides, so github-os/001 owns all three in the
+-- shared database and wins by being applied first (see
+-- packages/database/src/migration-manifest.ts). This migration's status and
+-- domain indexes are therefore omitted too: github-os's tables have no
+-- status or domain column, and creating them would fail outright.
 
 -- Courses
 CREATE TABLE IF NOT EXISTS courses (
@@ -122,28 +115,8 @@ CREATE INDEX IF NOT EXISTS idx_lessons_module ON lessons(module_id);
 CREATE INDEX IF NOT EXISTS idx_lessons_order ON lessons(module_id, "order");
 CREATE INDEX IF NOT EXISTS idx_lessons_status ON lessons(status);
 
--- Knowledge Packages (atomic, reusable knowledge units)
-CREATE TABLE IF NOT EXISTS knowledge_packages (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  domain TEXT,
-  content TEXT NOT NULL DEFAULT '{}',
-  concepts TEXT NOT NULL DEFAULT '[]',
-  definitions TEXT NOT NULL DEFAULT '[]',
-  examples TEXT NOT NULL DEFAULT '[]',
-  misconceptions TEXT NOT NULL DEFAULT '[]',
-  exercises TEXT NOT NULL DEFAULT '[]',
-  links TEXT NOT NULL DEFAULT '[]',
-  confidence INTEGER DEFAULT 50 CHECK (confidence BETWEEN 0 AND 100),
-  version TEXT NOT NULL DEFAULT '1.0.0',
-  sources TEXT NOT NULL DEFAULT '[]',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'reviewed', 'published', 'versioned')),
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_knowledge_packages_domain ON knowledge_packages(domain);
-CREATE INDEX IF NOT EXISTS idx_knowledge_packages_status ON knowledge_packages(status);
+-- Knowledge Packages (atomic, reusable knowledge units): intentionally NOT
+-- created here — owned by github-os/001 (see the note at the top of up).
 
 -- ============================================================
 -- LABS & EXERCISES
@@ -529,19 +502,8 @@ CREATE TABLE IF NOT EXISTS datasets (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Repositories
-CREATE TABLE IF NOT EXISTS repositories (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  url TEXT NOT NULL,
-  description TEXT,
-  language TEXT,
-  difficulty TEXT CHECK (difficulty IN ('beginner', 'intermediate', 'advanced', 'expert')),
-  relevance TEXT,
-  contribution_guide TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
+-- Repositories: intentionally NOT created here — owned by github-os/001
+-- (see the note at the top of up).
 
 -- AI Tools
 CREATE TABLE IF NOT EXISTS ai_tools (
@@ -686,7 +648,6 @@ DROP TABLE IF EXISTS prerequisites;
 DROP TABLE IF EXISTS rubrics;
 DROP TABLE IF EXISTS mcp_servers;
 DROP TABLE IF EXISTS ai_tools;
-DROP TABLE IF EXISTS repositories;
 DROP TABLE IF EXISTS datasets;
 DROP TABLE IF EXISTS resources;
 DROP TABLE IF EXISTS portfolio_items;
@@ -706,11 +667,9 @@ DROP TABLE IF EXISTS quizzes;
 DROP TABLE IF EXISTS prompt_challenges;
 DROP TABLE IF EXISTS exercises;
 DROP TABLE IF EXISTS labs;
-DROP TABLE IF EXISTS knowledge_packages;
 DROP TABLE IF EXISTS lessons;
 DROP TABLE IF EXISTS modules;
 DROP TABLE IF EXISTS tracks;
 DROP TABLE IF EXISTS courses;
-DROP TABLE IF EXISTS learning_paths;
   `,
 };
