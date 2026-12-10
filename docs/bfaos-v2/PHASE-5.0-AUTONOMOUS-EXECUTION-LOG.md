@@ -326,9 +326,9 @@ automatically as before; adding reviewers is the remaining D-05 settings action.
 `567892f4` / version `6f319e9b` (PR #78), `7bb67eba` / version `62bdb5c6` (PR #79), `d5e1d7d4` /
 version `289450d6` (PR #80), `a150a4ea` / version `c92bba72` (PR #81), `0b055016` / version
 `72dac0a9` (PR #82, D-11 verification). Previous good deployments retained for rollback:
-`88ed5ca2`/`964f5a18`, `4efe3373`/`91c6b74c`, `0c084154`/`17b91bf5`. Docs-only merges redeploy
-the same application code under new IDs; the D-11 evidence above is tied to `0b055016` /
-`72dac0a9`.
+`88ed5ca2`/`964f5a18`, `4efe3373`/`91c6b74c`, `0c084154`/`17b91bf5`. The deploy workflow runs on
+every merge to `master`, including documentation merges, so the D-11 evidence is tied to
+`0b055016` / `72dac0a9`, the deployment that produced it.
 
 ### M6 — Docs, handoff, final report: COMPLETE
 

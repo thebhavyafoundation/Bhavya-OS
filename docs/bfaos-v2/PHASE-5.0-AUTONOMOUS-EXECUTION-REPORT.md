@@ -48,9 +48,9 @@ authorised by the founder and resolved in PR #82.
 | Auth                         | PBKDF2-HMAC-SHA256 (100,000 iterations); legacy bcrypt upgraded on first login; cookie flow verified                                                         |
 | CI at merge                  | 11/11 green on PR #82 (`aca2bd08`, merged `6a648b57`)                                                                                                        |
 
-Docs-only merges also trigger the deploy workflow and produce new deployment IDs for the same
-application code, so the D-11 measurements are tied to version `72dac0a9` rather than to whichever
-deployment happens to be latest.
+Deployment IDs are not a stable way to identify application code — the deploy workflow runs on
+every merge to `master`, including documentation merges — so the D-11 measurements are tied to
+version `72dac0a9`, the version that produced them, rather than to whichever deployment is latest.
 
 ---
 
