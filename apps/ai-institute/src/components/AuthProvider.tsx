@@ -99,26 +99,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: string,
       password: string,
     ): Promise<{ success: boolean; error?: string }> => {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
 
-      const data = await res.json();
-      if (!res.ok) {
-        return { success: false, error: data.error };
+        if (!res.ok) {
+          // A platform-level failure (for example the Workers 503 "exceeded
+          // resource limits" page) is HTML, not JSON. Parsing it blindly used
+          // to throw, leaving the form stuck on "Signing in..." with no
+          // message and no way to retry.
+          const data = await res
+            .json()
+            .catch((): { error?: string } | null => null);
+          return {
+            success: false,
+            error:
+              data?.error ||
+              (res.status === 503
+                ? "Sign-in is temporarily unavailable. Please try again in a moment."
+                : `Sign-in failed (${res.status}). Please try again.`),
+          };
+        }
+
+        const data = await res.json();
+        setUser(data.user);
+
+        try {
+          const studentRes = await fetch("/api/student");
+          if (studentRes.ok) {
+            const studentData = await studentRes.json();
+            setStudent(studentData.student);
+          }
+        } catch {
+          // The session is already established; a profile fetch failure must
+          // not turn a successful login into an error.
+        }
+
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: "Network error. Please check your connection and try again.",
+        };
       }
-
-      setUser(data.user);
-
-      const studentRes = await fetch("/api/student");
-      if (studentRes.ok) {
-        const studentData = await studentRes.json();
-        setStudent(studentData.student);
-      }
-
-      return { success: true };
     },
     [],
   );
@@ -129,26 +155,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password: string,
       name: string,
     ): Promise<{ success: boolean; error?: string }> => {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name }),
-      });
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, name }),
+        });
 
-      const data = await res.json();
-      if (!res.ok) {
-        return { success: false, error: data.error };
+        if (!res.ok) {
+          const data = await res
+            .json()
+            .catch((): { error?: string } | null => null);
+          return {
+            success: false,
+            error:
+              data?.error ||
+              (res.status === 503
+                ? "Registration is temporarily unavailable. Please try again in a moment."
+                : `Registration failed (${res.status}). Please try again.`),
+          };
+        }
+
+        const data = await res.json();
+        setUser(data.user);
+
+        try {
+          const studentRes = await fetch("/api/student");
+          if (studentRes.ok) {
+            const studentData = await studentRes.json();
+            setStudent(studentData.student);
+          }
+        } catch {
+          // The account is already created; a profile fetch failure must not
+          // turn a successful registration into an error.
+        }
+
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: "Network error. Please check your connection and try again.",
+        };
       }
-
-      setUser(data.user);
-
-      const studentRes = await fetch("/api/student");
-      if (studentRes.ok) {
-        const studentData = await studentRes.json();
-        setStudent(studentData.student);
-      }
-
-      return { success: true };
     },
     [],
   );
