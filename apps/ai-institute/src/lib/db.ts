@@ -13,7 +13,7 @@ import {
   initAsyncAdapter,
   type AsyncDatabase,
 } from "@bhavya/database/async-adapter";
-import { runStaticMigrations } from "@bhavya/database/production-migrate";
+import { ensureMigrations } from "@bhavya/database/production-migrate";
 import { isProduction } from "./sqlite";
 
 let initialized = false;
@@ -32,8 +32,9 @@ let _getAdaptedDatabase:
  * false — it never contained `student_profiles`, and it contained nothing of
  * the mission-control, IOC, github-os or social-os domains. That mismatch is
  * how production drifted. Completeness is now guaranteed by
- * `runStaticMigrations()` in `initDatabase()`, which applies the real
- * migrations from packages/database/migrations.
+ * `ensureMigrations()` in `initDatabase()`, which applies the real
+ * migrations from packages/database/migrations (with a persisted revision
+ * stamp so a verified database skips the work on cold starts).
  *
  * Exported so the production bootstrap sequence (baseline, then the static
  * manifest) can be reproduced exactly in tests.
@@ -129,20 +130,21 @@ export async function initDatabase(): Promise<void> {
       throw new Error("getLocalDb should not be called in production");
     });
 
-    // Apply baseline schema to Turso (IF NOT EXISTS makes this idempotent)
-    await _asyncDb.exec(BASELINE_SCHEMA);
-
-    // Then apply the full migration set.
-    //
-    // Workers has no filesystem, so `migrate()` cannot discover migrations
-    // here — production previously ran only BASELINE_SCHEMA above and
-    // silently drifted from the migration set: `student_profiles`, every
+    // Baseline schema plus the full migration set, guarded by a persisted
+    // manifest revision (see ensureMigrations). Workers has no filesystem, so
+    // `migrate()` cannot discover migrations here — production previously ran
+    // only BASELINE_SCHEMA and silently drifted: `student_profiles`, every
     // `mc_*` mission-control table, and all IOC / github-os / social-os
-    // tables never existed on Turso, which is what caused the 500s on
-    // /api/student and /os/mission/api/jobs. The static manifest carries
-    // those migrations into the bundle instead. Idempotent: once recorded
-    // it costs one CREATE IF NOT EXISTS plus one SELECT per cold start.
-    await runStaticMigrations(_asyncDb);
+    // tables never existed on Turso, which caused the 500s on /api/student and
+    // /os/mission/api/jobs. The static manifest carries those migrations into
+    // the bundle instead.
+    //
+    // Cold-start cost matters on Workers' CPU budget: once a database has been
+    // verified against this exact manifest revision, ensureMigrations costs a
+    // single small SELECT instead of the baseline exec plus fourteen checksum
+    // digests. Any migration change invalidates the stamp and re-runs the full
+    // verification (including the edited-migration guard).
+    await ensureMigrations(_asyncDb, BASELINE_SCHEMA);
   } else {
     // Local: dynamically import better-sqlite3-dependent functions
     await loadLocalDeps();
@@ -159,7 +161,7 @@ export async function initDatabase(): Promise<void> {
     // social-os tables and silently diverged from Turso. The static manifest
     // carries all of them, and `github-os/001` runs before `ai-institute/007`
     // so `repositories` keeps the schema the application actually queries.
-    await runStaticMigrations(_asyncDb);
+    await ensureMigrations(_asyncDb, BASELINE_SCHEMA);
   }
 
   initialized = true;
