@@ -306,7 +306,7 @@ Each capability is assessed across 7 dimensions:
 | Dimension  | Status | Evidence                                                    |
 | ---------- | ------ | ----------------------------------------------------------- |
 | UI         | ✅     | 126 lines, full form with error handling                    |
-| API        | ✅     | `POST /api/auth/login` — bcrypt, rate limiting, audit       |
+| API        | ✅     | `POST /api/auth/login` — PBKDF2, rate limiting, audit       |
 | Data       | ✅     | SQLite `users` + `sessions` tables                          |
 | Auth       | N/A    | Auth entry point                                            |
 | Nav        | ✅     | SiteHeader "Enter Bhavya OS" CTA                            |

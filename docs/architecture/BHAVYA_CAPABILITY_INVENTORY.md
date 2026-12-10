@@ -26,7 +26,7 @@
 ### 1. ai-institute (CANONICAL — 41 pages, 11 components)
 
 **Role:** Becomes Bhavya Foundation Web
-**Auth:** Custom session-based (api-auth.ts, bcryptjs)
+**Auth:** Custom session-based (api-auth.ts; PBKDF2 via WebCrypto, legacy bcrypt upgraded on login)
 **Database:** SQLite (better-sqlite3), libsql
 **Uses platform-ui:** Yes (dependency)
 

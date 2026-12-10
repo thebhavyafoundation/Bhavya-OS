@@ -229,7 +229,7 @@ OSINT orchestration engine. 14 workspace deps (heaviest consumer). No auth, no D
 - **Page gates:** `requireRoles()`, `requirePolicy()`, `requirePermission()` — used on `/app`, `/dashboard`, `/os`, `/studio`, `/onboarding`
 - **API gates:** `requireAuth()` returning JSON 401/403
 - **CSRF:** Origin validation on state-changing requests
-- **Password:** bcryptjs hashing
+- **Password:** PBKDF2-HMAC-SHA256 via WebCrypto; legacy bcrypt hashes verify once and are rehashed on login
 
 ### 4.3 Unprotected Apps
 

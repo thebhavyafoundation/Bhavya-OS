@@ -34,18 +34,17 @@ async function ensureDb(): Promise<void> {
   await initDatabase();
 }
 
-export async function hashPassword(password: string): Promise<string> {
-  const { default: bcrypt } = await import("bcryptjs");
-  return bcrypt.hash(password, 12);
-}
-
-export async function verifyPassword(
-  password: string,
-  stored: string,
-): Promise<boolean> {
-  const { default: bcrypt } = await import("bcryptjs");
-  return bcrypt.compare(password, stored);
-}
+/**
+ * Password hashing lives in `password.ts`: PBKDF2-HMAC-SHA256 via WebCrypto,
+ * with legacy bcrypt verification and rehash-on-login. Re-exported here so
+ * existing auth call sites keep one import surface.
+ */
+export {
+  hashPassword,
+  verifyPassword,
+  PBKDF2_ITERATIONS,
+  type PasswordVerification,
+} from "./password";
 
 export async function findUserByEmail(email: string): Promise<ApiUser | null> {
   await ensureDb();

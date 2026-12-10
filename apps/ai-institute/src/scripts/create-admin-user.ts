@@ -15,7 +15,7 @@ import { config as loadEnv } from "dotenv";
 loadEnv({ path: ".env.local" });
 
 import { createClient } from "@libsql/client";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "../lib/password";
 
 function generateId(): string {
   return `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -70,8 +70,8 @@ async function main() {
       return;
     }
 
-    // Hash password
-    const passwordHash = await bcrypt.hash(password, 12);
+    // Hash password (PBKDF2-HMAC-SHA256, same format as the auth layer)
+    const passwordHash = await hashPassword(password);
     const now = new Date().toISOString();
     const id = generateId();
 

@@ -9,6 +9,7 @@
  */
 
 import { getAdaptedDatabase, migrate } from "@bhavya/database";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 
 function uuid(): string {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -19,10 +20,11 @@ function uuid(): string {
 }
 
 function hashPassword(password: string): string {
-  // Synchronous bcrypt for seed script
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const bcrypt = require("bcryptjs");
-  return bcrypt.hashSync(password, 12);
+  // Synchronous PBKDF2 for the seed script; same format as src/lib/password.ts
+  const salt = randomBytes(16);
+  const iterations = 100_000;
+  const derived = pbkdf2Sync(password, salt, iterations, 32, "sha256");
+  return `pbkdf2$sha256$${iterations}$${salt.toString("base64")}$${derived.toString("base64")}`;
 }
 
 async function main() {
