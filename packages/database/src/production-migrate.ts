@@ -13,12 +13,24 @@
  *   `exec` / `all` / `get` / `run`, so it works against the Turso adapter in
  *   production and against better-sqlite3 in tests without importing either
  *   (importing `registry` would pull a native addon into the Workers bundle).
- * - **Statement-level execution.** `migrate()` hands the whole `up` script to
- *   `db.exec()` inside a transaction. Turso's HTTP endpoint auto-commits, so a
- *   script that fails partway leaves the schema half-applied and unrecorded.
- *   Running one statement at a time lets a retry resume safely, because every
- *   statement in the set is idempotent — except four `ALTER TABLE ADD COLUMN`
- *   statements, which are tolerated on replay (see `isTolerated`).
+ * - **One round trip per migration.** On Workers, every outgoing HTTP request
+ *   to Turso counts against the per-invocation subrequest limit (50 by
+ *   default). Running one statement at a time burned a subrequest per
+ *   statement — 400+ statements across the set — and production died with
+ *   "Too many subrequests by single Worker invocation" partway through
+ *   `github-os/001`, which took login and register down with it. The whole
+ *   `up` script now goes to `db.exec()` in a single call (the adapter maps
+ *   it to one `executeMultiple` request), so a full apply costs one
+ *   subrequest per migration instead of one per statement.
+ * - **Statement-level replay only on the error path.** Turso's HTTP endpoint
+ *   auto-commits, so a script that fails partway leaves the schema
+ *   half-applied and unrecorded. If a whole-script attempt fails with a
+ *   benign replay error (`isTolerated` — the statement already took effect),
+ *   the runner falls back to statement-by-statement execution for that
+ *   migration so it can step past the tolerated statement and finish the
+ *   rest. Every statement in the set is idempotent except four
+ *   `ALTER TABLE ADD COLUMN`, which `isTolerated` covers — no `up:` script
+ *   contains INSERT/UPDATE/DELETE, so replaying applied statements is safe.
  * - **Checksums match `migrate()` exactly**, so a database can be moved
  *   between the local and production runners without tripping the
  *   "modified after being applied" guard.
@@ -162,6 +174,47 @@ function truncate(sql: string, max = 240): string {
 
 // ─── Runner ─────────────────────────────────────────────────────────────────
 
+/**
+ * Apply one migration's `up` script.
+ *
+ * Fast path: hand the whole script to `exec()` — one round trip, one
+ * subrequest on Turso. If that fails with a benign replay error, the script
+ * aborted at a statement that already took effect, so the statements after it
+ * never ran: fall back to statement-by-statement execution for this
+ * migration, which skips the tolerated statement and completes the rest.
+ *
+ * Any other error is rethrown with the migration id, because a bare driver
+ * error does not say which of the fourteen migrations produced it.
+ */
+async function applyMigration(
+  target: MigrationTarget,
+  id: string,
+  script: string,
+): Promise<void> {
+  try {
+    await target.exec(script);
+    return;
+  } catch (err) {
+    if (!isTolerated(err)) {
+      throw new Error(`Migration "${id}" failed: ${describe(err)}`);
+    }
+    // Benign replay — retry statement by statement below.
+  }
+
+  for (const statement of splitSqlStatements(script)) {
+    try {
+      await target.exec(statement);
+    } catch (err) {
+      if (!isTolerated(err)) {
+        throw new Error(
+          `Migration "${id}" failed: ${describe(err)}\n` +
+            `While executing: ${truncate(statement)}`,
+        );
+      }
+    }
+  }
+}
+
 async function readApplied(
   target: MigrationTarget,
 ): Promise<Map<string, string>> {
@@ -221,18 +274,7 @@ export async function runStaticMigrations(
       continue;
     }
 
-    for (const statement of splitSqlStatements(entry.migration.up)) {
-      try {
-        await target.exec(statement);
-      } catch (err) {
-        if (!isTolerated(err)) {
-          throw new Error(
-            `Migration "${id}" failed: ${describe(err)}\n` +
-              `While executing: ${truncate(statement)}`,
-          );
-        }
-      }
-    }
+    await applyMigration(target, id, entry.migration.up);
 
     await target.run(
       `INSERT INTO ${MIGRATIONS_TABLE} (id, name, checksum) VALUES (?, ?, ?)`,

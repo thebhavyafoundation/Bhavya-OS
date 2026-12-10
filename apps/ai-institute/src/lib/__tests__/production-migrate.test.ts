@@ -308,3 +308,132 @@ describe("replay against a copy of the tracked seed database", () => {
     expect(again.skipped).toHaveLength(MIGRATION_MANIFEST.length);
   });
 });
+
+describe("subrequest budget (Workers caps HTTP requests per invocation)", () => {
+  // Production regression: the runner used to exec one statement at a time.
+  // Each exec is one HTTP request to Turso, and Workers allows 50 subrequests
+  // per invocation — the set is 400+ statements, so production died with
+  // "Too many subrequests by single Worker invocation" partway through
+  // github-os/001 and took login/register down with it. These tests pin the
+  // round-trip count so the per-statement pattern cannot come back.
+  let db: Sqlite;
+
+  beforeAll(() => {
+    db = new Database(":memory:");
+    db.exec(BASELINE_SCHEMA);
+  });
+
+  afterAll(() => {
+    db.close();
+  });
+
+  it("applies the full set in one exec per migration, not per statement", async () => {
+    const base = asTarget(db);
+    const counts = { exec: 0, all: 0, get: 0, run: 0 };
+    const target: MigrationTarget = {
+      async exec(sql: string): Promise<void> {
+        counts.exec++;
+        return base.exec(sql);
+      },
+      async all<T>(sql: string, ...params: unknown[]): Promise<T[]> {
+        counts.all++;
+        return base.all<T>(sql, ...params);
+      },
+      async get<T>(sql: string, ...params: unknown[]): Promise<T | null> {
+        counts.get++;
+        return base.get<T>(sql, ...params);
+      },
+      async run(
+        sql: string,
+        ...params: unknown[]
+      ): Promise<{ rowsAffected: number }> {
+        counts.run++;
+        return base.run(sql, ...params);
+      },
+    };
+
+    const result = await runStaticMigrations(target);
+    expect(result.applied).toHaveLength(MIGRATION_MANIFEST.length);
+
+    // One exec for readApplied(), one per migration — never one per statement
+    // (the set contains 400+ statements).
+    expect(counts.exec).toBe(1 + MIGRATION_MANIFEST.length);
+
+    // Every call is a subrequest on Turso: 15 exec + 14 record inserts + 1
+    // select = 30, leaving headroom under the 50-subrequest cap for the
+    // request's own queries.
+    const total = counts.exec + counts.all + counts.get + counts.run;
+    expect(total).toBeLessThanOrEqual(35);
+
+    const count = db.prepare("SELECT COUNT(*) AS n FROM _migrations").get() as {
+      n: number;
+    };
+    expect(count.n).toBe(MIGRATION_MANIFEST.length);
+  });
+
+  it("steps past a tolerated whole-script error and still finishes", async () => {
+    // Simulates replaying a half-applied migration: the whole-script attempt
+    // dies on a statement that already took effect, so the runner must fall
+    // back to statement-by-statement execution and complete the rest.
+    const local = new Database(":memory:");
+    local.exec(BASELINE_SCHEMA);
+    const base = asTarget(local);
+    const firstScript = MIGRATION_MANIFEST[0].migration.up;
+    let intercepted = false;
+
+    const target: MigrationTarget = {
+      ...base,
+      async exec(sql: string): Promise<void> {
+        if (!intercepted && sql === firstScript) {
+          intercepted = true;
+          throw new Error("duplicate column name: probe");
+        }
+        return base.exec(sql);
+      },
+    };
+
+    const result = await runStaticMigrations(target);
+
+    expect(intercepted, "whole-script attempt should have been made").toBe(
+      true,
+    );
+    expect(result.applied).toHaveLength(MIGRATION_MANIFEST.length);
+    const names = new Set(tableNames(local));
+    expect(names.has("student_profiles")).toBe(true);
+    expect(names.has("mc_jobs")).toBe(true);
+    local.close();
+  });
+
+  it("names the failing migration when a script fails", async () => {
+    const local = new Database(":memory:");
+    local.exec(BASELINE_SCHEMA);
+    const base = asTarget(local);
+    const secondScript = MIGRATION_MANIFEST[1].migration.up;
+
+    const target: MigrationTarget = {
+      ...base,
+      async exec(sql: string): Promise<void> {
+        if (sql === secondScript) {
+          throw new Error("no such table: boom");
+        }
+        return base.exec(sql);
+      },
+    };
+
+    await expect(runStaticMigrations(target)).rejects.toThrow(
+      `Migration "${prefixedId(MIGRATION_MANIFEST[1])}" failed: no such table: boom`,
+    );
+
+    // The migration before the failure was recorded, so a retry resumes there.
+    const recorded = local.prepare("SELECT id FROM _migrations").all() as {
+      id: string;
+    }[];
+    expect(recorded.map((r) => r.id)).toContain(
+      prefixedId(MIGRATION_MANIFEST[0]),
+    );
+    expect(recorded.map((r) => r.id)).not.toContain(
+      prefixedId(MIGRATION_MANIFEST[1]),
+    );
+    local.close();
+  });
+});
