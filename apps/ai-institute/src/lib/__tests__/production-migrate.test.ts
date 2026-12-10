@@ -25,10 +25,12 @@ import Database from "better-sqlite3";
 
 import {
   MIGRATION_MANIFEST,
+  MIGRATION_SET_REVISION,
   prefixedId,
 } from "@bhavya/database/migration-manifest";
 import {
   runStaticMigrations,
+  ensureMigrations,
   pendingStaticMigrations,
   splitSqlStatements,
   computeChecksum,
@@ -140,6 +142,27 @@ describe("migration manifest", () => {
       expect(mine, prefixedId(entry)).toBe(theirs);
       expect(mine).toMatch(/^[0-9a-f]{16}$/);
     }
+  });
+
+  it("MIGRATION_SET_REVISION matches the manifest contents", async () => {
+    // The revision is the production fast-path stamp: if a migration is added,
+    // removed, reordered or edited without updating it, a verified database
+    // would skip the checksum guard. This test makes that fail loudly in CI.
+    const parts: string[] = [];
+    for (const entry of MIGRATION_MANIFEST) {
+      parts.push(
+        `${prefixedId(entry)}@${await computeChecksum(entry.migration)}`,
+      );
+    }
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(parts.join("|")),
+    );
+    const expected = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .slice(0, 16);
+    expect(MIGRATION_SET_REVISION).toBe(expected);
   });
 });
 
@@ -379,6 +402,111 @@ CREATE INDEX IF NOT EXISTS idx_certificates_issued ON certificates(issued_at);
       .prepare("SELECT credential_id FROM certificates WHERE id = ?")
       .get("cert-legacy-1") as { credential_id: string };
     expect(row.credential_id).toBe("cred-legacy-abc");
+  });
+});
+
+describe("ensureMigrations (persisted manifest revision fast path)", () => {
+  // Production regression: every cold isolate re-ran the baseline exec and
+  // fourteen SHA-256 digests on the login request path, which intermittently
+  // produced 503 "Worker exceeded CPU time limit". The fix stamps a manifest
+  // fingerprint after a successful full verification and trusts it only while
+  // the manifest is byte-identical. These tests pin both sides: the fast path
+  // does no work, and any change falls back to the full guard.
+
+  it("verifies a fresh database, then skips work while the revision matches", async () => {
+    const db = new Database(":memory:");
+
+    const first = await ensureMigrations(asTarget(db), BASELINE_SCHEMA);
+    expect(first.status).toBe("verified");
+    expect(first.applied).toHaveLength(MIGRATION_MANIFEST.length);
+
+    const stamp = db
+      .prepare("SELECT value FROM _migration_meta WHERE key = ?")
+      .get("manifest_revision") as { value: string } | undefined;
+    expect(stamp?.value).toBe(MIGRATION_SET_REVISION);
+
+    // A baseline that would throw proves the fast path never executes it.
+    const second = await ensureMigrations(
+      asTarget(db),
+      "THIS IS NOT SQL; IT MUST NEVER RUN",
+    );
+    expect(second.status).toBe("current");
+    expect(second.applied).toEqual([]);
+    expect(second.skipped).toHaveLength(MIGRATION_MANIFEST.length);
+
+    db.close();
+  });
+
+  it("re-runs verification when the revision differs and catches edits", async () => {
+    const db = new Database(":memory:");
+    await ensureMigrations(asTarget(db), BASELINE_SCHEMA);
+
+    // Simulate deploying an edited copy of an already-applied migration: the
+    // entry id stays the same but up/down differ, so the fingerprint changes.
+    const entries = MIGRATION_MANIFEST.map((entry) => entry);
+    const editedIndex = entries.findIndex(
+      (e) => prefixedId(e) === "ai-institute/001_baseline_schema",
+    );
+    const edited = {
+      ...entries[editedIndex],
+      migration: {
+        ...entries[editedIndex].migration,
+        up: entries[editedIndex].migration.up + "\n-- edited after apply\n",
+      },
+    };
+    const editedManifest = entries.map((e, i) =>
+      i === editedIndex ? edited : e,
+    );
+
+    await expect(
+      ensureMigrations(
+        asTarget(db),
+        BASELINE_SCHEMA,
+        editedManifest,
+        "0000deadbeef0000",
+      ),
+    ).rejects.toThrow(/modified after being applied/);
+
+    // The failed attempt must not overwrite the valid stamp.
+    const stamp = db
+      .prepare("SELECT value FROM _migration_meta WHERE key = ?")
+      .get("manifest_revision") as { value: string } | undefined;
+    expect(stamp?.value).toBe(MIGRATION_SET_REVISION);
+
+    db.close();
+  });
+
+  it("applies only a newly added migration when the revision changes", async () => {
+    const db = new Database(":memory:");
+    await ensureMigrations(asTarget(db), BASELINE_SCHEMA);
+
+    const extra = {
+      db: "ai-institute" as const,
+      migration: {
+        id: "999_test_only_entity",
+        name: "Test-only entity",
+        up: "CREATE TABLE IF NOT EXISTS test_only_entity (id TEXT PRIMARY KEY);",
+        down: "DROP TABLE IF EXISTS test_only_entity;",
+      },
+    };
+    const nextManifest = [...MIGRATION_MANIFEST, extra];
+
+    const result = await ensureMigrations(
+      asTarget(db),
+      BASELINE_SCHEMA,
+      nextManifest,
+      "1111feedface1111",
+    );
+    expect(result.status).toBe("verified");
+    expect(result.applied).toEqual(["ai-institute/999_test_only_entity"]);
+    expect(result.skipped).toHaveLength(MIGRATION_MANIFEST.length);
+
+    const stamp = db
+      .prepare("SELECT value FROM _migration_meta WHERE key = ?")
+      .get("manifest_revision") as { value: string } | undefined;
+    expect(stamp?.value).toBe("1111feedface1111");
+
+    db.close();
   });
 });
 

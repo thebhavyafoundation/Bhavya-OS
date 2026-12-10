@@ -60,6 +60,23 @@ export interface ManifestEntry {
 }
 
 /**
+ * Fingerprint of the whole manifest: SHA-256 over
+ * `"<prefixed-id>@<checksum>"` for every entry in order, first 16 hex chars.
+ *
+ * Production stores it in `_migration_meta` after a full, verified run and
+ * compares it on every cold start, so a verified database costs one small
+ * SELECT instead of a baseline exec plus fourteen SHA-256 digests on
+ * Workers' per-invocation CPU budget. Any change to a migration id, order,
+ * `up` or `down` changes the checksum and therefore this value — the full
+ * verification (including the "modified after being applied" guard) then
+ * runs again and the stamp is only rewritten after it succeeds.
+ *
+ * Recomputed and enforced by `production-migrate.test.ts`; do not edit by
+ * hand without running the tests.
+ */
+export const MIGRATION_SET_REVISION = "ed39c209026250a8";
+
+/**
  * Every migration the repository ships, in the order they must be applied
  * to a shared database.
  */

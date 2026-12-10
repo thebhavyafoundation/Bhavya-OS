@@ -39,11 +39,14 @@
 import type { Migration } from "./migrate";
 import {
   MIGRATION_MANIFEST,
+  MIGRATION_SET_REVISION,
   prefixedId,
   type ManifestEntry,
 } from "./migration-manifest";
 
 const MIGRATIONS_TABLE = "_migrations";
+const MIGRATION_META_TABLE = "_migration_meta";
+const MANIFEST_REVISION_KEY = "manifest_revision";
 
 /** The subset of a database connection this runner needs. */
 export interface MigrationTarget {
@@ -298,4 +301,75 @@ export async function pendingStaticMigrations(
 ): Promise<string[]> {
   const applied = await readApplied(target);
   return manifest.map(prefixedId).filter((id) => !applied.has(id));
+}
+
+// ─── Boot fast path ─────────────────────────────────────────────────────────
+
+export type EnsureMigrationsResult =
+  | { status: "current"; applied: []; skipped: string[] }
+  | { status: "verified"; applied: string[]; skipped: string[] };
+
+/**
+ * Initialize a database for serving, with a persisted fast path.
+ *
+ * A full cold-start initialization is expensive on Workers: the baseline
+ * exec, the `_migrations` probe, and fourteen SHA-256 digests over every
+ * migration script. On the Workers CPU budget that is enough to intermittently
+ * return 503 "Worker exceeded CPU time limit" on the first request after an
+ * isolate spins up (observed on production login).
+ *
+ * So after a successful full run we persist `MIGRATION_SET_REVISION` in
+ * `_migration_meta`. On the next cold start a single indexed SELECT proves the
+ * database was fully verified against exactly this migration set, and the
+ * whole sequence is skipped.
+ *
+ * Correctness: the revision is a fingerprint of ids, order and `up + down`
+ * checksums. Editing, adding, removing or reordering any migration changes it,
+ * which misses the stamp and falls through to the full path below — including
+ * the "modified after being applied" guard. The stamp is written only after
+ * that full run succeeds. A database with no stamp (fresh, restored, or
+ * migrated before this fast path existed) always takes the full path once.
+ */
+export async function ensureMigrations(
+  target: MigrationTarget,
+  baselineSql: string,
+  manifest: readonly ManifestEntry[] = MIGRATION_MANIFEST,
+  revision: string = MIGRATION_SET_REVISION,
+): Promise<EnsureMigrationsResult> {
+  try {
+    const row = await target.get<{ value: string }>(
+      `SELECT value FROM ${MIGRATION_META_TABLE} WHERE key = ?`,
+      MANIFEST_REVISION_KEY,
+    );
+    if (row?.value === revision) {
+      return {
+        status: "current",
+        applied: [],
+        skipped: manifest.map(prefixedId),
+      };
+    }
+  } catch {
+    // `_migration_meta` does not exist yet (fresh database), or the probe is
+    // otherwise unreadable. Fall through to full verification, which is the
+    // authoritative path.
+  }
+
+  await target.exec(baselineSql);
+  const result = await runStaticMigrations(target, manifest);
+
+  await target.exec(`
+    CREATE TABLE IF NOT EXISTS ${MIGRATION_META_TABLE} (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+  await target.run(
+    `INSERT INTO ${MIGRATION_META_TABLE} (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    MANIFEST_REVISION_KEY,
+    revision,
+  );
+
+  return { status: "verified", ...result };
 }
