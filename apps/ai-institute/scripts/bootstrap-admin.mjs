@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * @bhavya/auth-bootstrap
  *
@@ -14,15 +14,26 @@
  * - If an admin user already exists, the script exits without making changes.
  * - Only creates a single admin user; subsequent runs are no-ops.
  *
- * Password hashing uses bcryptjs (12 salt rounds), matching the auth system
- * in apps/ai-institute/src/lib/api-auth.ts so the created account can log in.
+ * Password hashing uses PBKDF2-HMAC-SHA256 via node:crypto (100,000
+ * iterations), matching apps/ai-institute/src/lib/password.ts so the created
+ * account can log in. Keep the format and iteration count in sync with that
+ * module if either changes.
  *
  * Usage:
  *   ADMIN_EMAIL=founder@bhavya-foundation.org ADMIN_PASSWORD=<secure> \
  *     node apps/ai-institute/scripts/bootstrap-admin.mjs
  */
 
+import { randomUUID, randomBytes, pbkdf2Sync } from "node:crypto";
 import { getReadWriteDatabase } from "../../../packages/database/src/registry";
+
+const PBKDF2_ITERATIONS = 100_000;
+
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const derived = pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, 32, "sha256");
+  return `pbkdf2$sha256$${PBKDF2_ITERATIONS}$${salt.toString("base64")}$${derived.toString("base64")}`;
+}
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -39,15 +50,12 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
 }
 
 if (ADMIN_PASSWORD.length < 8) {
-  console.error(
-    "ERROR: ADMIN_PASSWORD must be at least 8 characters long.",
-  );
+  console.error("ERROR: ADMIN_PASSWORD must be at least 8 characters long.");
   process.exit(1);
 }
 
 async function main() {
-  const bcrypt = await import("bcryptjs");
-  const passwordHash = await bcrypt.default.hash(ADMIN_PASSWORD, 12);
+  const passwordHash = hashPassword(ADMIN_PASSWORD);
 
   const db = getReadWriteDatabase("ai-institute");
 
@@ -60,9 +68,7 @@ async function main() {
       .get();
 
     if (existingAdmin) {
-      console.log(
-        "INFO: An admin user already exists. No action taken.",
-      );
+      console.log("INFO: An admin user already exists. No action taken.");
       process.exit(0);
     }
 
@@ -71,16 +77,12 @@ async function main() {
 
     if (!anyUser) {
       // First user ever - create as admin
-      console.log(
-        "INFO: No users exist. Creating first user as admin.",
-      );
-      const crypto = await import("node:crypto");
-
+      console.log("INFO: No users exist. Creating first user as admin.");
       db.prepare(
         `INSERT INTO users (id, email, name, password_hash, role, provider, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
       ).run(
-        crypto.randomUUID(),
+        randomUUID(),
         ADMIN_EMAIL,
         ADMIN_NAME,
         passwordHash,
@@ -88,25 +90,20 @@ async function main() {
         "email",
       );
 
-      console.log(
-        "SUCCESS: Admin user created.",
-      );
+      console.log("SUCCESS: Admin user created.");
       console.log("  Email: %s", ADMIN_EMAIL);
       console.log("  Role: admin");
       process.exit(0);
     }
 
     // Users exist but no admin - create admin
-    console.log(
-      "INFO: Users exist but no admin found. Creating admin user.",
-    );
-    const crypto = await import("node:crypto");
+    console.log("INFO: Users exist but no admin found. Creating admin user.");
 
     db.prepare(
       `INSERT INTO users (id, email, name, password_hash, role, provider, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
     ).run(
-      crypto.randomUUID(),
+      randomUUID(),
       ADMIN_EMAIL,
       ADMIN_NAME,
       passwordHash,
@@ -114,9 +111,7 @@ async function main() {
       "email",
     );
 
-    console.log(
-      "SUCCESS: Admin user created.",
-    );
+    console.log("SUCCESS: Admin user created.");
     console.log("  Email: %s", ADMIN_EMAIL);
     console.log("  Role: admin");
     process.exit(0);

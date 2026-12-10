@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   findUserByEmail,
   verifyPassword,
+  hashPassword,
   createSession,
   stripSensitive,
 } from "@/lib/api-auth";
+import { getUserRepository } from "@/lib/repositories";
 import { checkRateLimit, RateLimits } from "@/lib/rate-limit";
 import { createLogger, extractCorrelationId } from "@/lib/logger";
 import { recordAuditEvent } from "@/lib/audit-repository";
@@ -65,8 +67,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const valid = await verifyPassword(password, user.passwordHash);
-    if (!valid) {
+    const verification = await verifyPassword(password, user.passwordHash);
+    if (!verification.valid) {
       log.warn("Login failed — invalid password", { userId: user.id });
       await recordAuditEvent({
         actorId: user.id,
@@ -79,6 +81,25 @@ export async function POST(request: NextRequest) {
         { error: "Invalid email or password" },
         { status: 401, headers: { "X-Correlation-Id": correlationId } },
       );
+    }
+
+    if (verification.needsRehash) {
+      // Opportunistic upgrade: a legacy bcrypt (or under-iteration) hash is
+      // rewritten to the current PBKDF2 parameters. A failure here must never
+      // reject an otherwise valid login.
+      try {
+        const upgraded = await hashPassword(password);
+        await getUserRepository().updatePassword(user.id, upgraded);
+        log.info("Password hash upgraded", { userId: user.id });
+      } catch (upgradeError) {
+        log.warn("Password hash upgrade failed", {
+          userId: user.id,
+          error:
+            upgradeError instanceof Error
+              ? upgradeError.message
+              : String(upgradeError),
+        });
+      }
     }
 
     const session = await createSession(user);

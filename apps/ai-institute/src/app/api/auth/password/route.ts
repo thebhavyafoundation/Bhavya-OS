@@ -51,8 +51,11 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const ok = await verifyPassword(currentPassword, user.passwordHash);
-    if (!ok) {
+    const verification = await verifyPassword(
+      currentPassword,
+      user.passwordHash,
+    );
+    if (!verification.valid) {
       log.warn("Password change rejected: current password mismatch", {
         userId: user.id,
       });

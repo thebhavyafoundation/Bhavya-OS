@@ -36,13 +36,14 @@ describe("Password Hashing", () => {
     const hash = await hashPassword("test-password-123");
     expect(hash).toBeDefined();
     expect(hash).not.toBe("test-password-123");
-    expect(hash.length).toBeGreaterThan(20);
+    expect(hash.startsWith("pbkdf2$sha256$")).toBe(true);
 
     const valid = await verifyPassword("test-password-123", hash);
-    expect(valid).toBe(true);
+    expect(valid.valid).toBe(true);
+    expect(valid.needsRehash).toBe(false);
 
     const invalid = await verifyPassword("wrong-password", hash);
-    expect(invalid).toBe(false);
+    expect(invalid.valid).toBe(false);
   }, 15000);
 });
 

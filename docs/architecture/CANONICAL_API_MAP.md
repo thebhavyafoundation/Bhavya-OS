@@ -110,10 +110,10 @@ No undocumented production API.
 
 ## Authentication
 
-| Mechanism     | Used By                   | Implementation                     |
-| ------------- | ------------------------- | ---------------------------------- |
-| Session-based | ai-institute              | `api-auth.ts` + bcryptjs + cookies |
-| None          | github-os, ioc, social-os | Headers only (internal)            |
-| None          | intelligence              | Headers only (internal)            |
+| Mechanism     | Used By                   | Implementation                               |
+| ------------- | ------------------------- | -------------------------------------------- |
+| Session-based | ai-institute              | `api-auth.ts` + PBKDF2 (WebCrypto) + cookies |
+| None          | github-os, ioc, social-os | Headers only (internal)                      |
+| None          | intelligence              | Headers only (internal)                      |
 
 **Target:** All `/os/*` routes require admin authentication via `requireAuth()`.
