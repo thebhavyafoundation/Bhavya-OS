@@ -213,8 +213,10 @@ describe("production bootstrap sequence (BASELINE_SCHEMA then manifest)", () => 
     expect(columnsOf(db, "repositories")).toContain("slug");
     expect(columnsOf(db, "repositories")).toContain("bhavya_score");
 
-    // ai-institute/007 content OS payload (minus the three shared tables).
-    expect(names.has("certificates")).toBe(true);
+    // ai-institute/007 content OS payload (minus the four shared tables:
+    // learning_paths, repositories, knowledge_packages and certificates —
+    // certificates is owned by the retired 006_certificates migration).
+    expect(names.has("certificates")).toBe(false);
     expect(names.has("courses")).toBe(true);
 
     // Baseline
@@ -299,13 +301,84 @@ describe("replay against a copy of the tracked seed database", () => {
     expect(names.has("student_profiles")).toBe(true);
     expect(names.has("mc_jobs")).toBe(true);
     expect(names.has("module_progress")).toBe(true);
-    expect(names.has("certificates")).toBe(true);
+    // certificates stays absent: the name belongs to the retired
+    // 006_certificates migration and this set must not claim it.
+    expect(names.has("certificates")).toBe(false);
   });
 
   it("replays idempotently", async () => {
     const again = await runStaticMigrations(asTarget(db));
     expect(again.applied).toEqual([]);
     expect(again.skipped).toHaveLength(MIGRATION_MANIFEST.length);
+  });
+});
+
+describe("legacy certificate table (retired 006_certificates) on Turso", () => {
+  // Production regression: Turso still carries the certificates table created
+  // by the retired 006_certificates migration (credential records keyed by
+  // user_id, no student_id). 007 used to declare the same name with a
+  // student_id shape; CREATE TABLE IF NOT EXISTS no-opped and the
+  // idx_certificates_student index failed with "no such column: student_id",
+  // taking login/register down. These tests pin coexistence: the full set
+  // applies cleanly and the legacy table, its schema and its rows survive.
+  let db: Sqlite;
+
+  const LEGACY_CERTIFICATES = `
+CREATE TABLE IF NOT EXISTS certificates (
+  id TEXT PRIMARY KEY,
+  credential_id TEXT NOT NULL UNIQUE,
+  user_id TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  subject_type TEXT NOT NULL DEFAULT 'academy-course',
+  holder_name TEXT NOT NULL,
+  subject_title TEXT NOT NULL,
+  subject_level TEXT NOT NULL DEFAULT '',
+  issued_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, subject_id)
+);
+CREATE INDEX IF NOT EXISTS idx_certificates_user ON certificates(user_id);
+CREATE INDEX IF NOT EXISTS idx_certificates_subject ON certificates(subject_id);
+CREATE INDEX IF NOT EXISTS idx_certificates_issued ON certificates(issued_at);
+`;
+
+  beforeAll(() => {
+    db = new Database(":memory:");
+    db.exec(BASELINE_SCHEMA);
+    db.exec(LEGACY_CERTIFICATES);
+    db.prepare(
+      "INSERT INTO certificates (id, credential_id, user_id, subject_id, holder_name, subject_title, issued_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).run(
+      "cert-legacy-1",
+      "cred-legacy-abc",
+      "user-1",
+      "mod-1",
+      "Ada Lovelace",
+      "Module One",
+      "2026-10-01T00:00:00Z",
+    );
+  });
+
+  afterAll(() => {
+    db.close();
+  });
+
+  it("applies the whole set without touching the legacy table", async () => {
+    const before = columnsOf(db, "certificates");
+
+    const result = await runStaticMigrations(asTarget(db));
+    expect(result.applied).toHaveLength(MIGRATION_MANIFEST.length);
+
+    // Schema untouched — no student_id column was grafted on, no rename.
+    expect(columnsOf(db, "certificates")).toEqual(before);
+    expect(columnsOf(db, "certificates")).not.toContain("student_id");
+
+    // Existing credential rows survive.
+    const row = db
+      .prepare("SELECT credential_id FROM certificates WHERE id = ?")
+      .get("cert-legacy-1") as { credential_id: string };
+    expect(row.credential_id).toBe("cred-legacy-abc");
   });
 });
 
