@@ -10,6 +10,62 @@ what is blocked while it is open.
 
 ---
 
+## Status update — 2026-12-10 (Phase 5.0 execution)
+
+Verified against the repository, GitHub and production. Original text below is kept as the record of
+what was asked; this table is the current state.
+
+| ID   | Status                                                      | Evidence                                                                                                                                                                                                                                                                                                                                |
+| ---- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-01 | **Closed — merged**                                         | PR #63 merged 2026-11-19T17:01:42Z. All nine workflows under `.github/workflows/` now declare an explicit `permissions:` block, and every action in `deploy-cloudflare.yml` is pinned to a 40-character commit SHA (verified by inspection of the current tree).                                                                        |
+| D-02 | **Closed — repaired, preview retained**                     | PRs #64 (content-upload exclusion) and #65 (output directory) merged 2026-11-19T17:06Z and 17:10Z. `vercel.json` and `.vercelignore` are present, and the `Vercel Preview Comments` check is green on PR #79 (2026-12-10T09:31Z). Vercel remains optional and preview-only per `PLATFORM-TRUTH.md`; no architectural change was needed. |
+| D-03 | **Open — human/external**                                   | Both Supabase projects remain paused; restoring them requires provider credentials.                                                                                                                                                                                                                                                     |
+| D-04 | **Open — human/admin action**                               | The available MCP surface exposes no branch-protection operation, and this environment has no repository-administration credential. The founder must apply the recommended protection in repository settings.                                                                                                                           |
+| D-05 | **Closed — implemented in code; reviewer rule is human**    | `deploy-cloudflare.yml` now declares `environment: production` and job concurrency `deploy-production` with `cancel-in-progress: false`. Required reviewers must be added to the `production` environment in repository settings; GitHub creates the environment on the next deploy.                                                    |
+| D-06 | **Open — human review**                                     | The four tracked financial JSON files still require founder review.                                                                                                                                                                                                                                                                     |
+| D-07 | **Open — human gate**                                       | Amending `AGENTS.md` is constitutional-tier and remains a human action.                                                                                                                                                                                                                                                                 |
+| D-08 | **Closed — decided**                                        | Reuse the existing job vocabulary: express "blocked" as `failed` with a reason in `mc_decisions` (`pause`/`abort`), and "quota paused" as `stopped` plus `mc_decisions.action='pause'`. No schema change and no migration; `mc_jobs.status` is untouched.                                                                               |
+| D-09 | **Open — external**                                         | B2 bucket and bucket-scoped key verification requires credentials that are not available to the agent.                                                                                                                                                                                                                                  |
+| D-10 | **Open — optional/later**                                   | Slack remains deferred; GitHub remains the founder interface.                                                                                                                                                                                                                                                                           |
+| D-11 | **Open — new; auth change requires explicit authorisation** | See below.                                                                                                                                                                                                                                                                                                                              |
+
+## D-11 — Password hashing versus the Workers Free CPU budget
+
+**Question.** Production login intermittently returns Cloudflare Error 1102 ("Worker exceeded
+resource limits"). Workers Logs record `outcome: exceededCpu` on `POST /api/auth/login`. The account
+runs on the Workers Free plan, whose CPU limit is 10 ms per invocation; Cloudflare grants isolates
+"some built-in flexibility" for infrequent overruns, so a few requests at hundreds of milliseconds
+succeed and then later requests are terminated early (observed at 10–259 ms). The login path uses
+`bcryptjs` at cost 12, which is pure JavaScript and costs roughly 400–700 ms of CPU per successful
+comparison — 40–70 times the plan limit. No amount of removing other work from the path can make
+bcrypt fit.
+
+**Why it matters.** The founder's primary login is the entry point to `/os`; intermittent 1102
+responses make production access unreliable even though the application logic is correct.
+
+**Recommended.** Migrate password verification to **PBKDF2-HMAC-SHA256 via WebCrypto**
+(`crypto.subtle.deriveBits`), which runs in native code rather than the metered JavaScript budget:
+new passwords are stored as PBKDF2; on a successful legacy bcrypt login the stored hash is rewritten
+to PBKDF2 (rehash-on-login). This is an **auth change**, which the governance section below reserves
+for explicit human authorisation, so it is not executed by the agent without that authorisation.
+
+**Alternatives.** (a) Enable Workers Paid (default 30 s CPU) — prohibited by the zero-budget policy
+unless the founder changes it; (b) keep bcrypt and accept intermittent login failures — the current
+state, partially mitigated by the cold-start fast path (PR #79) and by the login form now reporting
+the 503 cleanly instead of hanging; (c) offload hashing to another runtime — every Workers invocation
+shares the same per-invocation limit, so this does not help on the Free plan.
+
+**Evidence.** Post-deploy on version `62bdb5c6`: login 200 at 681 ms, 413 ms and 479 ms CPU
+(successful overruns); login 503 `exceededCpu` at 259 ms CPU / 461 ms wall on a later cold request.
+Cloudflare's limits documentation states 10 ms CPU per request on Workers Free, 30 s default on Paid,
+with per-isolate overrun flexibility. The fix would be verified by repeating the same login burst and
+observing zero `exceededCpu` outcomes.
+
+**Blocked while open.** Reliable founder login on the Free plan; M5's authenticated UI journey is
+partially blocked by this.
+
+---
+
 ## D-01 — Release the hold on PR #63 (workflow least-privilege and action pins)
 
 **Question.** PR #63 is on hold because a Vercel status failure was suspected to relate to it. The
@@ -166,11 +222,11 @@ and architecture-consolidation changes require explicit human authorisation.
 
 ## Blocked-work summary
 
-| Blocked work | Blocked by |
-|---|---|
-| T-102 (read production Mission Control data) | D-03-adjacent credential access |
-| T-301 (headless OpenCode proof in CI) | D-03-adjacent provider confirmation (no billing) |
-| T-401–T-403 (Mission Control panels, single audit store, status report) | T-102 result + D-08 |
-| T-501–T-503 (knowledge consolidation, routing policy, one autonomous task) | T-301, T-402 |
-| T-601–T-602 (Slack) | D-10 + founder OAuth |
-| T-801–T-804 (recovery drill, quota monitoring, retention policy, audit) | D-05, D-06, D-09 |
+| Blocked work                                                               | Blocked by                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------ |
+| T-102 (read production Mission Control data)                               | D-03-adjacent credential access                  |
+| T-301 (headless OpenCode proof in CI)                                      | D-03-adjacent provider confirmation (no billing) |
+| T-401–T-403 (Mission Control panels, single audit store, status report)    | T-102 result + D-08                              |
+| T-501–T-503 (knowledge consolidation, routing policy, one autonomous task) | T-301, T-402                                     |
+| T-601–T-602 (Slack)                                                        | D-10 + founder OAuth                             |
+| T-801–T-804 (recovery drill, quota monitoring, retention policy, audit)    | D-05, D-06, D-09                                 |
