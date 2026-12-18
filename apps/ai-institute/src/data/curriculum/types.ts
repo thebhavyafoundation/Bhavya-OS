@@ -37,8 +37,9 @@ export interface QuizQuestion {
  * Every variant carries the same optional `textAlternative`: the plain-language
  * equivalent of what the graphic shows. It is required in practice by the
  * authoring standard (a concept visual must be understandable without seeing
- * it) and is rendered as a `<desc>` plus a visible "Read this diagram as
- * text" disclosure.
+ * it) and is rendered as a `<desc>` plus visible supporting prose. When an
+ * author supplies none, DiagramRenderer derives the equivalent from the
+ * diagram's structure instead of rendering the graphic without one.
  */
 export type DiagramSpec = (
   | { kind: "flow" | "pipeline" | "nested"; title: string; steps: string[] }

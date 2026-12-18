@@ -77,6 +77,16 @@ export function BlockRenderer({
                 </p>
               </section>
             );
+          default:
+            // Content newer than this build (or a kind removed from it)
+            // must fail visibly, not silently vanish from the lesson.
+            return (
+              <p key={i} className="lesson-prose ai-block-unsupported">
+                This part of the lesson could not be displayed. The text
+                content is still available — please contact the Foundation if
+                this persists.
+              </p>
+            );
         }
       })}
     </div>
