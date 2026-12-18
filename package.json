@@ -48,7 +48,8 @@
     "platform:test": "node scripts/test-platform-contract.mjs",
     "wrapper:check": "node scripts/check-skill-wrappers.mjs",
     "opennext:verify": "node scripts/verify-opennext-bundle.mjs",
-    "opennext:selftest": "node scripts/verify-opennext-bundle.mjs --selftest"
+    "opennext:selftest": "node scripts/verify-opennext-bundle.mjs --selftest",
+    "opennext:check-globs": "node scripts/verify-opennext-bundle.mjs --check-globs"
   },
   "dependencies": {
     "next": "15.5.25",
