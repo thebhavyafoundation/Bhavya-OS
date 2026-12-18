@@ -12,3 +12,11 @@ Wrote docs/ops/icm-inventory.md + founder-checklist.md on local branch ops/icm-i
 - BLOCKED [VERIFIED 403]: workflow-file edits (extract35 ::error annotation; deploy-cloudflare build-retry) — Workflows write permission not granted to Muse GitHub App. Prepared locally: ops/extract-35-annotation dc1e4e1. #35 stays open until extract lands.
 - Directive 2: Stage 01 discovery artifact for Knowledge/ai-institute prepared as draft PR.
 - No merges performed. Merge gate: founder confirmation of branch protection + production-environment required reviewers.
+
+## 2026-12-18 spot-check evidence: #51/#52 byte-identical on master [VERIFIED]
+Claim: every file in #51 (8 files) and #52 (3 files) already exists on master with identical git blob hash, landed via #54 commit [2104a2e](https://github.com/thebhavyafoundation/Bhavya-OS/commit/2104a2e7439c88e05f94a6f3420dc6a106256748) (ancestor of master 25b4b55). Method: blob SHA of each PR-head file vs master file; all 11 match.
+- #51: `.opencode/skills/bhavya-ponytail/SKILL.md` eb9e2835; `docs/tools/ponytail/INSTALLATION.md` 43692d5a; `LICENSE-REVIEW.md` d30ea813; `SECURITY-REVIEW.md` 585f8859; `UNINSTALL-PROCEDURE.md` 7271f12d; `UPDATE-PROCEDURE.md` 7a05f61d; `UPSTREAM-AUDIT.md` 983f7f29; `UPSTREAM-PIN.md` fd07c993. PR: https://github.com/thebhavyafoundation/Bhavya-OS/pull/51
+- #52: `.husky/pre-push` 2fb85722; `docs/tools/ponytail/PRE-PUSH-GATE.md` 51c6a5cc; `scripts/pre-push-gate.mjs` 0bf50a28. PR: https://github.com/thebhavyafoundation/Bhavya-OS/pull/52
+- Example file at master: https://github.com/thebhavyafoundation/Bhavya-OS/blob/25b4b55f3ff3f8a8bd7dadaf714c9d20ee2ad432/scripts/pre-push-gate.mjs
+## 2026-12-18 founder decisions executed (no merges; gate pending)
+- #53 closed with comment (no named use, no upstream pin). #91 root LICENSE removed (vendored MIT stays at .opencode/skills/icm-architect/LICENSE, pinned 8bc2f561); root LICENSE pending founder decision. #94 draft fixes AGENTS.md skills-lock.json false claim. #92 Stage 02 options A/B/C + recommendation A posted for founder pick. #42 kept draft until #93 merges, then close as superseded.
