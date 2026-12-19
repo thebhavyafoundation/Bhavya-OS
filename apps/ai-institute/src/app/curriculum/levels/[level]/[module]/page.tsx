@@ -146,6 +146,16 @@ export default async function ModulePage({ params }: Props) {
           >
             Labs
           </h2>
+          <p
+            style={{
+              color: "var(--color-accent-earth)",
+              fontSize: "var(--text-sm)",
+              marginBottom: "var(--space-3)",
+            }}
+          >
+            Guided exercises to run in your own environment — Bhavya does not
+            yet provide in-browser code execution or cloud labs.
+          </p>
           <ul
             style={{
               color: "var(--color-accent-earth)",
