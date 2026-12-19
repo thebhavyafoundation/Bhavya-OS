@@ -56,11 +56,15 @@ export const OS_ROLES: Role[] = [
   "admin",
 ];
 
-/** Roles permitted on operational OS tool surfaces (runtime, observability, integrations). */
+/**
+ * Roles permitted on operational OS tool surfaces (runtime, observability,
+ * integrations). Builder and researcher are deliberately absent: both are
+ * ONBOARDING_ROLES a user can self-assign, so granting them operational
+ * tools would let any registered account reach them. Every role listed
+ * here is assigned through an approved path only.
+ */
 export const OS_TOOL_ROLES: Role[] = [
   "educator",
-  "researcher",
-  "builder",
   "mentor",
   "instructor",
   "staff",
