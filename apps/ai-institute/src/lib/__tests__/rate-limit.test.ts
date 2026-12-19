@@ -29,6 +29,8 @@ describe("Rate Limiter", () => {
   it("should have correct rate limit configs", () => {
     expect(RateLimits.register.maxRequests).toBe(3);
     expect(RateLimits.login.maxRequests).toBe(5);
+    expect(RateLimits.bootstrap.maxRequests).toBe(5);
+    expect(RateLimits.bootstrap.windowMs).toBe(15 * 60 * 1000);
     expect(RateLimits.api.maxRequests).toBe(60);
     expect(RateLimits.progress.maxRequests).toBe(30);
   });
