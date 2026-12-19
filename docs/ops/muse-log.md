@@ -20,3 +20,12 @@ Claim: every file in #51 (8 files) and #52 (3 files) already exists on master wi
 - Example file at master: https://github.com/thebhavyafoundation/Bhavya-OS/blob/25b4b55f3ff3f8a8bd7dadaf714c9d20ee2ad432/scripts/pre-push-gate.mjs
 ## 2026-12-18 founder decisions executed (no merges; gate pending)
 - #53 closed with comment (no named use, no upstream pin). #91 root LICENSE removed (vendored MIT stays at .opencode/skills/icm-architect/LICENSE, pinned 8bc2f561); root LICENSE pending founder decision. #94 draft fixes AGENTS.md skills-lock.json false claim. #92 Stage 02 options A/B/C + recommendation A posted for founder pick. #42 kept draft until #93 merges, then close as superseded.
+
+## 2026-12-19 Master Directive slices A-E (draft PRs, no merges - gate pending)
+Baseline master 25b4b55, prod /, /os, /login 200.
+- #96 security: fail-closed bootstrap, builder/researcher removed from OS_TOOL_ROLES, hashed session tokens. CI initially red (digest replay via legacy dual-read) - fixed, CI 11/11.
+- #97 truthful /os overview sourced metrics, honest unavailable. CI 11/11.
+- #98 GitHub Intelligence slice 1 server-only read-only, GITHUB_READONLY_TOKEN founder-provisioned. CI 11/11.
+- #99 Content OS register migration 008, state machine, Week1 seed draft. CI initially red (test regex + migration count) - fixed, CI 11/11.
+- #100 Knowledge honesty labels, fake model picker removed. CI 11/11.
+All IMPLEMENTED - PRODUCTION UNVERIFIED. Blockers: gate set, workflows permission, Stage02 pick, login test, claims wording, GitHub token provisioning.
