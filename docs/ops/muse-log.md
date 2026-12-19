@@ -29,3 +29,12 @@ Baseline master 25b4b55, prod /, /os, /login 200.
 - #99 Content OS register migration 008, state machine, Week1 seed draft. CI initially red (test regex + migration count) - fixed, CI 11/11.
 - #100 Knowledge honesty labels, fake model picker removed. CI 11/11.
 All IMPLEMENTED - PRODUCTION UNVERIFIED. Blockers: gate set, workflows permission, Stage02 pick, login test, claims wording, GitHub token provisioning.
+
+## 2026-12-19 post-review security + release readiness (no merge/deploy)
+- Verified #96-#104 remote heads/diffs/CI: #96 6a79bbf, #97 265d77c, #98 71429ac, #99 9718971 pre-fix, #100 0f1e2a2, #101 6a34bed, #102 d685501, #103 18087c4, #104 15a9301; CI 11/11 #96-#103, 7/7 #104. Reported fixes/tests present in diffs.
+- #99 TOCTOU/audit fix pushed on feat/content-os-register 7548fbc: AsyncDatabase.batch() (libSQL write batch prod, sqlite transaction local, fail-closed), atomic guarded history+mutation+audit, conflict 409, whitespace URL rejected. Tests content-register 19/19, production-migrate 19/19, tsc clean; CI 11/11. Residual: libSQL batch on Turso/Workers production-unverified.
+- Draft PR #105 docs/auth-hardening-design 21fa1b3: historical admin fallback execution UNCERTAIN, rotation NECESSARY (treat committed fallback compromised; founder checks/rotates/invalidates sessions); packages/auth plaintext session audit + dual-read migration design (land before/with #96 or satellites fail-closed); PBKDF2 local medians 100k 24.7ms, 210k 52.8ms, 310k 80.0ms, 600k 149.0ms, recommendation measure-on-preview toward OWASP 600k else 210k interim. Benchmark script included.
+- Draft PR #106 fix/mission-control-truthful 8805dbc CI 11/11: Mission Control seeded GitHub picker/evaluations removed, API 503 fail-closed, historical seeded disclaimer, guard test. Zero overlap #98/#102.
+- Draft PR #107 docs/stage02-founder-decision-brief ff4dd5b CI 7/7 + comment on #104: three published-lesson mechanisms, canonical Option A workflow, migration risks, T1-T10 acceptance, Q1-Q7 founder decisions.
+- #101-#103 regression check: CI 11/11 each, no broken references (stale doc mentions only in historical plans; .env.example ADMIN_* doc gap noted).
+- Approvals still required: gate set + explicit merge approval, Workflows permission, Stage 02 checkpoint/Q1-Q7, login test, claims/trustee/domain, GITHUB_READONLY_TOKEN, admin rotation check, manifesto. Production untouched, master 25b4b55.
