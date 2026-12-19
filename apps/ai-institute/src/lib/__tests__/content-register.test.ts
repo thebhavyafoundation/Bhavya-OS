@@ -14,11 +14,12 @@ import {
   WEEK1_SEED,
   allowedTransitions,
   canApproveContent,
+  canEditContentItem,
+  isValidPublishedUrl,
   canEditContentRegister,
   canTransition,
   canViewContentRegister,
   filterContentItems,
-  isValidPublishedUrl,
   validateTransition,
   type ContentItem,
 } from "@/lib/content-register";
@@ -168,7 +169,7 @@ describe("search and filter", () => {
 describe("published URL validation", () => {
   it("accepts only real http(s) URLs", () => {
     expect(isValidPublishedUrl("https://youtube.com/watch?v=x")).toBe(true);
-    expect(isValidPublishedUrl("http://example.org/post")).toBe(true);
+    expect(isValidPublishedUrl("http://example.org/post")).toBe(false);
     expect(isValidPublishedUrl("")).toBe(false);
     expect(isValidPublishedUrl("youtube.com/watch")).toBe(false);
     expect(isValidPublishedUrl("javascript:alert(1)")).toBe(false);
@@ -217,5 +218,22 @@ describe("Week 1 seed honesty (migration 008)", () => {
     expect(WEEK1_SEED.state).toBe("DRAFT");
     expect(WEEK1_SEED.notes).toMatch(/not founder-approved/i);
     expect(WEEK1_SEED.platforms).toEqual([...CONTENT_PLATFORMS]);
+  });
+});
+
+describe("publish-gate edit protection (review H1)", () => {
+  it("staff cannot edit APPROVED/PUBLISHED items; approvers can", () => {
+    expect(canEditContentItem("staff", "DRAFT")).toBe(true);
+    expect(canEditContentItem("staff", "REVIEW")).toBe(true);
+    expect(canEditContentItem("staff", "APPROVED")).toBe(false);
+    expect(canEditContentItem("staff", "PUBLISHED")).toBe(false);
+    expect(canEditContentItem("admin", "PUBLISHED")).toBe(true);
+    expect(canEditContentItem("trustee", "APPROVED")).toBe(true);
+    expect(canEditContentItem("student", "DRAFT")).toBe(false);
+  });
+  it("published URL must be https without embedded credentials", () => {
+    expect(isValidPublishedUrl("https://youtube.com/watch?v=x")).toBe(true);
+    expect(isValidPublishedUrl("http://youtube.com/watch?v=x")).toBe(false);
+    expect(isValidPublishedUrl("https://user:pass@example.com/x")).toBe(false);
   });
 });

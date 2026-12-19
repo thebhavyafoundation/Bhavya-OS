@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/api-auth";
 import {
+  canEditContentItem,
   canEditContentRegister,
   canViewContentRegister,
 } from "@/lib/content-register";
@@ -56,6 +57,16 @@ export async function PATCH(
     );
   }
   const { id } = await params;
+  const existing = await getContentItem(id);
+  if (!existing) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (!canEditContentItem(user.role, existing.state)) {
+    return NextResponse.json(
+      { error: "Approved/published items require approver rights to edit" },
+      { status: 403 },
+    );
+  }
   try {
     const body = await request.json();
     const str = (v: unknown) => (typeof v === "string" ? v : undefined);

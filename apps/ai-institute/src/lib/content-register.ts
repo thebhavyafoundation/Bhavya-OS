@@ -129,12 +129,12 @@ export interface ContentVariant {
   updatedAt: string;
 }
 
-/** A variant counts as published only with a real http(s) URL recorded. */
+/** A variant counts as published only with a real https URL recorded (no embedded credentials). */
 export function isValidPublishedUrl(value: string): boolean {
   if (!value) return false;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
+    return url.protocol === "https:" && !url.username && !url.password;
   } catch {
     return false;
   }
@@ -277,3 +277,16 @@ export const WEEK1_SEED = {
     "Draft / unpublished. Manifesto wording is NOT founder-approved yet; nothing may be posted until approval. Seeded from the Week 1 content pack.",
   platforms: [...CONTENT_PLATFORMS] as ContentPlatform[],
 } as const;
+
+/**
+ * May this role edit an item in this state? Once APPROVED/PUBLISHED, the
+ * approval attests to specific text and URLs — ordinary editors (staff)
+ * must not silently change them. Gate-state edits need approve rights.
+ */
+export function canEditContentItem(role: string, state: ContentState): boolean {
+  if (!canEditContentRegister(role)) return false;
+  if (state === "APPROVED" || state === "PUBLISHED") {
+    return canApproveContent(role);
+  }
+  return true;
+}

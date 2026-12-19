@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/api-auth";
 import {
+  canEditContentItem,
   canEditContentRegister,
   isContentPlatform,
   isValidPublishedUrl,
 } from "@/lib/content-register";
-import { upsertContentVariant } from "@/lib/content-register-repository";
+import {
+  getContentItem,
+  upsertContentVariant,
+} from "@/lib/content-register-repository";
 
 /**
  * Upsert the single variant for (item, platform): title/caption/body and
@@ -47,8 +51,18 @@ export async function PUT(
   const publishedUrl = str(body.publishedUrl);
   if (publishedUrl && !isValidPublishedUrl(publishedUrl.trim())) {
     return NextResponse.json(
-      { error: "publishedUrl must be a valid http(s) URL or empty" },
+      { error: "publishedUrl must be a valid https URL or empty" },
       { status: 400 },
+    );
+  }
+  const existing = await getContentItem(id);
+  if (!existing) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (!canEditContentItem(user.role, existing.state)) {
+    return NextResponse.json(
+      { error: "Approved/published items require approver rights to edit" },
+      { status: 403 },
     );
   }
   const item = await upsertContentVariant(
