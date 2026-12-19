@@ -63,8 +63,8 @@ const knowledgeTabs = [
 const ecosystemCards = [
   {
     icon: Brain,
-    title: "AI Labs",
-    desc: "Hands-on artificial intelligence education. Build, experiment, and understand the technology shaping our future.",
+    title: "AI Labs (in development)",
+    desc: "Planned hands-on artificial intelligence education. Not yet open — the digital institute comes first.",
     href: "/knowledge/ai",
   },
   {
