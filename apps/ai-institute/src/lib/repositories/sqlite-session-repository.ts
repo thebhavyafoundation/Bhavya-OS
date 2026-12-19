@@ -1,5 +1,8 @@
 import { getAsyncDb } from "../db";
-import { hashSessionToken } from "../session-token";
+import {
+  hashSessionToken,
+  SESSION_TOKEN_HASH_PREFIX,
+} from "../session-token";
 import type { SessionRepository } from "./types";
 
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -46,7 +49,10 @@ export class SqliteSessionRepository implements SessionRepository {
     );
     let legacyPlaintext = false;
 
-    if (!row) {
+    // Legacy dual-read only for plaintext-shaped tokens. A presented
+    // `sha256:` value is a stored digest, never a cookie token; matching
+    // it directly would let a leaked row be replayed as a session.
+    if (!row && !token.startsWith(SESSION_TOKEN_HASH_PREFIX)) {
       row = await db.get<{ user_id: string; expires_at: string }>(
         "SELECT * FROM sessions WHERE token = ?",
         token,
