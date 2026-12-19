@@ -1,26 +1,261 @@
+import type { ReactNode } from "react";
 import { requirePolicy } from "@/lib/require-role";
-import { getGitHubData } from "@/lib/os-data";
+import {
+  getGithubOps,
+  type GithubOpsResult,
+  type GithubSection,
+} from "@/lib/github-ops";
 import { getLocalRepoState } from "@/lib/local-repo-state";
 import {
   GitBranch,
-  Activity,
-  Lightbulb,
-  TrendingUp,
+  GitPullRequest,
+  CircleDot,
+  Workflow,
+  GitCommitHorizontal,
+  ShieldCheck,
   AlertTriangle,
-  BarChart3,
   ExternalLink,
 } from "lucide-react";
-import Link from "next/link";
 
 export const metadata = {
   title: "GitHub Intelligence | Bhavya Foundation",
-  description: "Repository analysis, patterns, and code intelligence",
+  description: "Live read-only view of the Bhavya-OS repository on GitHub",
 };
+
+// Live operational data behind the route policy; never prerendered.
+export const dynamic = "force-dynamic";
+
+function when(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString("en-IN");
+}
+
+function conclusionBadge(status: string, conclusion: string | null) {
+  const label = conclusion ?? status;
+  const tone =
+    conclusion === "success"
+      ? "bg-green-500/10 text-green-400"
+      : conclusion === "failure" || conclusion === "cancelled"
+        ? "bg-red-500/10 text-red-400"
+        : "bg-accent-gold/10 text-accent-gold";
+  return (
+    <span className={`text-[10px] px-1.5 py-0.5 rounded flex-shrink-0 ${tone}`}>
+      {label}
+    </span>
+  );
+}
+
+function Section<T>({
+  title,
+  icon,
+  section,
+  emptyText,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  section: GithubSection<T>;
+  emptyText: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
+      <div className="px-4 py-3.5 border-b border-border-primary flex items-center gap-2">
+        {icon}
+        <span className="text-sm font-semibold text-text-primary">{title}</span>
+        {!section.error && (
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-primary text-text-tertiary">
+            {section.items.length}
+          </span>
+        )}
+      </div>
+      {section.error ? (
+        <div className="p-4 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-text-muted">{section.error}</p>
+        </div>
+      ) : section.items.length === 0 ? (
+        <p className="p-4 text-xs text-text-muted">{emptyText}</p>
+      ) : (
+        <div className="divide-y divide-border-primary">{children}</div>
+      )}
+    </div>
+  );
+}
+
+function OpsView({ data }: { data: Extract<GithubOpsResult, { status: "ok" }> }) {
+  const drafts = data.pullRequests.items.filter((pr) => pr.draft).length;
+  const failingChecks = data.checks.items.filter(
+    (check) => check.conclusion === "failure",
+  ).length;
+  const cards = [
+    { label: "Open pull requests (first 30 shown)", value: data.pullRequests },
+    { label: "Draft pull requests (within first 30)", value: { items: Array(drafts) } },
+    { label: "Open issues (first 30 shown)", value: data.issues },
+    { label: "Failing checks (latest commit)", value: { items: Array(failingChecks) } },
+  ];
+
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {cards.map((card) => (
+          <div key={card.label} className="glass rounded-xl p-4">
+            <div className="text-xs text-text-tertiary mb-2">{card.label}</div>
+            <div className="text-2xl font-bold text-text-primary">
+              {"error" in card.value && card.value.error
+                ? "—"
+                : card.value.items.length}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Section
+          title="Open pull requests"
+          icon={<GitPullRequest className="w-4 h-4 text-accent-gold" />}
+          section={data.pullRequests}
+          emptyText="No open pull requests."
+        >
+          {data.pullRequests.items.map((pr) => (
+            <a
+              key={pr.number}
+              href={pr.url}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-3 hover:bg-bg-primary/50 transition-colors block"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-text-primary truncate">
+                  #{pr.number} {pr.title}
+                </span>
+                {pr.draft && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-text-muted/10 text-text-muted flex-shrink-0">
+                    draft
+                  </span>
+                )}
+                <ExternalLink className="w-3 h-3 text-text-muted flex-shrink-0" />
+              </div>
+              <p className="text-[11px] text-text-muted mt-0.5">
+                {pr.author} · {pr.headBranch} → {pr.baseBranch} · updated{" "}
+                {when(pr.updatedAt)}
+              </p>
+            </a>
+          ))}
+        </Section>
+
+        <Section
+          title={`CI checks${data.checks.commitSha ? ` · ${data.checks.commitSha}` : ""}`}
+          icon={<ShieldCheck className="w-4 h-4 text-accent-gold" />}
+          section={data.checks}
+          emptyText="No checks reported for the latest commit."
+        >
+          {data.checks.items.map((check) => (
+            <a
+              key={check.name}
+              href={check.url}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2.5 hover:bg-bg-primary/50 transition-colors flex items-center justify-between gap-3"
+            >
+              <span className="text-sm text-text-primary truncate">{check.name}</span>
+              {conclusionBadge(check.status, check.conclusion)}
+            </a>
+          ))}
+        </Section>
+
+        <Section
+          title="Workflow runs"
+          icon={<Workflow className="w-4 h-4 text-accent-gold" />}
+          section={data.workflowRuns}
+          emptyText="No workflow runs yet."
+        >
+          {data.workflowRuns.items.map((run) => (
+            <a
+              key={run.id}
+              href={run.url}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2.5 hover:bg-bg-primary/50 transition-colors block"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-text-primary truncate">{run.name}</span>
+                {conclusionBadge(run.status, run.conclusion)}
+              </div>
+              <p className="text-[11px] text-text-muted mt-0.5">
+                {run.branch} · {run.event} · {when(run.createdAt)}
+              </p>
+            </a>
+          ))}
+        </Section>
+
+        <Section
+          title="Open issues"
+          icon={<CircleDot className="w-4 h-4 text-accent-gold" />}
+          section={data.issues}
+          emptyText="No open issues."
+        >
+          {data.issues.items.map((issue) => (
+            <a
+              key={issue.number}
+              href={issue.url}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2.5 hover:bg-bg-primary/50 transition-colors block"
+            >
+              <span className="text-sm text-text-primary">
+                #{issue.number} {issue.title}
+              </span>
+              <p className="text-[11px] text-text-muted mt-0.5">
+                {issue.author}
+                {issue.labels.length > 0 ? ` · ${issue.labels.join(", ")}` : ""} ·
+                updated {when(issue.updatedAt)}
+              </p>
+            </a>
+          ))}
+        </Section>
+      </div>
+
+      <div className="mt-6">
+        <Section
+          title="Recent commits"
+          icon={<GitCommitHorizontal className="w-4 h-4 text-accent-gold" />}
+          section={data.commits}
+          emptyText="No commits found."
+        >
+          {data.commits.items.map((commit) => (
+            <a
+              key={commit.sha}
+              href={commit.url}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2.5 hover:bg-bg-primary/50 transition-colors flex items-center gap-3"
+            >
+              <span className="font-mono text-xs text-accent-gold flex-shrink-0">
+                {commit.shortSha}
+              </span>
+              <span className="text-sm text-text-primary truncate flex-1">
+                {commit.message}
+              </span>
+              <span className="text-[11px] text-text-muted flex-shrink-0">
+                {commit.author} · {when(commit.committedAt)}
+              </span>
+            </a>
+          ))}
+        </Section>
+      </div>
+
+      <p className="text-[11px] text-text-muted mt-4">
+        Live from GitHub · {data.repo} · fetched {when(data.fetchedAt)} · cached
+        up to 10 minutes · read-only
+      </p>
+    </>
+  );
+}
 
 export default async function GitHubPage() {
   await requirePolicy("/os/github");
-  const data = getGitHubData();
-  const localRepo = getLocalRepoState();
+  const [data, localRepo] = [await getGithubOps(), getLocalRepoState()];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -29,210 +264,58 @@ export default async function GitHubPage() {
           GitHub Intelligence
         </h1>
         <p className="text-sm text-text-tertiary mt-2">
-          Repository analysis, patterns, and code intelligence
+          Live read-only view of {data.repo} — pull requests, CI, workflow
+          runs, commits and issues.
         </p>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="glass rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <GitBranch className="w-4 h-4 text-green-400" />
-            <span className="text-xs text-text-tertiary">Repositories</span>
-          </div>
-          <div className="text-2xl font-bold text-text-primary">
-            {data.totalRepos}
-          </div>
-        </div>
-        <div className="glass rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingUp className="w-4 h-4 text-accent-gold" />
-            <span className="text-xs text-text-tertiary">Avg Health</span>
-          </div>
-          <div className="text-2xl font-bold text-text-primary">
-            {data.avgHealthScore}
-          </div>
-        </div>
-        <div className="glass rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <BarChart3 className="w-4 h-4 text-accent-gold" />
-            <span className="text-xs text-text-tertiary">Avg Bhavya Score</span>
-          </div>
-          <div className="text-2xl font-bold text-text-primary">
-            {data.avgBhavyaScore}
+      {data.status === "missing-token" && (
+        <div className="bg-bg-secondary border border-border-primary rounded-xl p-6 mb-6">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-text-primary">
+                Not connected to GitHub yet
+              </p>
+              <p className="text-xs text-text-muted mt-1 leading-relaxed">
+                No data is shown because the server has no GitHub token. The
+                founder provisions a fine-grained, read-only token scoped to{" "}
+                {data.repo} as the Cloudflare secret{" "}
+                <span className="font-mono text-text-primary">{data.tokenEnv}</span>
+                . Until then this page stays empty rather than showing seeded
+                numbers.
+              </p>
+            </div>
           </div>
         </div>
-        <div className="glass rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Lightbulb className="w-4 h-4 text-amber-400" />
-            <span className="text-xs text-text-tertiary">Tech Radar</span>
-          </div>
-          <div className="text-2xl font-bold text-text-primary">
-            {data.techRadar.length}
-          </div>
-        </div>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Repository list */}
-        <div className="lg:col-span-2 bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-border-primary flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-accent-gold" />
-              <span className="text-sm font-semibold text-text-primary">
-                Repositories
-              </span>
-            </div>
-            <Link
-              href="/os/github/repositories"
-              className="text-xs text-accent-gold hover:underline flex items-center gap-1"
-            >
-              View all <ExternalLink className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="divide-y divide-border-primary">
-            {data.repositories.slice(0, 8).map((repo) => (
-              <Link
-                key={repo.id}
-                href={`/os/github/repositories/${repo.slug || repo.id}`}
-                className="px-4 py-3 hover:bg-bg-primary/50 transition-colors block"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-text-primary truncate">
-                        {repo.name}
-                      </span>
-                      {repo.language && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-primary text-text-tertiary">
-                          {repo.language}
-                        </span>
-                      )}
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent-gold/10 text-accent-gold">
-                        {repo.engineering_maturity}
-                      </span>
-                    </div>
-                    <p className="text-xs text-text-muted mt-0.5 truncate">
-                      {repo.description}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 ml-4 text-xs text-text-tertiary">
-                    <span>★ {repo.stars}</span>
-                    <span>_score: {repo.bhavya_score}</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-            {data.repositories.length === 0 && (
-              <div className="p-8 text-center">
-                <p className="text-sm text-text-muted">
-                  No repositories seeded yet. Run the GitHub OS seed endpoint.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Sidebar: tech radar + recommendations */}
-        <div className="space-y-6">
-          {/* Tech Radar */}
-          <div className="bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-border-primary">
-              <div className="flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-accent-gold" />
-                <span className="text-sm font-semibold text-text-primary">
-                  Technology Radar
-                </span>
-              </div>
-            </div>
-            <div className="divide-y divide-border-primary">
-              {data.techRadar.slice(0, 8).map((item) => (
-                <div key={item.id} className="px-4 py-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-text-primary">{item.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded ${
-                        item.ring === "adopt"
-                          ? "bg-green-500/10 text-green-400"
-                          : item.ring === "trial"
-                            ? "bg-accent-gold/10 text-accent-gold"
-                            : item.ring === "assess"
-                              ? "bg-blue-500/10 text-blue-400"
-                              : "bg-text-muted/10 text-text-muted"
-                      }`}
-                    >
-                      {item.ring}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-text-muted mt-0.5">
-                    {item.category}
-                  </p>
-                </div>
-              ))}
-              {data.techRadar.length === 0 && (
-                <div className="p-4 text-center">
-                  <p className="text-xs text-text-muted">No tech radar data</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Recommendations */}
-          <div className="bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-border-primary">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-accent-gold" />
-                <span className="text-sm font-semibold text-text-primary">
-                  Recommendations
-                </span>
-              </div>
-            </div>
-            <div className="divide-y divide-border-primary">
-              {data.recommendations.slice(0, 6).map((rec) => (
-                <div key={rec.id} className="px-4 py-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-text-primary truncate">
-                      {rec.title}
-                    </span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded ml-2 flex-shrink-0 ${
-                        rec.priority === "critical"
-                          ? "bg-red-500/10 text-red-400"
-                          : rec.priority === "high"
-                            ? "bg-orange-500/10 text-orange-400"
-                            : "bg-accent-gold/10 text-accent-gold"
-                      }`}
-                    >
-                      {rec.priority}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-text-muted mt-0.5">
-                    {rec.type} · {rec.status}
-                  </p>
-                </div>
-              ))}
-              {data.recommendations.length === 0 && (
-                <div className="p-4 text-center">
-                  <p className="text-xs text-text-muted">No recommendations</p>
-                </div>
-              )}
+      {data.status === "error" && (
+        <div className="bg-bg-secondary border border-border-primary rounded-xl p-6 mb-6">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-text-primary">
+                GitHub data unavailable
+              </p>
+              <p className="text-xs text-text-muted mt-1">{data.message}</p>
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {data.status === "ok" && <OpsView data={data} />}
 
       {/* This repository — live local checkout state */}
       <div className="mt-6 bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-border-primary">
-          <div className="flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-accent-gold" />
-            <span className="text-sm font-semibold text-text-primary">
-              This repository
-            </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent-gold/10 text-accent-gold">
-              live local state
-            </span>
-          </div>
+        <div className="px-4 py-3.5 border-b border-border-primary flex items-center gap-2">
+          <GitBranch className="w-4 h-4 text-accent-gold" />
+          <span className="text-sm font-semibold text-text-primary">
+            This repository
+          </span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent-gold/10 text-accent-gold">
+            live local state
+          </span>
         </div>
         <div className="px-4 py-3.5">
           {localRepo.available ? (
@@ -255,15 +338,14 @@ export default async function GitHubPage() {
                   {localRepo.clean ? "clean" : "modified"}
                 </span>
               </span>
-              {localRepo.ahead !== undefined &&
-                localRepo.behind !== undefined && (
-                  <span>
-                    vs upstream{" "}
-                    <span className="font-semibold text-text-primary">
-                      +{localRepo.ahead}/-{localRepo.behind}
-                    </span>
+              {localRepo.ahead !== undefined && localRepo.behind !== undefined && (
+                <span>
+                  vs upstream{" "}
+                  <span className="font-semibold text-text-primary">
+                    +{localRepo.ahead}/-{localRepo.behind}
                   </span>
-                )}
+                </span>
+              )}
             </div>
           ) : (
             <p className="text-xs text-text-muted">
@@ -273,40 +355,6 @@ export default async function GitHubPage() {
           )}
         </div>
       </div>
-
-      {/* Recent activity */}
-      {data.recentActivity.length > 0 && (
-        <div className="mt-6 bg-bg-secondary border border-border-primary rounded-xl overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-border-primary">
-            <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-accent-gold" />
-              <span className="text-sm font-semibold text-text-primary">
-                Recent Activity
-              </span>
-            </div>
-          </div>
-          <div className="divide-y divide-border-primary">
-            {data.recentActivity.slice(0, 10).map((event) => (
-              <div key={event.id} className="px-4 py-2.5 flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-accent-gold flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <span className="text-sm text-text-primary">
-                    {event.title}
-                  </span>
-                  {event.description && (
-                    <p className="text-[11px] text-text-muted truncate">
-                      {event.description}
-                    </p>
-                  )}
-                </div>
-                <span className="text-[10px] text-text-muted flex-shrink-0">
-                  {event.type}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
