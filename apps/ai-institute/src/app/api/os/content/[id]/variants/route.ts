@@ -65,8 +65,9 @@ export async function PUT(
       { status: 403 },
     );
   }
-  const item = await upsertContentVariant(
+  const result = await upsertContentVariant(
     id,
+    existing.state,
     {
       platform: body.platform,
       title: str(body.title),
@@ -76,8 +77,14 @@ export async function PUT(
     },
     user.email,
   );
-  if (!item) {
+  if (result.status === "not_found") {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json(item);
+  if (result.status === "conflict") {
+    return NextResponse.json(
+      { error: "Item changed since it was loaded; reload and retry" },
+      { status: 409 },
+    );
+  }
+  return NextResponse.json(result.item);
 }

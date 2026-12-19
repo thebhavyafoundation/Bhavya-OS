@@ -131,7 +131,9 @@ export interface ContentVariant {
 
 /** A variant counts as published only with a real https URL recorded (no embedded credentials). */
 export function isValidPublishedUrl(value: string): boolean {
-  if (!value) return false;
+  // No surrounding/internal whitespace: the stored value must be the URL
+  // itself, not something the URL parser silently trimmed into shape.
+  if (!value || /\s/.test(value)) return false;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password;

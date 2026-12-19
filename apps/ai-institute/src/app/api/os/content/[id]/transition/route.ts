@@ -60,6 +60,20 @@ export async function POST(
   if (!result.ok) {
     return NextResponse.json({ error: result.reason }, { status: 409 });
   }
-  const updated = await transitionContentItem(id, body.to, user.email);
-  return NextResponse.json(updated);
+  const mutation = await transitionContentItem(
+    id,
+    item.state,
+    body.to,
+    user.email,
+  );
+  if (mutation.status === "not_found") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (mutation.status === "conflict") {
+    return NextResponse.json(
+      { error: "Item changed since it was loaded; reload and retry" },
+      { status: 409 },
+    );
+  }
+  return NextResponse.json(mutation.item);
 }

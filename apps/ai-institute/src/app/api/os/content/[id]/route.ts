@@ -70,8 +70,9 @@ export async function PATCH(
   try {
     const body = await request.json();
     const str = (v: unknown) => (typeof v === "string" ? v : undefined);
-    const item = await updateContentItem(
+    const result = await updateContentItem(
       id,
+      existing.state,
       {
         title: str(body.title),
         idea: str(body.idea),
@@ -81,10 +82,16 @@ export async function PATCH(
       },
       user.email,
     );
-    if (!item) {
+    if (result.status === "not_found") {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    return NextResponse.json(item);
+    if (result.status === "conflict") {
+      return NextResponse.json(
+        { error: "Item changed since it was loaded; reload and retry" },
+        { status: 409 },
+      );
+    }
+    return NextResponse.json(result.item);
   } catch {
     return NextResponse.json(
       { error: "Failed to update content item" },
