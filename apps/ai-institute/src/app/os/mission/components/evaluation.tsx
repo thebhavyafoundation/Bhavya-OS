@@ -3,19 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+/**
+ * Repository option for a future authenticated GitHub source.
+ * Deliberately carries no stars/scores: the seeded github-os values
+ * were invented, and no score may be shown until a real, provenance-
+ * bearing source supplies it.
+ */
 export interface RepoOption {
   id: string;
   name: string;
   language?: string;
-  stars?: number;
-  forks?: number;
   license?: string;
-  health_score?: number;
-  technology_score?: number;
-  bhavya_score?: number;
-  engineering_maturity?: string;
-  recommendation_type?: string;
-  why_bhavya_cares?: string;
 }
 
 export function NewEvaluationForm({ repos }: { repos: RepoOption[] }) {
@@ -27,7 +25,7 @@ export function NewEvaluationForm({ repos }: { repos: RepoOption[] }) {
   if (repos.length === 0) {
     return (
       <p className="text-xs text-text-muted">
-        No analyzed repositories available. Seed GitHub OS first — evaluation jobs are created from real repository data only.
+        Repository evaluation is unavailable: no authenticated GitHub data source is wired to Mission Control yet. Seeded github-os rows are not real repository data and are never offered here.
       </p>
     );
   }

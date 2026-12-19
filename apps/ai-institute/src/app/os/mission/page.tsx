@@ -2,9 +2,7 @@ import Link from "next/link";
 import { requirePolicy } from "@/lib/require-role";
 import { initDatabase } from "@/lib/db";
 import { getMissionControlRepository, getEvidenceRepository } from "@/lib/repositories";
-import { getGitHubData } from "@/lib/os-data";
 import { NewJobForm } from "./components/forms";
-import { NewEvaluationForm } from "./components/evaluation";
 
 export const metadata = {
   title: "Mission Control | Bhavya Foundation",
@@ -42,15 +40,6 @@ export default async function MissionControlPage({
     evidenceRepo.listRecent(8),
     repo.listArtifactsByStatus(["approved", "verified", "integrating", "integrated"]),
   ]);
-  const gh = await (async () => {
-    try {
-      return getGitHubData();
-    } catch {
-      return { repositories: [] as unknown[] };
-    }
-  })();
-  const repos = (gh.repositories as { id: string; name: string; language?: string; stars?: number; license?: string; bhavya_score?: number }[]).slice(0, 50);
-
   const active = jobs.filter((j) => ["queued", "running", "awaiting_approval", "revising"].includes(j.status));
   const done = jobs.filter((j) => !["queued", "running", "awaiting_approval", "revising"].includes(j.status));
 
@@ -185,7 +174,16 @@ export default async function MissionControlPage({
           </div>
           <div className="bg-bg-secondary border border-border-primary rounded-xl p-5">
             <h2 className="text-sm font-semibold text-text-primary mb-4">Evaluate repository</h2>
-            <NewEvaluationForm repos={repos} />
+            <p className="text-xs text-text-muted">
+              Unavailable. The only repository dataset previously offered here was the
+              seeded local github-os dataset — invented stars and scores with no
+              provenance — so it is no longer presented or used to create evaluation
+              jobs. Live, authenticated GitHub data belongs on the GitHub page; evaluation
+              intake will return only when it is wired to that authenticated source.
+            </p>
+            <Link href="/os/github" className="inline-block mt-3 text-xs text-accent-gold hover:underline">
+              Open GitHub →
+            </Link>
           </div>
           <div className="bg-bg-secondary border border-border-primary rounded-xl p-5">
             <h2 className="text-sm font-semibold text-text-primary mb-4">Recent decisions</h2>
