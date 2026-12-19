@@ -215,7 +215,7 @@ describe("Week 1 seed honesty (migration 008)", () => {
 
   it("descriptor itself is draft/unpublished", () => {
     expect(WEEK1_SEED.state).toBe("DRAFT");
-    expect(WEEK1_SEED.notes).toMatch(/unapproved/i);
+    expect(WEEK1_SEED.notes).toMatch(/not founder-approved/i);
     expect(WEEK1_SEED.platforms).toEqual([...CONTENT_PLATFORMS]);
   });
 });
