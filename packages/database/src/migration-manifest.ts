@@ -45,6 +45,7 @@ import { migration as aiInstitute004 } from "../migrations/ai-institute/004_miss
 import { migration as aiInstitute005 } from "../migrations/ai-institute/005_mission_control_destinations";
 import { migration as aiInstitute006 } from "../migrations/ai-institute/006_module_progress";
 import { migration as aiInstitute007 } from "../migrations/ai-institute/007_content_os_core_entities";
+import { migration as aiInstitute008 } from "../migrations/ai-institute/008_content_register";
 import { migration as githubOs001 } from "../migrations/github-os/001_baseline_schema";
 import { migration as githubOs002Indexes } from "../migrations/github-os/002_add_fk_indexes";
 import { migration as githubOs002Intelligence } from "../migrations/github-os/002_daily_intelligence_loop";
@@ -65,7 +66,7 @@ export interface ManifestEntry {
  *
  * Production stores it in `_migration_meta` after a full, verified run and
  * compares it on every cold start, so a verified database costs one small
- * SELECT instead of a baseline exec plus fourteen SHA-256 digests on
+ * SELECT instead of a baseline exec plus fifteen SHA-256 digests on
  * Workers' per-invocation CPU budget. Any change to a migration id, order,
  * `up` or `down` changes the checksum and therefore this value — the full
  * verification (including the "modified after being applied" guard) then
@@ -74,7 +75,7 @@ export interface ManifestEntry {
  * Recomputed and enforced by `production-migrate.test.ts`; do not edit by
  * hand without running the tests.
  */
-export const MIGRATION_SET_REVISION = "ed39c209026250a8";
+export const MIGRATION_SET_REVISION = "2c3221814a2bd609";
 
 /**
  * Every migration the repository ships, in the order they must be applied
@@ -94,6 +95,7 @@ export const MIGRATION_MANIFEST: readonly ManifestEntry[] = [
   { db: "ai-institute", migration: aiInstitute005 },
   { db: "ai-institute", migration: aiInstitute006 },
   { db: "ai-institute", migration: aiInstitute007 },
+  { db: "ai-institute", migration: aiInstitute008 },
 
   // ── Phase 3: per-domain follow-ups, alphabetical within each domain ──────
   { db: "github-os", migration: githubOs002Indexes },

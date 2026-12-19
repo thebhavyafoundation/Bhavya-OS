@@ -51,6 +51,8 @@ export const ROUTE_POLICIES: Record<string, RoutePolicy> = {
   "/os/github": tools(),
   "/os/ioc": tools(),
   "/os/social": tools(),
+  // Content OS register (admin/trustee/staff; approve/publish gated narrower in lib/content-register)
+  "/os/content": { roles: ["admin", "trustee", "staff"] },
   "/os/videos": tools(),
   // Mission Control — human control plane (operators only)
   "/os/mission": { roles: ["admin", "staff"] },
