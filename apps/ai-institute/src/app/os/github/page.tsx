@@ -89,9 +89,9 @@ function OpsView({ data }: { data: Extract<GithubOpsResult, { status: "ok" }> })
     (check) => check.conclusion === "failure",
   ).length;
   const cards = [
-    { label: "Open pull requests", value: data.pullRequests },
-    { label: "Draft pull requests", value: { items: Array(drafts) } },
-    { label: "Open issues", value: data.issues },
+    { label: "Open pull requests (first 30 shown)", value: data.pullRequests },
+    { label: "Draft pull requests (within first 30)", value: { items: Array(drafts) } },
+    { label: "Open issues (first 30 shown)", value: data.issues },
     { label: "Failing checks (latest commit)", value: { items: Array(failingChecks) } },
   ];
 
