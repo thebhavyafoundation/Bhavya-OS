@@ -38,7 +38,7 @@ const workspaces = [
   { id: "impact", label: "Impact", desc: "Impact page", icon: BarChart3, href: "/impact", color: "var(--color-accent-green)" },
   { id: "media", label: "Media", desc: "Social workspace", icon: Globe, href: "/os/social", color: "var(--color-accent-gold)" },
   { id: "ai-lab", label: "AI Lab", desc: "AI knowledge page", icon: FlaskConical, href: "/knowledge/ai", color: "var(--color-accent-green)" },
-  { id: "github", label: "GitHub", desc: "GitHub workspace (seeded data, not live PR/CI)", icon: FileText, href: "/os/github", color: "var(--color-accent-gold)" },
+  { id: "github", label: "GitHub", desc: "GitHub workspace (live read-only when token configured)", icon: FileText, href: "/os/github", color: "var(--color-accent-gold)" },
 ];
 
 const cardStyle: CSSProperties = {
@@ -93,7 +93,7 @@ export default async function OSPage() {
       lessonsPendingReview: countLessonsPendingReview(LESSONS),
     },
     // Presence only; the token value is never read into the overview.
-    githubTokenConfigured: Boolean(process.env.GITHUB_TOKEN),
+    githubTokenConfigured: Boolean(process.env.GITHUB_READONLY_TOKEN),
   });
 
   return (

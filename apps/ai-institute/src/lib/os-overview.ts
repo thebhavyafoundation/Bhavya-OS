@@ -253,7 +253,7 @@ export function buildOsOverview(input: OsOverviewInput): OsOverview {
       id: "publishing",
       label: "External publishing status — unavailable",
       detail:
-        "No content-publishing register is connected to this overview, so social/external post status is not shown. Course and lesson status above is the sourced content state.",
+        "Content register status is not aggregated into this overview yet; see /os/content. Course and lesson status above is the sourced content state.",
     },
     {
       id: "simulated-excluded",
