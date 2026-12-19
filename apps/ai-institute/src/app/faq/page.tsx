@@ -38,7 +38,7 @@ const faqs: Record<string, { question: string; answer: string }[]> = {
     {
       question: "What format are the courses in?",
       answer:
-        "Our courses combine interactive lessons, hands-on labs, real-world projects, and AI-powered mentorship. You learn by doing, not just watching. Each course includes assessments, projects, and a completion certificate.",
+        "Our courses combine interactive lessons, guided lab exercises you run in your own environment, and real-world projects. Mentor replies today are a simulated preview of pre-written guidance; a live AI mentor is in development. You learn by doing, not just watching.",
     },
     {
       question: "Are there prerequisites for courses?",
@@ -55,12 +55,12 @@ const faqs: Record<string, { question: string; answer: string }[]> = {
     {
       question: "How much does it cost?",
       answer:
-        "We offer flexible pricing tiers to ensure accessibility. Free tier includes access to foundational courses. Pro tier unlocks all courses, labs, and mentorship. Institutional pricing is available for universities and organizations.",
+        "We offer flexible pricing tiers to ensure accessibility. Free tier includes access to foundational courses. Pro tier unlocks all courses and guided lab exercises. Institutional pricing is available for universities and organizations.",
     },
     {
       question: "Is there a free tier?",
       answer:
-        "Yes. Our free tier includes access to foundational courses, community forums, and limited lab usage. We believe everyone should have access to AI education regardless of financial means.",
+        "Yes. Our free tier includes access to foundational courses, community forums, and guided lab exercises. We believe everyone should have access to AI education regardless of financial means.",
     },
     {
       question: "Do you offer scholarships?",
@@ -77,12 +77,12 @@ const faqs: Record<string, { question: string; answer: string }[]> = {
     {
       question: "What technical setup do I need?",
       answer:
-        "A modern web browser and internet connection are all you need to get started. Our labs run in the cloud, so no local setup is required for most courses. Advanced projects may require local development environments with Python and common ML libraries.",
+        "A modern web browser and internet connection are all you need to get started with lessons. We do not yet offer in-browser code execution or cloud labs: coding and lab exercises are guided activities you run in your own environment, and some projects need a local setup with Python and common ML libraries.",
     },
     {
       question: "Do I need a powerful computer?",
       answer:
-        "No. All course content and labs run in the cloud. For local development, any computer with Python 3.8+ and 8GB RAM will work for most courses. GPU access is provided through our cloud labs for deep learning courses.",
+        "No. Lessons run in your browser. For coding exercises, any computer with Python 3.8+ and 8GB RAM will work for most courses. We do not currently provide GPU access or cloud compute, so deep-learning exercises run on your own device unless a lesson says otherwise.",
     },
     {
       question: "What programming languages are used?",
@@ -92,7 +92,7 @@ const faqs: Record<string, { question: string; answer: string }[]> = {
     {
       question: "How do the AI labs work?",
       answer:
-        "Our AI labs are cloud-based development environments pre-configured with all necessary libraries, datasets, and tools. You can code, train models, and run experiments directly in your browser. No installation or setup required.",
+        "Bhavya AI Labs are in development. Today, lab activities listed in the curriculum are guided exercises you run in your own environment — there is no in-browser coding environment, pre-configured cloud workspace, or GPU access yet. Lab locations, schedules, and enrolment will be published here as they are confirmed.",
     },
   ],
 };
