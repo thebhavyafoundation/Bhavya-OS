@@ -29,8 +29,8 @@ const aiCapabilities = [
   },
   {
     icon: Cpu,
-    title: "AI Lab Runtime",
-    desc: "Running AI experiments and models for educational purposes.",
+    title: "AI Lab Runtime (in development)",
+    desc: "Planned environment for AI experiments and models. No lab runtime is available yet.",
   },
 ];
 
