@@ -448,6 +448,13 @@
               "href": "/studio",
               "icon": "FlaskConical",
               "roles": ["educator", "instructor", "admin"]
+            },
+            {
+              "id": "os-content",
+              "label": "Content Register",
+              "href": "/os/content",
+              "icon": "Megaphone",
+              "roles": ["admin", "trustee", "staff"]
             }
           ]
         },
