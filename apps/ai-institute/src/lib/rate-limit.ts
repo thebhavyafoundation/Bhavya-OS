@@ -119,6 +119,7 @@ export function checkRateLimit(
 export const RateLimits = {
   register: { maxRequests: 3, windowMs: 60 * 60 * 1000 },
   login: { maxRequests: 5, windowMs: 15 * 60 * 1000 },
+  bootstrap: { maxRequests: 5, windowMs: 15 * 60 * 1000 },
   api: { maxRequests: 60, windowMs: 60 * 1000 },
   progress: { maxRequests: 30, windowMs: 60 * 1000 },
 } as const;
