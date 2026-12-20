@@ -43,6 +43,7 @@ Layer 3 refs: `_config/` · `shared/` · `skills/` → `.opencode/skills/`
 - ICM 15 conventions → `_config/icm-conventions.md`
 - Design gate → `_config/design-gate.md`
 - Skills (canonical list) → `skills-lock.json`
+- Methodology skill `icm-architect` (vendored, pinned, MIT) → `.opencode/skills/icm-architect/PROVENANCE.md`; load only when designing/restructuring ICM workspace structure, never for ordinary code edits
 - Verification order & commands → `_config/verification-order.md`
 - Non-goals → `_config/non-goals.md`
 - Architecture-change trigger → `_config/architecture-trigger.md`
