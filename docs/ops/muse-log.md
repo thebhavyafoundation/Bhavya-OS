@@ -1,27 +1,40 @@
-# Muse Log — Bhavya-OS Autonomous Mission
+# Muse Log — Bhavya-OS
+## 2026-12-18 Phase A (summary; full report in workspace BHAVYA_MUSE_LOG.md)
+Master 25b4b55, production live. Deploy does not wait for CI. 6 PRs conflict-dirty. Inherited build failure already fixed on master. #35 annotation + #37 glob guard need fixing extraction. Publishing report blocked: GitHub App 403 read-only (create_branch + issue_write, both approved at card, both rejected). Prepared local branch ops/phase-b-prepared 55379a9.
+## 2026-12-18 Directive 2 Step 1 ICM inventory
+Wrote docs/ops/icm-inventory.md + founder-checklist.md on local branch ops/icm-inventory. Retested write once: create_branch ops/icm-inventory -> 403 Resource not accessible by integration. Recorded blocker, no retry/workaround. No building/merging. Awaiting founder report review + write grant + branch protection/environment confirmation before any merge.
+## 2026-12-18 evening Phase B execution (founder re-authorised 21:29 IST; merges prep-only until branch protection + production reviewers confirmed)
+- CI [VERIFIED]: #85 7/7 check runs success (sole failure status = stale pre-kill Vercel); #86 11/11 success, Vercel status success "Canceled by Ignored Build Step".
+- Closed proven-superseded with evidence comments: #27, #45, #49, #48, #46, #29 (superseded by #86), #51, #52 (content identical on master).
+- New draft PRs, all fresh CI green: #87 split31 diagram 11/11, #88 split31 build-risk doc 7/7, #89 extract37 incident+fixed glob guard 11/11, #90 recreate26 UX-0 docs 7/7, #91 recreate60 icm-architect 7/7. Originals #26/#60/#31/#37 closed linking replacements.
+- #53 ECC: no named use found in repo/docs; provenance lacks upstream commit pin. Recommendation: leave unmerged; founder disposition needed.
+- #42: superseded by master canonical LessonShell/DiagramRenderer/registry; salvage draft prepared (FigureBlock text equivalent + default case). #42 remains draft, founder disposition needed.
+- BLOCKED [VERIFIED 403]: workflow-file edits (extract35 ::error annotation; deploy-cloudflare build-retry) — Workflows write permission not granted to Muse GitHub App. Prepared locally: ops/extract-35-annotation dc1e4e1. #35 stays open until extract lands.
+- Directive 2: Stage 01 discovery artifact for Knowledge/ai-institute prepared as draft PR.
+- No merges performed. Merge gate: founder confirmation of branch protection + production-environment required reviewers.
 
-Owner: Muse (builder) · Approver: Founder · Started: 2026-12-18 · Budget: zero (free tiers/open source only)
-Scope: thebhavyafoundation/Bhavya-OS only. Claims wording + bootstrap-endpoint fixes are out of scope (pending founder decisions, Phase 0).
+## 2026-12-18 spot-check evidence: #51/#52 byte-identical on master [VERIFIED]
+Claim: every file in #51 (8 files) and #52 (3 files) already exists on master with identical git blob hash, landed via #54 commit [2104a2e](https://github.com/thebhavyafoundation/Bhavya-OS/commit/2104a2e7439c88e05f94a6f3420dc6a106256748) (ancestor of master 25b4b55). Method: blob SHA of each PR-head file vs master file; all 11 match.
+- #51: `.opencode/skills/bhavya-ponytail/SKILL.md` eb9e2835; `docs/tools/ponytail/INSTALLATION.md` 43692d5a; `LICENSE-REVIEW.md` d30ea813; `SECURITY-REVIEW.md` 585f8859; `UNINSTALL-PROCEDURE.md` 7271f12d; `UPDATE-PROCEDURE.md` 7a05f61d; `UPSTREAM-AUDIT.md` 983f7f29; `UPSTREAM-PIN.md` fd07c993. PR: https://github.com/thebhavyafoundation/Bhavya-OS/pull/51
+- #52: `.husky/pre-push` 2fb85722; `docs/tools/ponytail/PRE-PUSH-GATE.md` 51c6a5cc; `scripts/pre-push-gate.mjs` 0bf50a28. PR: https://github.com/thebhavyafoundation/Bhavya-OS/pull/52
+- Example file at master: https://github.com/thebhavyafoundation/Bhavya-OS/blob/25b4b55f3ff3f8a8bd7dadaf714c9d20ee2ad432/scripts/pre-push-gate.mjs
+## 2026-12-18 founder decisions executed (no merges; gate pending)
+- #53 closed with comment (no named use, no upstream pin). #91 root LICENSE removed (vendored MIT stays at .opencode/skills/icm-architect/LICENSE, pinned 8bc2f561); root LICENSE pending founder decision. #94 draft fixes AGENTS.md skills-lock.json false claim. #92 Stage 02 options A/B/C + recommendation A posted for founder pick. #42 kept draft until #93 merges, then close as superseded.
 
-## Phase A — Inspection report (2026-12-18)
+## 2026-12-19 Master Directive slices A-E (draft PRs, no merges - gate pending)
+Baseline master 25b4b55, prod /, /os, /login 200.
+- #96 security: fail-closed bootstrap, builder/researcher removed from OS_TOOL_ROLES, hashed session tokens. CI initially red (digest replay via legacy dual-read) - fixed, CI 11/11.
+- #97 truthful /os overview sourced metrics, honest unavailable. CI 11/11.
+- #98 GitHub Intelligence slice 1 server-only read-only, GITHUB_READONLY_TOKEN founder-provisioned. CI 11/11.
+- #99 Content OS register migration 008, state machine, Week1 seed draft. CI initially red (test regex + migration count) - fixed, CI 11/11.
+- #100 Knowledge honesty labels, fake model picker removed. CI 11/11.
+All IMPLEMENTED - PRODUCTION UNVERIFIED. Blockers: gate set, workflows permission, Stage02 pick, login test, claims wording, GitHub token provisioning.
 
-Master HEAD [VERIFIED]: `25b4b55` docs(bfaos-v2): tie D-11 evidence to its deployment version (#84). Production homepage [VERIFIED live] at bhavya-foundation.thebhavyafoundation.workers.dev.
-Branch protection / production-environment reviewers: [UNVERIFIED] — no read tool exposes them; in-repo evidence (2026-10-16) recorded no protection/rulesets then. Founder: check Settings → Environments → production required reviewers.
-Push to master triggers exactly two workflows [VERIFIED]: CI (lint/typecheck, secret-scan, platform-contract, test, build, component-fixture) and Deploy to Cloudflare Workers (OpenNext build+verify → deploy under `environment: production`). Deploy does NOT wait for CI; OpenNext build is the only gate. Every merge incl. docs-only attempts a production deploy.
-
-### Ranked findings (risk / effort / cost)
-1. [VERIFIED] Deploy gate gap: merge→production with only OpenNext build; environment reviewers [UNVERIFIED]. Effort: settings check (founder). Cost: zero.
-2. [VERIFIED] Legacy Vercel GitHub App status fails on all 15 PRs (sole combined-status context); deploy.yml/pages.yml target nonexistent `main`, dormant but latent (creating `main` = unapproved Vercel prod deploy; pages dispatchable). Vercel dashboard connection [UNVERIFIED — founder check]. Fix: #29 intent (fresh PR, #29 itself is conflict-dirty).
-3. [VERIFIED] Inherited build failure root-caused and already fixed on master: EditorialDiagram missing "use client" (fixed abd4803, #27 superseded) and OpenNext libsql bundling (fixed via materialise-conditional-exports + /http client 4f68a44). Master buildable: #82 11/11 checks 2026-12-10 incl. OpenNext+preview deploy. Residual flake: deploy build has no Google-Fonts retry while CI/gate do (fb7a981 deploy failed, CI passed) — fix by reusing build-with-retry in deploy-cloudflare.yml.
-4. [VERIFIED] PR queue: 15 open, 6 conflict-dirty (#60 #42 #37 #35 #31 #29), 9 unstable (mergeable, failing status), only #42 draft, #48/#49 stacked on #46. All CI evidence is Oct 2026 against stale bases — rebase/update + fresh CI required before any merge.
-5. [VERIFIED] Superseded: #27 fully (patch-identical on master). #35 core (pipefail+prod args) on master; its ::error annotation step NOT on master — extract, then close. #45 premise wrong (config already existed); unique install-packages mechanism + upload_source_maps not on master and not needed (master solved differently); close with explanation. #37 DB fixes equivalent-or-better on master (/http vs /web; only unused TursoAdapter export absent); incident doc + glob guard + annotations NOT on master, but glob guard as written false-passes on current patterns (regex/cwd mismatch) — extract fixed version + updated incident doc, then close #37. #46/#48/#49 diagnostics "do not merge" — close in order #49,#48,#46.
-6. [VERIFIED] False-pass surface: Turbo skips packages without scripts (13/72 lint, 21/72 test); --passWithNoTests in 7 zero-test packages; github-os ignoreBuildErrors; assets workflows continue-on-error on size report; secret-grep narrow (gitleaks is real control). No committed secrets at HEAD [VERIFIED scan, 5 false positives]; one .env.example only.
-7. [VERIFIED] Free-tier risks: no worker bundle-size gate (biggest unmeasured risk); observability head_sampling_rate 1; preview+prod share Cloudflare token [UNVERIFIED scope]; Turso remote HTTP per query; @vercel/blob dead code dependency; public/ 7.76MB healthy; no paid-AI env refs in canonical app. outputFileTracingIncludes patterns correctly rooted, match lockfile versions; post-install match [UNVERIFIED] until CI build (existing verify steps are safety net).
-8. [UNVERIFIED] Mission Phase 1-3 goals not found as such in repo docs; inferred from README/AGENTS.md: canonical ai-institute, ICM stages, Cloudflare deploy. Flagged per mission.
-
-### Phase B plan (one merge at a time, rebase/update + green Actions CI, watch deploy)
-Deploy-retry fix + #29-intent fresh PR → #26 update → #60 (conflict: recreate/rebase) → #51 → #52 → #37 extract (fixed glob guard + annotations + incident doc updated) → close #37 #27 #35 #45 #49 #48 #46 → agent-tooling policy → split #31 → trim #53 → #42 draft build+tests (never undraft).
-Legacy Vercel status failure = expected noise only once #29-intent is in flight; GitHub Actions checks must be green. Note: Vercel App status may persist until founder disconnects it in dashboard.
-
-## Action log
-- 2026-12-18 Phase A inspection complete (3 slices + coordinator). No repo changes yet. This file published as draft PR per mission.
+## 2026-12-19 post-review security + release readiness (no merge/deploy)
+- Verified #96-#104 remote heads/diffs/CI: #96 6a79bbf, #97 265d77c, #98 71429ac, #99 9718971 pre-fix, #100 0f1e2a2, #101 6a34bed, #102 d685501, #103 18087c4, #104 15a9301; CI 11/11 #96-#103, 7/7 #104. Reported fixes/tests present in diffs.
+- #99 TOCTOU/audit fix pushed on feat/content-os-register 7548fbc: AsyncDatabase.batch() (libSQL write batch prod, sqlite transaction local, fail-closed), atomic guarded history+mutation+audit, conflict 409, whitespace URL rejected. Tests content-register 19/19, production-migrate 19/19, tsc clean; CI 11/11. Residual: libSQL batch on Turso/Workers production-unverified.
+- Draft PR #105 docs/auth-hardening-design 21fa1b3: historical admin fallback execution UNCERTAIN, rotation NECESSARY (treat committed fallback compromised; founder checks/rotates/invalidates sessions); packages/auth plaintext session audit + dual-read migration design (land before/with #96 or satellites fail-closed); PBKDF2 local medians 100k 24.7ms, 210k 52.8ms, 310k 80.0ms, 600k 149.0ms, recommendation measure-on-preview toward OWASP 600k else 210k interim. Benchmark script included.
+- Draft PR #106 fix/mission-control-truthful 8805dbc CI 11/11: Mission Control seeded GitHub picker/evaluations removed, API 503 fail-closed, historical seeded disclaimer, guard test. Zero overlap #98/#102.
+- Draft PR #107 docs/stage02-founder-decision-brief ff4dd5b CI 7/7 + comment on #104: three published-lesson mechanisms, canonical Option A workflow, migration risks, T1-T10 acceptance, Q1-Q7 founder decisions.
+- #101-#103 regression check: CI 11/11 each, no broken references (stale doc mentions only in historical plans; .env.example ADMIN_* doc gap noted).
+- Approvals still required: gate set + explicit merge approval, Workflows permission, Stage 02 checkpoint/Q1-Q7, login test, claims/trustee/domain, GITHUB_READONLY_TOKEN, admin rotation check, manifesto. Production untouched, master 25b4b55.
