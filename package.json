@@ -49,6 +49,7 @@
     "wrapper:check": "node scripts/check-skill-wrappers.mjs",
     "opennext:verify": "node scripts/verify-opennext-bundle.mjs",
     "opennext:selftest": "node scripts/verify-opennext-bundle.mjs --selftest",
+    "opennext:check-globs": "node scripts/verify-opennext-bundle.mjs --check-globs",
     "diagrams:check": "node scripts/diagrams/check-manifests.mjs",
     "diagrams:validate": "node scripts/diagrams/validate-diagrams.mjs",
     "diagrams:test": "node scripts/diagrams/test-profile.mjs",

@@ -30,6 +30,11 @@
  * MODES
  *   node scripts/verify-opennext-bundle.mjs            # verify real build output
  *   node scripts/verify-opennext-bundle.mjs --selftest # prove the assertion bites
+ *   node scripts/verify-opennext-bundle.mjs --check-globs
+ *       # every outputFileTracingIncludes pattern in next.config.mjs must
+ *       # match at least one real file (run after `pnpm install`)
+ *   node scripts/verify-opennext-bundle.mjs --check-globs --config=<path>
+ *       # same, against another config (used by the self-test fixtures)
  *
  * EXIT
  *   0 = every watched dependency resolves to a real file inside the packaged tree
@@ -296,6 +301,204 @@ function buildFixture(mode) {
   return tmp;
 }
 
+/* --------------------- tracing-glob guard (--check-globs) ----------------
+ *
+ * Extracted from PR #37, with its two false-pass defects fixed:
+ *
+ * 1. The original extraction regex only recognised patterns of the form
+ *    "./.../**\/*". Master's patterns start "../../node_modules/.pnpm/...",
+ *    so it extracted ZERO patterns, printed "no patterns configured" and
+ *    exited 0 — a guard that passes precisely when it checks nothing.
+ *    Here, a configured outputFileTracingIncludes block that yields no
+ *    extractable patterns is a FAILURE, not a pass.
+ * 2. The original globbed with cwd = repository root, but the patterns
+ *    resolve against the app directory (see the comment in
+ *    apps/ai-institute/next.config.mjs): "../../node_modules/..." from the
+ *    root escapes the repository and matches nothing. Here patterns are
+ *    resolved relative to the directory containing the config file.
+ *
+ * The matcher is hand-rolled instead of fs.globSync because package.json
+ * engines allow Node >=20.9 and globSync only exists from Node 22; a
+ * static import would break every mode of this script on Node 20.
+ */
+
+const GLOB_HIT_CAP = 5000;
+
+function isDirectory(p) {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function segmentToRegExp(segment) {
+  const escaped = segment
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, "[^/]*")
+    .replace(/\?/g, "[^/]");
+  return new RegExp(`^${escaped}$`);
+}
+
+/** All paths under `dir` matching the remaining pattern segments. */
+function matchSegments(dir, segments, hits) {
+  if (hits.length >= GLOB_HIT_CAP) return;
+  if (segments.length === 0) {
+    if (existsSync(dir)) hits.push(dir);
+    return;
+  }
+  const [segment, ...rest] = segments;
+  if (segment === "**") {
+    // Zero path components...
+    matchSegments(dir, rest, hits);
+    // ...or consume one directory and stay on "**".
+    if (isDirectory(dir)) {
+      for (const entry of readdirSync(dir)) {
+        const child = join(dir, entry);
+        if (isDirectory(child)) matchSegments(child, segments, hits);
+        if (hits.length >= GLOB_HIT_CAP) return;
+      }
+    }
+    return;
+  }
+  if (segment.includes("*") || segment.includes("?")) {
+    if (!isDirectory(dir)) return;
+    const re = segmentToRegExp(segment);
+    for (const entry of readdirSync(dir)) {
+      if (!re.test(entry)) continue;
+      const child = join(dir, entry);
+      if (rest.length === 0) hits.push(child);
+      else if (isDirectory(child)) matchSegments(child, rest, hits);
+      if (hits.length >= GLOB_HIT_CAP) return;
+    }
+    return;
+  }
+  const child = join(dir, segment);
+  if (rest.length === 0) {
+    if (existsSync(child)) hits.push(child);
+  } else if (isDirectory(child)) {
+    matchSegments(child, rest, hits);
+  }
+}
+
+/** Paths matching `pattern`, resolved relative to `baseDir`. */
+function globFrom(baseDir, pattern) {
+  const segments = pattern.split("/").filter((s) => s !== "" && s !== ".");
+  let dir = baseDir;
+  while (segments[0] === "..") {
+    dir = dirname(dir);
+    segments.shift();
+  }
+  const hits = [];
+  matchSegments(dir, segments, hits);
+  return hits;
+}
+
+/**
+ * Extract the pattern strings from the outputFileTracingIncludes block.
+ * Returns { configured, patterns }. Route keys ("/*": [...]) are excluded
+ * by the not-followed-by-a-colon lookahead. This is a textual scan, not a
+ * JS parse: a quoted string inside a comment in the block would be taken
+ * for a pattern and fail the check loudly rather than pass silently.
+ */
+function extractTracingPatterns(source) {
+  const keyAt = source.indexOf("outputFileTracingIncludes");
+  if (keyAt === -1) return { configured: false, patterns: [] };
+  const openAt = source.indexOf("{", keyAt);
+  if (openAt === -1) return { configured: true, patterns: [] };
+  let depth = 0;
+  let closeAt = -1;
+  for (let i = openAt; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    else if (source[i] === "}" && --depth === 0) {
+      closeAt = i;
+      break;
+    }
+  }
+  if (closeAt === -1) return { configured: true, patterns: [] };
+  const block = source.slice(openAt, closeAt + 1);
+  // Match every quoted string (route keys included, so quote pairing stays
+  // aligned), then drop the ones followed by a colon: those are keys.
+  const patterns = [
+    ...block.matchAll(/(["'])((?:(?!\1).)+)\1(\s*:)?/g),
+  ]
+    .filter((m) => !m[3])
+    .map((m) => m[2]);
+  return { configured: true, patterns };
+}
+
+function checkTracingGlobs(configPath) {
+  if (!existsSync(configPath)) {
+    console.error(`  no config at ${configPath}`);
+    return { ok: false, checked: 0, failures: ["<missing config>"] };
+  }
+  const { configured, patterns } = extractTracingPatterns(
+    readFileSync(configPath, "utf8"),
+  );
+  if (!configured) {
+    console.log("  no outputFileTracingIncludes configured; nothing to check");
+    return { ok: true, checked: 0, failures: [] };
+  }
+  if (patterns.length === 0) {
+    // The PR #37 false-pass: configured, but nothing extracted.
+    console.error(
+      "  outputFileTracingIncludes is configured but no patterns could be extracted; refusing to pass a check that checked nothing",
+    );
+    return { ok: false, checked: 0, failures: ["<no patterns extracted>"] };
+  }
+  const baseDir = dirname(resolve(configPath));
+  const failures = [];
+  for (const pattern of patterns) {
+    let hits = [];
+    try {
+      hits = globFrom(baseDir, pattern);
+    } catch {
+      hits = [];
+    }
+    if (hits.length === 0) {
+      console.error(`  MATCHES NOTHING  ${pattern}`);
+      failures.push(pattern);
+    } else {
+      const capped = hits.length >= GLOB_HIT_CAP ? "+" : "";
+      console.log(`  ok (${hits.length}${capped})  ${pattern}`);
+    }
+  }
+  return { ok: failures.length === 0, checked: patterns.length, failures };
+}
+
+/** Fixture tree mimicking the app + pnpm virtual-store layout. */
+function buildGlobFixture(kind) {
+  const tmp = mkdtempSync(join(tmpdir(), "opennext-glob-selftest-"));
+  const appDir = join(tmp, "apps", "ai-institute");
+  mkdirSync(join(appDir, "local"), { recursive: true });
+  writeFileSync(join(appDir, "local", "keep.txt"), "x\n");
+  const pkgDir = join(
+    tmp,
+    "node_modules",
+    ".pnpm",
+    "@libsql+isomorphic-ws@0.1.5",
+    "node_modules",
+    "@libsql",
+    "isomorphic-ws",
+  );
+  mkdirSync(pkgDir, { recursive: true });
+  writeFileSync(join(pkgDir, "web.cjs"), "module.exports = {};\n");
+
+  const good =
+    "../../node_modules/.pnpm/@libsql+isomorphic-ws@*/node_modules/@libsql/isomorphic-ws/**/*";
+  const dead =
+    "../../node_modules/.pnpm/@libsql+nonexistent@*/node_modules/@libsql/nonexistent/**/*";
+  const bodies = {
+    match: `export default { outputFileTracingIncludes: { "/*": ["${good}", "./local/**/*"] } };\n`,
+    mismatch: `export default { outputFileTracingIncludes: { "/*": ["${good}", "${dead}"] } };\n`,
+    empty: "export default { outputFileTracingIncludes: {} };\n",
+    absent: "export default {};\n",
+  };
+  const configPath = join(appDir, "next.config.mjs");
+  writeFileSync(configPath, bodies[kind]);
+  return { tmp, configPath };
+}
+
 function selftest() {
   const scenarios = [
     {
@@ -348,6 +551,46 @@ function selftest() {
     }
   }
 
+  // Tracing-glob guard scenarios: pass on match, fail on mismatch, and
+  // fail (never silently pass) when a configured block yields no patterns.
+  const globScenarios = [
+    {
+      kind: "match",
+      label: "glob guard: ../../.pnpm pattern and ./ pattern both match real files",
+      mustPass: true,
+    },
+    {
+      kind: "mismatch",
+      label: "glob guard: one pattern matches nothing",
+      mustPass: false,
+    },
+    {
+      kind: "empty",
+      label: "glob guard: outputFileTracingIncludes configured but empty",
+      mustPass: false,
+    },
+    {
+      kind: "absent",
+      label: "glob guard: no outputFileTracingIncludes configured",
+      mustPass: true,
+    },
+  ];
+  for (const s of globScenarios) {
+    const { tmp, configPath } = buildGlobFixture(s.kind);
+    try {
+      console.log("");
+      console.log(`SELFTEST - ${s.label}`);
+      const r = checkTracingGlobs(configPath);
+      const correct = r.ok === s.mustPass;
+      if (!correct) allOk = false;
+      console.log(
+        `  expectation   : ${s.mustPass ? "must pass" : "must fail"} -> ${correct ? "OK" : "WRONG"}`,
+      );
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
   console.log("");
   console.log(
     `SELFTEST RESULT: ${allOk ? "PASS" : "FAIL"} - the assertion flags every incomplete packaging state and accepts a complete one.`,
@@ -358,6 +601,23 @@ function selftest() {
 /* ------------------------------- main --------------------------------- */
 if (process.argv.includes("--selftest")) {
   process.exit(selftest() ? 0 : 1);
+}
+
+// Guards against the failure mode that cost PRs #32-#34: an
+// outputFileTracingIncludes glob written against a path that does not exist.
+// It matches nothing, reports nothing, and the build stays broken.
+if (process.argv.includes("--check-globs")) {
+  const configArg = process.argv.find((a) => a.startsWith("--config="));
+  const configPath = configArg
+    ? resolve(configArg.slice("--config=".length))
+    : join(ROOT, "apps", "ai-institute", "next.config.mjs");
+  console.log("outputFileTracingIncludes glob check");
+  console.log(`  config : ${relative(ROOT, configPath)}`);
+  const r = checkTracingGlobs(configPath);
+  console.log(
+    `\nGLOB CHECK: ${r.ok ? "PASS" : "FAIL"} - ${r.checked} pattern(s) checked, ${r.failures.length} matching nothing.`,
+  );
+  process.exit(r.ok ? 0 : 1);
 }
 
 console.log("OpenNext packaged-bundle verification");
