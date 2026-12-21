@@ -42,7 +42,8 @@ Layer 3 refs: `_config/` · `shared/` · `skills/` → `.opencode/skills/`
 - Precedence & human gates → `_config/project-governance.md`
 - ICM 15 conventions → `_config/icm-conventions.md`
 - Design gate → `_config/design-gate.md`
-- Skills (canonical list) → `skills-lock.json`
+- Skills (installed, canonical) → `.opencode/skills/` (one directory per skill; `skills-lock.json` is a gitignored upstream catalogue, not in this repo)
+- Methodology skill `icm-architect` (vendored, pinned, MIT) → `.opencode/skills/icm-architect/PROVENANCE.md`; load only when designing/restructuring ICM workspace structure, never for ordinary code edits
 - Verification order & commands → `_config/verification-order.md`
 - Non-goals → `_config/non-goals.md`
 - Architecture-change trigger → `_config/architecture-trigger.md`
@@ -58,7 +59,7 @@ Known gaps vs ICM invariants, documented per ICM guardrail ("break one on purpos
 | ICM Invariant                       | Status     | Reason                                                                                                                |
 | ----------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
 | L0 entry file ~60 lines             | ✅ fixed   | Slimmed to ~70 lines; details moved to `_config/`                                                                     |
-| Skills in one canonical source      | ✅ fixed   | Canonical list is `skills-lock.json`; AGENTS.md points there                                                          |
+| Skills in one canonical source      | ✅ fixed   | Installed skills live in `.opencode/skills/`; AGENTS.md points there                                                          |
 | `check.md` beside outputs           | ✅ fixed   | One per stage in `stages/*/output/check.md`                                                                           |
 | `_tools/links.py` in workspace root | ✅ fixed   | Copied from vendored `icm-architect` skill                                                                            |
 | `CONTEXT.md` = routing only         | ⚠️ partial | Hub `CONTEXT.md` files are routing tables; stage `CONTEXT.md` files include `## Process` content (accepted deviation) |
