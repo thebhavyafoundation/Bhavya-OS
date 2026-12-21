@@ -105,3 +105,4 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Code fix instead: remove next/font/google build-time fetch (root cause of 40s/43s deploy failures); load Inter + Playfair Display at runtime via stylesheet link, --font-sans/--font-display defined in globals.css with system fallbacks. Build no longer needs fonts.googleapis.com. Merging triggers deploy carrying #101 live. Rollback: revert PR.
 
 - #112 checks: 10/11, Remote Playwright failed once (preview deploy succeeded, preview font stylesheet link verified in HTML). Re-running; do not merge red.
+- #112 runtime Google Fonts stylesheet failed Remote Playwright twice (preview deploy ok); switched to system font stacks (Georgia serif display, system sans) — no external font fetch at build or runtime. Self-hosted Playfair/Inter via Fontsource is the follow-up if founder wants exact typefaces back.

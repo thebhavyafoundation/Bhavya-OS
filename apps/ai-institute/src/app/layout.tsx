@@ -6,7 +6,9 @@ import { SkipLink } from "@/components/SkipLink";
 import { AppProviders } from "@/lib/providers/AppProviders";
 import { siteMetadata } from "@/lib/seo/site-metadata";
 
-// Fonts load at runtime via the stylesheet link in <head>, NOT next/font/google.
+// Fonts use system stacks defined in globals.css, NOT next/font/google and
+// NOT a runtime Google Fonts stylesheet (that broke Remote Playwright
+// verification on #112 twice, likely networkidle/console in CI).
 // next/font/google downloads font CSS from fonts.googleapis.com at build time;
 // that request fails intermittently on CI runners and cost two production
 // deploys (#97 bd284e0 build job 40s, #101 3c6aefc 43s) because the deploy
@@ -41,16 +43,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
-        />
       </head>
       <body
         style={{

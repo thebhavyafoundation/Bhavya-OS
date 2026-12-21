@@ -79,8 +79,8 @@ describe("runtime fonts (no build-time fetch)", () => {
   it("layout does not import next/font and links the font stylesheet", () => {
     const layout = readFileSync(join(SRC_ROOT, "app/layout.tsx"), "utf-8");
     expect(layout).not.toContain('from "next/font/google"');
-    expect(layout).toContain("fonts.googleapis.com/css2?family=Inter");
-    expect(globalStyles).toContain('--font-sans: "Inter"');
-    expect(globalStyles).toContain('--font-display: "Playfair Display"');
+    expect(layout).not.toContain("fonts.googleapis.com/css2");
+    expect(globalStyles).toContain("--font-sans: system-ui");
+    expect(globalStyles).toContain("--font-display: Georgia");
   });
 });
