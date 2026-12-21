@@ -106,3 +106,4 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 
 - #112 checks: 10/11, Remote Playwright failed once (preview deploy succeeded, preview font stylesheet link verified in HTML). Re-running; do not merge red.
 - #112 runtime Google Fonts stylesheet failed Remote Playwright twice (preview deploy ok); switched to system font stacks (Georgia serif display, system sans) — no external font fetch at build or runtime. Self-hosted Playfair/Inter via Fontsource is the follow-up if founder wants exact typefaces back.
+- #105/#104 merged+deployed (e4c2eab/fbf80c9, health 200, no deploy-failure notification). packages/auth session-hashing implementation PR opened next (dual-read, no forced logout, rollback in db.ts header; satellites stay undeployed until it lands).
