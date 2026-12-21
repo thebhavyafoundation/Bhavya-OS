@@ -35,6 +35,7 @@ export {
   initAsyncAdapter,
   getAsyncAdapter,
   type AsyncDatabase,
+  type BatchStatement,
   type QueryRow,
   type QueryResult,
 } from "./async-adapter";

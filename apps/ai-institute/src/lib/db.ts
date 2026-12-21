@@ -141,7 +141,7 @@ export async function initDatabase(): Promise<void> {
     //
     // Cold-start cost matters on Workers' CPU budget: once a database has been
     // verified against this exact manifest revision, ensureMigrations costs a
-    // single small SELECT instead of the baseline exec plus fourteen checksum
+    // single small SELECT instead of the baseline exec plus fifteen checksum
     // digests. Any migration change invalidates the stamp and re-runs the full
     // verification (including the edited-migration guard).
     await ensureMigrations(_asyncDb, BASELINE_SCHEMA);

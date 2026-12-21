@@ -306,8 +306,8 @@ describe("replay against a copy of the tracked seed database", () => {
 
     const result = await runStaticMigrations(asTarget(db));
 
-    // 14 total, 4 already recorded.
-    expect(result.applied).toHaveLength(10);
+    // 15 total (incl. 008_content_register), 4 already recorded.
+    expect(result.applied).toHaveLength(11);
     expect(result.skipped).toHaveLength(4);
 
     // The four pre-existing records passed checksum verification rather than
