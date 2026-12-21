@@ -99,3 +99,7 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Founder feedback [VERIFIED screenshot 09:25 IST]: mobile OS nav drawer stayed open as translucent overlay after tapping an option; skip link stuck over header. Fix PR: close drawer on link tap + route change + backdrop tap, opaque drawer background, closed drawer hidden, toggle aria-expanded, skip link reveals only on keyboard focus. Regression test added.
 
 - #111 checks: 10/11 green; Remote Playwright verification failed once (run 50724692554), preview deploy itself succeeded and preview /, /os return 200. Re-running checks with this log commit to distinguish flake from regression; do not merge red.
+
+## 2026-12-21 fonts build-fetch removal (deploy reliability)
+- Workflows permission test [VERIFIED]: snapshot push of deploy-cloudflare.yml retry fix -> 403 Resource not accessible by integration. Founder-only step remains (checklist item 3); prepared workflow diff kept in workspace pr-deploy-retry.
+- Code fix instead: remove next/font/google build-time fetch (root cause of 40s/43s deploy failures); load Inter + Playfair Display at runtime via stylesheet link, --font-sans/--font-display defined in globals.css with system fallbacks. Build no longer needs fonts.googleapis.com. Merging triggers deploy carrying #101 live. Rollback: revert PR.

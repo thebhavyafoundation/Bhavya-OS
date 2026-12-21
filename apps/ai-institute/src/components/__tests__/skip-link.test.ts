@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "fs";
@@ -6,16 +6,11 @@ import { join } from "path";
 
 import { SkipLink } from "@/components/SkipLink";
 
-// Render the real root layout with the font loaders mocked. The point is not
-// to re-test the fonts; the point is to verify that the skip link is the
+// Render the real root layout. Fonts load at runtime via stylesheet link
+// (no next/font/google build-time fetch — see layout.tsx), so no font
+// mocking is needed. The point is to verify that the skip link is the
 // first focusable element before the header, which is an accessibility
 // contract, not a source-shape preference.
-vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "--font-sans", className: "font-sans" }),
-  Playfair_Display: () => ({ variable: "--font-display", className: "font-display" }),
-}));
-
-vi.mock("next/font/google/shared-font-utils.js", () => ({}));
 
 import RootLayout from "@/app/layout";
 
@@ -76,5 +71,16 @@ describe("skip link", () => {
     // it would never become visible.
     expect(globalStyles).toMatch(/\.skip-link\s*\{/);
     expect(globalStyles).toMatch(/\.skip-link:focus\s*\{/);
+  });
+});
+
+
+describe("runtime fonts (no build-time fetch)", () => {
+  it("layout does not import next/font and links the font stylesheet", () => {
+    const layout = readFileSync(join(SRC_ROOT, "app/layout.tsx"), "utf-8");
+    expect(layout).not.toContain('from "next/font/google"');
+    expect(layout).toContain("fonts.googleapis.com/css2?family=Inter");
+    expect(globalStyles).toContain('--font-sans: "Inter"');
+    expect(globalStyles).toContain('--font-display: "Playfair Display"');
   });
 });
