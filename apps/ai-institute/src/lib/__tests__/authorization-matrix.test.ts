@@ -208,6 +208,47 @@ describe("redirect parameter hardening", () => {
   });
 });
 
+describe("operational tools exclude self-assignable roles", () => {
+  const toolPaths = [
+    "/os/runtime",
+    "/os/observability",
+    "/os/memory",
+    "/os/api-explorer",
+    "/os/github",
+    "/os/ioc",
+    "/os/social",
+    "/os/videos",
+  ];
+  // Builder and researcher can be self-assigned through onboarding, so
+  // they must never reach operational tool surfaces.
+  for (const role of ["builder", "researcher"] as Role[]) {
+    it(`${role.toUpperCase()} cannot use operational tools`, () => {
+      for (const path of toolPaths) {
+        expect(canAccess(path, [role]), path).toBe(false);
+      }
+      expect(OS_TOOL_ROLES).not.toContain(role);
+    });
+  }
+  it("no onboarding (self-assignable) role is an OS tool role", () => {
+    for (const role of ONBOARDING_ROLES) {
+      expect(OS_TOOL_ROLES).not.toContain(role);
+    }
+  });
+  it("assigned operational roles still reach the tools", () => {
+    for (const role of [
+      "educator",
+      "mentor",
+      "instructor",
+      "staff",
+      "admin",
+    ] as Role[]) {
+      for (const path of toolPaths) {
+        expect(canAccess(path, [role]), `${role} ${path}`).toBe(true);
+      }
+    }
+  });
+});
+
 describe("policy registry integrity", () => {
   it("every policy entry names real roles with real permissions", () => {
     for (const [path, policy] of Object.entries(ROUTE_POLICIES)) {

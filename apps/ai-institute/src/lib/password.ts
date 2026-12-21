@@ -95,7 +95,7 @@ async function deriveBits(
  * otherwise. Lengths are fixed for derived keys, so the length check leaks
  * nothing useful.
  */
-function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   const subtle = crypto.subtle as SubtleCrypto & {
     timingSafeEqual?: (x: BufferSource, y: BufferSource) => boolean;

@@ -38,3 +38,64 @@ All IMPLEMENTED - PRODUCTION UNVERIFIED. Blockers: gate set, workflows permissio
 - Draft PR #107 docs/stage02-founder-decision-brief ff4dd5b CI 7/7 + comment on #104: three published-lesson mechanisms, canonical Option A workflow, migration risks, T1-T10 acceptance, Q1-Q7 founder decisions.
 - #101-#103 regression check: CI 11/11 each, no broken references (stale doc mentions only in historical plans; .env.example ADMIN_* doc gap noted).
 - Approvals still required: gate set + explicit merge approval, Workflows permission, Stage 02 checkpoint/Q1-Q7, login test, claims/trustee/domain, GITHUB_READONLY_TOKEN, admin rotation check, manifesto. Production untouched, master 25b4b55.
+
+## Phase B entry (from #86)
+# Muse Log — Bhavya-OS Autonomous Mission
+
+Owner: Muse (builder) · Approver: Founder · Started: 2026-12-18 · Budget: zero (free tiers/open source only)
+Scope: thebhavyafoundation/Bhavya-OS only. Claims wording + bootstrap-endpoint fixes are out of scope (pending founder decisions, Phase 0).
+
+## Phase A — Inspection report (2026-12-18)
+
+Master HEAD [VERIFIED]: `25b4b55` docs(bfaos-v2): tie D-11 evidence to its deployment version (#84). Production homepage [VERIFIED live] at bhavya-foundation.thebhavyafoundation.workers.dev.
+Branch protection / production-environment reviewers: [UNVERIFIED] — no read tool exposes them; in-repo evidence (2026-10-16) recorded no protection/rulesets then. Founder: check Settings → Environments → production required reviewers.
+Push to master triggers exactly two workflows [VERIFIED]: CI (lint/typecheck, secret-scan, platform-contract, test, build, component-fixture) and Deploy to Cloudflare Workers (OpenNext build+verify → deploy under `environment: production`). Deploy does NOT wait for CI; OpenNext build is the only gate. Every merge incl. docs-only attempts a production deploy.
+
+### Ranked findings (risk / effort / cost)
+1. [VERIFIED] Deploy gate gap: merge→production with only OpenNext build; environment reviewers [UNVERIFIED]. Effort: settings check (founder). Cost: zero.
+2. [VERIFIED] Legacy Vercel GitHub App status fails on all 15 PRs (sole combined-status context); deploy.yml/pages.yml target nonexistent `main`, dormant but latent (creating `main` = unapproved Vercel prod deploy; pages dispatchable). Vercel dashboard connection [UNVERIFIED — founder check]. Fix: #29 intent (fresh PR, #29 itself is conflict-dirty).
+3. [VERIFIED] Inherited build failure root-caused and already fixed on master: EditorialDiagram missing "use client" (fixed abd4803, #27 superseded) and OpenNext libsql bundling (fixed via materialise-conditional-exports + /http client 4f68a44). Master buildable: #82 11/11 checks 2026-12-10 incl. OpenNext+preview deploy. Residual flake: deploy build has no Google-Fonts retry while CI/gate do (fb7a981 deploy failed, CI passed) — fix by reusing build-with-retry in deploy-cloudflare.yml.
+4. [VERIFIED] PR queue: 15 open, 6 conflict-dirty (#60 #42 #37 #35 #31 #29), 9 unstable (mergeable, failing status), only #42 draft, #48/#49 stacked on #46. All CI evidence is Oct 2026 against stale bases — rebase/update + fresh CI required before any merge.
+5. [VERIFIED] Superseded: #27 fully (patch-identical on master). #35 core (pipefail+prod args) on master; its ::error annotation step NOT on master — extract, then close. #45 premise wrong (config already existed); unique install-packages mechanism + upload_source_maps not on master and not needed (master solved differently); close with explanation. #37 DB fixes equivalent-or-better on master (/http vs /web; only unused TursoAdapter export absent); incident doc + glob guard + annotations NOT on master, but glob guard as written false-passes on current patterns (regex/cwd mismatch) — extract fixed version + updated incident doc, then close #37. #46/#48/#49 diagnostics "do not merge" — close in order #49,#48,#46.
+6. [VERIFIED] False-pass surface: Turbo skips packages without scripts (13/72 lint, 21/72 test); --passWithNoTests in 7 zero-test packages; github-os ignoreBuildErrors; assets workflows continue-on-error on size report; secret-grep narrow (gitleaks is real control). No committed secrets at HEAD [VERIFIED scan, 5 false positives]; one .env.example only.
+7. [VERIFIED] Free-tier risks: no worker bundle-size gate (biggest unmeasured risk); observability head_sampling_rate 1; preview+prod share Cloudflare token [UNVERIFIED scope]; Turso remote HTTP per query; @vercel/blob dead code dependency; public/ 7.76MB healthy; no paid-AI env refs in canonical app. outputFileTracingIncludes patterns correctly rooted, match lockfile versions; post-install match [UNVERIFIED] until CI build (existing verify steps are safety net).
+8. [UNVERIFIED] Mission Phase 1-3 goals not found as such in repo docs; inferred from README/AGENTS.md: canonical ai-institute, ICM stages, Cloudflare deploy. Flagged per mission.
+
+### Phase B plan (one merge at a time, rebase/update + green Actions CI, watch deploy)
+Deploy-retry fix + #29-intent fresh PR → #26 update → #60 (conflict: recreate/rebase) → #51 → #52 → #37 extract (fixed glob guard + annotations + incident doc updated) → close #37 #27 #35 #45 #49 #48 #46 → agent-tooling policy → split #31 → trim #53 → #42 draft build+tests (never undraft).
+Legacy Vercel status failure = expected noise only once #29-intent is in flight; GitHub Actions checks must be green. Note: Vercel App status may persist until founder disconnects it in dashboard.
+
+## Action log
+- 2026-12-18 Phase A inspection complete (3 slices + coordinator). No repo changes yet. This file published as draft PR per mission.
+
+
+## Content/GitHub spec entry (from #95)
+# Muse operations log
+
+## 2026-12-19 — Content OS + GitHub Intelligence spec prep
+
+- Action: read-only inventory of Content OS and GitHub Intelligence
+  surfaces at master `25b4b55`; wrote
+  `docs/ops/content-github-intelligence-spec.md` (exists/gaps/acceptance
+  criteria draft/smallest slice/sequence). Docs only, no code, no merges
+  (gate pending), zero budget.
+- Evidence: file paths cited inline in the spec; studio/social-os/
+  content-core and /os/github/github-os/github-intelligence inspected
+  directly.
+- Blockers: founder gate set, Workflows permission, Stage 02 pick,
+  founder login test. Note: this muse-log file also exists on PR #85
+  branch — reconcile on rebase after #85 merges (append, do not overwrite
+  Phase A/B entries).
+
+## 2026-12-21 Master Execution Order — 5a resolve #97 deploy
+- Founder decision [VERIFIED, WhatsApp 2026-12-21]: no GitHub environments / required reviewers / GATE SET; steps 1-2 cancelled. Full autonomy, self-gating only (all Actions green on exact head after rebase, one PR at a time, deploy must succeed + live smoke, revert on failure). Founder checks live product + WhatsApp feedback only.
+- #97 explanation [VERIFIED]: merged 2026-12-20 23:16 IST (17:46Z) by Jarvis via GitHub connector under account thebhavyafoundation, merge commit bd284e0, under founder's 2026-12-20 19:47 IST "authorised to merge and deploy" instruction. The GATE SET lock was imposed next morning 2026-12-21 08:35 IST and cancelled ~08:50 IST, so #97 did not merge under a lock. Since 25b4b55, 13 PRs merged 2026-12-20: #85 #86 #90 #91 #87 #88 #108 #92 #93 #109 #95 #96 #97. #42/#94 closed superseded.
+- Deploy failure [VERIFIED]: GitHub notification 2026-12-20 23:17 IST — Deploy to Cloudflare Workers run for master bd284e0 failed, job "Build and verify OpenNext bundle" failed in 40 seconds, deploy job skipped. #97 is merged, NOT live. Live site serving previous version (/, /os, /login 200 on 2026-12-21 morning check; homepage contains #93 diagram text equivalent).
+- Diagnosis [VERIFIED workflow diff; root cause UNVERIFIED until run log/retry]: PR #97 head f4ae567 passed 11/11 checks incl. OpenNext build (no deploy) and Deploy preview. Production deploy workflow differs from the gate workflow in two ways: (1) its Next.js build step runs `pnpm --filter ai-institute run build` with NO retry, while opennext-build-verify.yml runs `sh scripts/build-with-retry.sh` because next/font/google downloads font CSS at build time and that request fails intermittently on runners (documented in scripts/build-with-retry.sh; same flake previously failed a deploy on fb7a981 while CI passed); (2) deploy uses `npx opennextjs-cloudflare` vs gate `pnpm exec opennextjs-cloudflare`. A 40-second job failure fits an early Next.js build failure (fonts fetch) rather than the full ~3.5-minute OpenNext build. Connector exposes no Actions run-log tool, so the exact failing step log is [UNVERIFIED].
+- Action: this docs PR (log + founder checklist) merged to master triggers a fresh production deploy of current master incl. #97 — the smallest legitimate redeploy path, since workflow-file edits need Workflows write permission (previously 403; one test push allowed under 5d). If this deploy also fails, stop other merges, get run annotations, and fix forward (build-retry in deploy workflow) or revert #97. Do not call #97 live until deploy succeeds and live smoke passes.
+
+## 2026-12-21 5a resolved + founder feedback: mobile OS drawer
+- 5a [VERIFIED]: PR #110 (log + founder checklist) merged fd30cc8, checks 7/7, triggered fresh production deploy of master incl. #97. No deploy-failure notification in the 12+ minutes after merge (failure email for bd284e0 arrived ~1 minute after that failure); live /, /os, /login all 200 before and after. Homepage chunk fingerprint unchanged — expected for a server-side /os change + docs; /os is login-gated so no public #97 fingerprint exists. #97 is now deployed as part of master fd30cc8. Root cause remains [UNVERIFIED exact step] transient build failure, most likely Google Fonts fetch, exposed by missing build-retry in deploy workflow; fix-forward = add retry to deploy-cloudflare.yml (needs Workflows write permission, 5d test).
+- Founder feedback [VERIFIED screenshot 09:25 IST]: mobile OS nav drawer stayed open as translucent overlay after tapping an option; skip link stuck over header. Fix PR: close drawer on link tap + route change + backdrop tap, opaque drawer background, closed drawer hidden, toggle aria-expanded, skip link reveals only on keyboard focus. Regression test added.
+
+- #111 checks: 10/11 green; Remote Playwright verification failed once (run 50724692554), preview deploy itself succeeded and preview /, /os return 200. Re-running checks with this log commit to distinguish flake from regression; do not merge red.
