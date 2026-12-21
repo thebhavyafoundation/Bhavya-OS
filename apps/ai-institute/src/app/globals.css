@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@bhavya/platform-ui/styles/tokens.css";
 
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", Times, serif;
+}
+
 * {
   box-sizing: border-box;
 }
