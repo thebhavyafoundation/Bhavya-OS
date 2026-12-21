@@ -53,6 +53,13 @@
   top: 0;
 }
 
+/* Touch tap focuses the link without keyboard intent; only reveal it for
+   keyboard-style focus so it does not stick over the header on mobile
+   (founder feedback 2026-12-21). */
+.skip-link:focus:not(:focus-visible) {
+  top: -100%;
+}
+
 /* Global focus-visible indicator for keyboard navigation.
  *
  * Two-tone ring, using existing brand tokens only — no new colour, no token
