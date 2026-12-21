@@ -103,3 +103,5 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 ## 2026-12-21 fonts build-fetch removal (deploy reliability)
 - Workflows permission test [VERIFIED]: snapshot push of deploy-cloudflare.yml retry fix -> 403 Resource not accessible by integration. Founder-only step remains (checklist item 3); prepared workflow diff kept in workspace pr-deploy-retry.
 - Code fix instead: remove next/font/google build-time fetch (root cause of 40s/43s deploy failures); load Inter + Playfair Display at runtime via stylesheet link, --font-sans/--font-display defined in globals.css with system fallbacks. Build no longer needs fonts.googleapis.com. Merging triggers deploy carrying #101 live. Rollback: revert PR.
+
+- #112 checks: 10/11, Remote Playwright failed once (preview deploy succeeded, preview font stylesheet link verified in HTML). Re-running; do not merge red.
