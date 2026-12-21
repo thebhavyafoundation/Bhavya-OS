@@ -10,13 +10,16 @@
     "./validate": "./src/validate-session.ts"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@bhavya/database": "workspace:*"
+    "@bhavya/database": "workspace:*",
+    "@libsql/client": "^0.17.4"
   },
   "devDependencies": {
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.1"
   },
   "license": "MIT"
 }

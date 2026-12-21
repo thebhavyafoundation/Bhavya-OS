@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Brain,
@@ -78,6 +78,15 @@ export function OsSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = () => setMobileOpen(false);
+
+  // The OS layout persists across navigation, so without this the mobile
+  // drawer stays open over the destination page after tapping an option
+  // (founder feedback 2026-12-21). Close on every route change; link
+  // onClick handlers below close it immediately on tap as well.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
   const { user, isLoading } = useAuth();
 
   const userRole = (user?.role || "student") as Role;
@@ -94,7 +103,7 @@ export function OsSidebar() {
   const sidebarContent = (
     <div
       className="flex flex-col h-full"
-      style={{ background: "rgba(10, 31, 26, 0.95)" }}
+      style={{ background: "rgb(10, 31, 26)" }}
     >
       {/* Brand */}
       <div
@@ -105,6 +114,7 @@ export function OsSidebar() {
       >
         <Link
           href="/os"
+          onClick={closeMobile}
           style={{
             display: "flex",
             alignItems: "center",
@@ -221,6 +231,7 @@ export function OsSidebar() {
                       <Link
                         key={item.id}
                         href={item.href}
+                        onClick={closeMobile}
                         style={{
                           display: "flex",
                           alignItems: "center",
@@ -276,6 +287,7 @@ export function OsSidebar() {
       >
         <Link
           href="/"
+          onClick={closeMobile}
           style={{
             display: "flex",
             alignItems: "center",
@@ -303,7 +315,6 @@ export function OsSidebar() {
       <button
         type="button"
         style={{
-          display: "none",
           position: "fixed",
           top: "var(--space-3)",
           left: "var(--space-3)",
@@ -318,6 +329,8 @@ export function OsSidebar() {
         className="lg:hidden"
         onClick={() => setMobileOpen(!mobileOpen)}
         aria-label="Toggle OS navigation"
+        aria-expanded={mobileOpen}
+        aria-controls="os-mobile-nav"
       >
         {mobileOpen ? (
           <X style={{ width: "20px", height: "20px" }} />
@@ -341,13 +354,16 @@ export function OsSidebar() {
 
       {/* Mobile sidebar */}
       <aside
+        id="os-mobile-nav"
+        aria-hidden={!mobileOpen}
         style={{
           position: "fixed",
           inset: 0,
-          zIndex: 40,
+          zIndex: 41,
           width: "256px",
           transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
-          transition: "transform 200ms ease",
+          visibility: mobileOpen ? "visible" : "hidden",
+          transition: "transform 200ms ease, visibility 200ms ease",
         }}
         className="lg:hidden"
       >

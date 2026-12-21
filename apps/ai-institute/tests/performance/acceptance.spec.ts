@@ -67,9 +67,10 @@ test.describe("Acceptance - published learning routes", () => {
     // The concept visual, with its text equivalent available.
     const figure = page.locator("figure").first();
     await expect(figure).toBeVisible();
-    await expect(
-      page.getByText("Read this diagram as text").first(),
-    ).toBeVisible();
+    // Visible prose text equivalent (not a disclosure, not sr-only).
+    const textEquivalent = page.locator(".ai-diagram-text-equivalent").first();
+    await expect(textEquivalent).toBeVisible();
+    await expect(textEquivalent).not.toHaveText("");
 
     // The guided example.
     await expect(
