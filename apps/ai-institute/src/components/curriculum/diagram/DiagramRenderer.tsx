@@ -1,4 +1,5 @@
 import type { DiagramSpec } from "@/data/curriculum";
+import { diagramTextEquivalent } from "./describe-diagram";
 
 const INK = "var(--color-text-primary)";
 const MUTED = "var(--color-text-secondary)";
@@ -302,7 +303,9 @@ export function DiagramRenderer({ spec }: { spec: DiagramSpec }) {
       );
       break;
   }
-  const hasTextAlternative = Boolean(spec.textAlternative);
+  // Always present: the author's textAlternative when supplied, otherwise
+  // derived from the diagram's structure. See describe-diagram.ts.
+  const textEquivalent = diagramTextEquivalent(spec);
   return (
     <figure aria-label={spec.title} style={{ margin: 0 }}>
       {/*
@@ -328,7 +331,7 @@ export function DiagramRenderer({ spec }: { spec: DiagramSpec }) {
           width={_width}
           role="img"
           aria-labelledby={titleId}
-          aria-describedby={hasTextAlternative ? descId : undefined}
+          aria-describedby={descId}
           style={{
             display: "block",
             /*
@@ -348,9 +351,7 @@ export function DiagramRenderer({ spec }: { spec: DiagramSpec }) {
           }}
         >
           <title id={titleId}>{spec.title}</title>
-          {hasTextAlternative ? (
-            <desc id={descId}>{spec.textAlternative}</desc>
-          ) : null}
+          <desc id={descId}>{textEquivalent}</desc>
           <defs>
             <marker
               id={markerId}
@@ -378,23 +379,24 @@ export function DiagramRenderer({ spec }: { spec: DiagramSpec }) {
         {spec.title}
       </figcaption>
       {/*
-        The text equivalent is also exposed visibly, in a collapsed disclosure.
-        A learner on a small screen, or one who cannot see the graphic at all,
-        still gets the whole explanation. Same convention as EditorialDiagram.
+        The text equivalent is rendered as visible supporting prose, not
+        hidden behind a disclosure or a screen-reader-only class: a learner
+        scanning the page benefits from it too, a learner who cannot see the
+        graphic still gets the whole explanation, and visible text cannot be
+        lost by a broken assistive-technology tree.
       */}
-      {hasTextAlternative ? (
-        <details
-          style={{
-            marginTop: "var(--space-3)",
-            fontFamily: "var(--font-sans)",
-            fontSize: "var(--text-sm)",
-            color: MUTED,
-          }}
-        >
-          <summary>Read this diagram as text</summary>
-          <p style={{ marginTop: "var(--space-2)" }}>{spec.textAlternative}</p>
-        </details>
-      ) : null}
+      <p
+        className="ai-diagram-text-equivalent"
+        style={{
+          marginTop: "var(--space-2)",
+          fontFamily: "var(--font-sans)",
+          fontSize: "var(--text-sm)",
+          lineHeight: 1.6,
+          color: MUTED,
+        }}
+      >
+        {textEquivalent}
+      </p>
     </figure>
   );
 }

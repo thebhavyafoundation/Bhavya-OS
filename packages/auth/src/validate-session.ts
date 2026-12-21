@@ -30,6 +30,10 @@ export interface AuthUser {
  *
  * Reads the `session-token` cookie, validates it against the canonical
  * database, checks expiry, and returns the user record.
+ *
+ * Sessions are stored as SHA-256 digests of the cookie token (see
+ * session-token.ts); hashing and legacy dual-read happen inside
+ * findSession, so callers keep passing the raw cookie value.
  */
 export async function validateSession(
   request: NextRequest,

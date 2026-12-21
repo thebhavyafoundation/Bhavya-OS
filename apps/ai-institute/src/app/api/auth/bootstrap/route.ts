@@ -6,6 +6,7 @@ import {
   deleteAllSessionsForUser,
   stripSensitive,
 } from "@/lib/api-auth";
+import { verifyBootstrapCredentials } from "@/lib/bootstrap-auth";
 import { getAsyncDb } from "@/lib/db";
 import { getUserRepository } from "@/lib/repositories";
 import { checkRateLimit, RateLimits } from "@/lib/rate-limit";
@@ -17,18 +18,25 @@ import { recordAuditEvent } from "@/lib/audit-repository";
  *
  * Creates the first admin (founder) account if no admin exists.
  *
- * Security model:
- * - If an admin (or trustee/staff) already exists: returns 403. This is the
- *   only terminal state — the endpoint is dead once the first admin exists.
- * - Otherwise the database is in its bootstrap window, so the endpoint is open
- *   without authentication. It creates the first admin, or, if that email was
- *   already registered before bootstrap (registration can run first), promotes
- *   that account to admin and sets the supplied password so the operator can
- *   sign in with it.
- *
- * The window must not require an admin session: no admin exists yet, so
- * requiring one would deadlock and make a first admin impossible whenever any
- * user pre-exists. scripts/bootstrap-admin.mjs applies the same rule.
+ * Security model — fail-closed:
+ * - The caller must present exactly the operator-configured ADMIN_EMAIL /
+ *   ADMIN_PASSWORD environment values, compared in constant time
+ *   (lib/bootstrap-auth.ts). Wrong credentials, and any attempt while
+ *   either variable is unset or malformed, get the same generic 403.
+ *   The endpoint is never open merely because no admin exists yet:
+ *   that window is precisely when an unauthenticated caller must not be
+ *   able to claim the first admin account.
+ * - Attempts are rate-limited per client IP before any credential check.
+ * - If an admin (or trustee/staff) already exists, even correct
+ *   credentials get the same generic 403 — the endpoint is dead once the
+ *   first admin exists, and probing it reveals neither that fact nor
+ *   whether the environment is configured.
+ * - On success the account is created under the configured ADMIN_EMAIL
+ *   (never a caller-chosen spelling), or, if that email was already
+ *   registered before bootstrap (registration can run first), that
+ *   account is promoted to admin and its password set to ADMIN_PASSWORD
+ *   so the operator can sign in with it. scripts/bootstrap-admin.mjs
+ *   applies the same rule offline.
  *
  * Environment variables:
  * - ADMIN_EMAIL: email for the admin user (required)
@@ -36,66 +44,103 @@ import { recordAuditEvent } from "@/lib/audit-repository";
  * - ADMIN_NAME: display name (optional, defaults to "Founder")
  *
  * This endpoint is designed to be called ONCE during initial deployment.
- * Subsequent calls are no-ops unless no admin exists.
  */
 export async function POST(request: NextRequest) {
   const correlationId = extractCorrelationId(request);
   const log = createLogger("auth:bootstrap", correlationId);
+  const forbidden = () =>
+    NextResponse.json(
+      { error: "Bootstrap not allowed." },
+      { status: 403, headers: { "X-Correlation-Id": correlationId } },
+    );
 
   try {
-    // Check if any admin already exists
+    const ip =
+      request.headers.get("cf-connecting-ip") ||
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+
+    const rateLimit = checkRateLimit(`bootstrap:${ip}`, RateLimits.bootstrap);
+    if (rateLimit.limited) {
+      log.warn("Bootstrap rate limit exceeded", { ip });
+      return NextResponse.json(
+        { error: "Too many bootstrap attempts. Please try again later." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(
+              Math.ceil((rateLimit.resetAt - Date.now()) / 1000),
+            ),
+            "X-Correlation-Id": correlationId,
+          },
+        },
+      );
+    }
+
+    let body: { email?: unknown; password?: unknown; name?: unknown } = {};
+    try {
+      const parsed: unknown = await request.json();
+      if (parsed && typeof parsed === "object") {
+        body = parsed as typeof body;
+      }
+    } catch {
+      // Malformed JSON is just another failed credential presentation.
+    }
+
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const permitted = await verifyBootstrapCredentials(
+      { email: body.email, password: body.password },
+      { adminEmail, adminPassword },
+    );
+
+    if (!permitted || !adminEmail || !adminPassword) {
+      log.warn("Bootstrap denied — credential check failed", { ip });
+      await recordAuditEvent({
+        action: "admin_bootstrap",
+        resource: "user",
+        result: "failure",
+        metadata: { reason: "credential_check_failed" },
+      });
+      return forbidden();
+    }
+
+    // Credentials match the operator configuration. Only now does the
+    // existing-admin state matter, and it still answers with the same
+    // generic 403.
     const db = getAsyncDb();
     const existingAdmin = await db.get<{ id: string } | null>(
       "SELECT id FROM users WHERE role IN ('admin', 'trustee', 'staff') LIMIT 1",
     );
 
     if (existingAdmin) {
-      return NextResponse.json(
-        { error: "Admin user already exists. Bootstrap not allowed." },
-        { status: 403, headers: { "X-Correlation-Id": correlationId } },
-      );
+      log.warn("Bootstrap denied — admin already exists", { ip });
+      await recordAuditEvent({
+        action: "admin_bootstrap",
+        resource: "user",
+        result: "failure",
+        metadata: { reason: "admin_already_exists" },
+      });
+      return forbidden();
     }
 
-    const body = await request.json();
-    const { email, password, name } = body;
+    const passwordHash = await hashPassword(adminPassword);
 
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email and password are required" },
-        {
-          status: 400,
-          headers: { "X-Correlation-Id": correlationId },
-        },
-      );
-    }
-
-    if (password.length < 8) {
-      return NextResponse.json(
-        { error: "Password must be at least 8 characters" },
-        {
-          status: 400,
-          headers: { "X-Correlation-Id": correlationId },
-        },
-      );
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email format" },
-        {
-          status: 400,
-          headers: { "X-Correlation-Id": correlationId },
-        },
-      );
-    }
-
-    const passwordHash = await hashPassword(password);
-
-    // This email may already exist: registration can run before bootstrap, and
-    // the first admin must still be obtainable. Promote that account instead
-    // of rejecting it, and set the supplied password so the operator can sign
-    // in with the credentials they just presented.
-    const existing = await findUserByEmail(email);
+    // This email may already exist: registration can run before bootstrap,
+    // and the first admin must still be obtainable. Promote that account
+    // instead of rejecting it, and set the configured password so the
+    // operator can sign in with the credentials they just presented.
+    // Lookup tries the configured spelling first, then the supplied one,
+    // because email matching above is case-insensitive while the users
+    // table lookup is exact.
+    const suppliedEmail =
+      typeof body.email === "string" ? body.email.trim() : adminEmail;
+    const existing =
+      (await findUserByEmail(adminEmail)) ??
+      (suppliedEmail !== adminEmail
+        ? await findUserByEmail(suppliedEmail)
+        : null);
     if (existing) {
       const users = getUserRepository();
       await users.updateRole(existing.id, "admin");
@@ -124,9 +169,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const name =
+      process.env.ADMIN_NAME?.trim() ||
+      (typeof body.name === "string" && body.name.trim()
+        ? body.name.trim()
+        : "Founder");
     const user = await createUser({
-      email,
-      name: name || "Founder",
+      email: adminEmail,
+      name,
       passwordHash,
       role: "admin",
       provider: "email",
