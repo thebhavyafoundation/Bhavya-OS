@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -7,19 +6,17 @@ import { SkipLink } from "@/components/SkipLink";
 import { AppProviders } from "@/lib/providers/AppProviders";
 import { siteMetadata } from "@/lib/seo/site-metadata";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
-});
+// Fonts use system stacks defined in globals.css, NOT next/font/google and
+// NOT a runtime Google Fonts stylesheet (that broke Remote Playwright
+// verification on #112 twice, likely networkidle/console in CI).
+// next/font/google downloads font CSS from fonts.googleapis.com at build time;
+// that request fails intermittently on CI runners and cost two production
+// deploys (#97 bd284e0 build job 40s, #101 3c6aefc 43s) because the deploy
+// workflow is the only build path without scripts/build-with-retry.sh, and
+// workflow-file edits need a Workflows permission the GitHub App does not
+// have (403 verified 2026-12-21). Runtime loading removes the build-time
+// network dependency entirely; --font-sans/--font-display are defined in
+// globals.css with system fallbacks for offline/low-bandwidth use.
 
 export const metadata: Metadata = siteMetadata;
 
@@ -46,19 +43,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
       </head>
       <body
         style={{
           background: "var(--color-bg-primary)",
-          fontFamily: `${inter.variable}, ${playfair.variable}, sans-serif`,
+          fontFamily: "var(--font-sans)",
         }}
-        className={`${inter.className} ${playfair.className}`}
       >
         <AppProviders>
           {/* The skip link must be the first focusable element on the page,

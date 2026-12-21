@@ -3,11 +3,13 @@
  *
  * Usage: npx tsx src/scripts/create-admin-user.ts
  *
- * Requires environment variables:
- * - TURSO_DATABASE_URL (e.g., libsql://your-db.turso.io)
- * - TURSO_AUTH_TOKEN (your auth token)
+ * Requires environment variables (no fallbacks — fails closed if unset):
+ * - TURSO_DATABASE_URL, TURSO_AUTH_TOKEN
+ * - ADMIN_EMAIL, ADMIN_PASSWORD (ADMIN_NAME optional)
  *
- * Creates an admin user "Manohar Lal" with role "admin" in the production Turso database.
+ * Creates/promotes that admin user in the configured Turso database.
+ * Credentials are never printed. If a previous hardcoded fallback was
+ * ever used against a real database, rotate that password.
  */
 
 import { config as loadEnv } from "dotenv";
@@ -16,28 +18,22 @@ loadEnv({ path: ".env.local" });
 
 import { createClient } from "@libsql/client";
 import { hashPassword } from "../lib/password";
+import { resolveCreateAdminConfig } from "../lib/create-admin-config";
 
 function generateId(): string {
   return `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
 async function main() {
-  const dbUrl = process.env.TURSO_DATABASE_URL;
-  const authToken = process.env.TURSO_AUTH_TOKEN;
-
-  if (!dbUrl || !authToken) {
+  const resolved = resolveCreateAdminConfig(process.env);
+  if (!resolved.ok) {
     console.error(
-      "Error: TURSO_DATABASE_URL and TURSO_AUTH_TOKEN environment variables are required",
+      `Error: missing required environment variables: ${resolved.missing.join(", ")}`,
     );
-    console.error(
-      "Get these from Cloudflare Worker secrets or your local .env.local",
-    );
+    console.error("Set them in .env.local or the shell; there are no defaults.");
     process.exit(1);
   }
-
-  const email = process.env.ADMIN_EMAIL || "manohar.lal@bhavya.foundation";
-  const name = process.env.ADMIN_NAME || "Manohar Lal";
-  const password = process.env.ADMIN_PASSWORD || "ManoharLal@2026!SecureAdmin";
+  const { dbUrl, authToken, email, name, password } = resolved.config;
   const role = "admin";
 
   console.log(`Creating admin user: ${name} (${email}) with role: ${role}`);
@@ -85,10 +81,7 @@ async function main() {
     console.log(`✓ Created admin user: ${name} (${email})`);
     console.log(`  ID: ${id}`);
     console.log(`  Role: ${role}`);
-    console.log(`\nLogin credentials:`);
-    console.log(`  Email: ${email}`);
-    console.log(`  Password: ${password}`);
-    console.log(`\n⚠️  IMPORTANT: Change the password after first login!`);
+    console.log(`  Email: ${email} (password as configured, not printed)`);
   } catch (error) {
     console.error("Failed to create admin user:", error);
     process.exit(1);
