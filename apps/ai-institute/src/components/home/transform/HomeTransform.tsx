@@ -72,7 +72,13 @@ function DashField() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const palette = ["#0e382e", "#d4af37", "#8a9a8b", "#2d8a45"];
+    const rootStyle = getComputedStyle(document.documentElement);
+    const palette = [
+      "--color-forest-700",
+      "--color-brand-gold",
+      "--color-brand-sage",
+      "--color-forest-500",
+    ].map((token) => rootStyle.getPropertyValue(token).trim() || "currentColor");
     let raf = 0;
     let t = 0;
     const draw = () => {
@@ -88,7 +94,7 @@ function DashField() {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        ctx.fillStyle = palette[i % palette.length];
+        ctx.fillStyle = palette[i % palette.length] ?? "currentColor";
         ctx.globalAlpha = 0.5;
         ctx.fillRect(-7, -1.5, 14, 3);
         ctx.restore();
@@ -136,7 +142,6 @@ export function CalmHero() {
       <DashField />
       <div className={styles.heroInner}>
         {/* Official logo, undistorted; SVG (8 KB) replaces the 816 KB PNG here. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo.svg" alt="Bhavya Foundation" width={104} height={102} className={styles.heroLogo} />
         <h1 id="hero-heading" className={styles.heroTitle}>
           Knowledge, for every valley.
@@ -258,9 +263,13 @@ export function SwapCourses({ courses }: { courses: CourseSummary[] }) {
       return;
     }
     const next = [...order];
-    [next[picked], next[index]] = [next[index], next[picked]];
+    const a = next[picked];
+    const b = next[index];
+    if (!a || !b) return;
+    next[picked] = b;
+    next[index] = a;
     setOrder(next);
-    setToast(`Swapped ${next[index].title} and ${next[picked].title}`);
+    setToast(`Swapped ${a.title} and ${b.title}`);
     setPicked(null);
   };
   return (
