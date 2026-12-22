@@ -111,8 +111,18 @@ function DashField() {
     };
     resize();
     window.addEventListener("resize", resize);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        cancelAnimationFrame(raf);
+        if (visible && !reduced) raf = requestAnimationFrame(draw);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(canvas);
     return () => {
       cancelAnimationFrame(raf);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, []);
