@@ -64,6 +64,8 @@ export function RobotBhavya({ size = 72 }: { size?: number }) {
 /* ------------------------------------------------------------------ */
 /* Antigravity-calm hero: particle dash field, one headline, 2 paths.  */
 /* ------------------------------------------------------------------ */
+const SHOW_DASH_FIELD = false;
+
 function DashField() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -149,7 +151,7 @@ export function CalmHero() {
   };
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
-      {false && <DashField />}
+      {SHOW_DASH_FIELD && <DashField />}
       <div className={styles.heroInner}>
         {/* Official logo, undistorted; SVG (8 KB) replaces the 816 KB PNG here. */}
         <img src="/brand/logo.svg" alt="Bhavya Foundation" width={104} height={102} className={styles.heroLogo} />
