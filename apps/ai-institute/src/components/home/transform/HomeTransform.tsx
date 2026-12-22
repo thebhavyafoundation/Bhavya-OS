@@ -64,8 +64,6 @@ export function RobotBhavya({ size = 72 }: { size?: number }) {
 /* ------------------------------------------------------------------ */
 /* Antigravity-calm hero: particle dash field, one headline, 2 paths.  */
 /* ------------------------------------------------------------------ */
-const SHOW_DASH_FIELD = true;
-
 function DashField() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -81,8 +79,7 @@ function DashField() {
       "--color-brand-sage",
       "--color-forest-500",
     ].map((token) => rootStyle.getPropertyValue(token).trim() || "currentColor");
-    let raf = 0;
-    let t = 0;
+    const t = 0;
     const draw = () => {
       const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);
@@ -101,10 +98,7 @@ function DashField() {
         ctx.fillRect(-7, -1.5, 14, 3);
         ctx.restore();
       }
-      if (!reduced) {
-        t += 16;
-        raf = requestAnimationFrame(draw);
-      }
+      void reduced;
     };
     const resize = () => {
       canvas.width = canvas.offsetWidth;
@@ -113,20 +107,7 @@ function DashField() {
     };
     resize();
     window.addEventListener("resize", resize);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? true;
-        cancelAnimationFrame(raf);
-        if (visible && !reduced) raf = requestAnimationFrame(draw);
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(canvas);
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-      window.removeEventListener("resize", resize);
-    };
+    return () => window.removeEventListener("resize", resize);
   }, []);
   return <canvas ref={ref} className={styles.dashField} aria-hidden="true" />;
 }
@@ -151,7 +132,7 @@ export function CalmHero() {
   };
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
-      {SHOW_DASH_FIELD && <DashField />}
+      <DashField />
       <div className={styles.heroInner}>
         {/* Official logo, undistorted; SVG (8 KB) replaces the 816 KB PNG here. */}
         <img src="/brand/logo.svg" alt="Bhavya Foundation" width={104} height={102} className={styles.heroLogo} />
