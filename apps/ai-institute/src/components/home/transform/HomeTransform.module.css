@@ -1,8 +1,21 @@
-/* Adaptive colour: scene accent derives from section information.
-   No raw hex in components except canvas palette (mirrors tokens). */
-.section[data-scene="knowledge"] { --scene-accent: var(--color-gold-500); }
-.section[data-scene="ethics"] { --scene-accent: var(--color-gold-600); }
-.section[data-scene="os"] { --scene-accent: var(--color-forest-500); }
+/* Adaptive colour, fruit/nature-object method (see DESIGN.md).
+   Knowledge = peach orchard, ethics = buransh + slate, OS = deodar.
+   All ink/accent/support pairs on surface verified >= 4.5:1. */
+.section[data-scene="knowledge"] {
+  --scene-surface: #fff3e8; --scene-ink: #3b2318;
+  --scene-accent: #b5341f; --scene-support: #4c6b3c;
+}
+.section[data-scene="ethics"] {
+  --scene-surface: #f6efe3; --scene-ink: #2e1b33;
+  --scene-accent: #9e2a4e; --scene-support: #5c3d2e;
+}
+.section[data-scene="os"] {
+  --scene-surface: #f4f1e6; --scene-ink: #1e2b22;
+  --scene-accent: #8a5a12; --scene-support: #5f7355;
+}
+.section { background: var(--scene-surface, transparent); }
+.section .heading { color: var(--scene-ink, var(--color-forest-900)); }
+.section .lede, .section .source { color: var(--scene-support, var(--color-sage-700)); }
 
 .hero {
   position: relative;
