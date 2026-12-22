@@ -1,4 +1,13 @@
-import { SplitHero } from "@/components/home/SplitHero";
+import {
+  AnimatedCounts,
+  CalmHero,
+  MethodAccordion,
+  OsPreview,
+  SwapCourses,
+} from "@/components/home/transform/HomeTransform";
+import { courses } from "@/data/academy-courses";
+import { getTotalModules } from "@/data/curriculum-levels";
+import { LESSONS } from "@/data/curriculum/lesson-registry";
 import { FourPillars } from "@/components/home/FourPillars";
 import { CurriculumGrid } from "@/components/site/CurriculumGrid";
 import { InfographicCard } from "@/components/site/InfographicCard";
@@ -56,14 +65,36 @@ const PATHWAY_SPEC: DiagramSpec = {
  * `PublicStoryShell` are licence attribution, not editorial sourcing.
  */
 export default function HomePage() {
+  const publishedCourses = courses.filter((c) => c.status === "published");
+  const counts = {
+    courses: publishedCourses.length,
+    authoredLessons: publishedCourses.reduce(
+      (n, c) => n + c.modules.reduce((m, mod) => m + mod.lessons.length, 0),
+      0,
+    ),
+    registryModules: getTotalModules(),
+    publishedLessons: LESSONS.length,
+  };
+  const courseSummaries = publishedCourses.map((c) => ({
+    id: c.id,
+    title: c.title,
+    level: c.level,
+    lessons: c.modules.reduce((m, mod) => m + mod.lessons.length, 0),
+  }));
   return (
     <div
       className="min-h-screen"
       style={{ background: "var(--color-bg-primary)" }}
     >
       <main id="main-content">
-        <SplitHero />
-        <FourPillars />
+        <CalmHero />
+        <AnimatedCounts counts={counts} />
+        <SwapCourses courses={courseSummaries} />
+        <MethodAccordion />
+        <div id="missions">
+          <FourPillars />
+        </div>
+        <OsPreview />
         <section
           id="curriculum-spotlight"
           className="scene"

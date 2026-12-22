@@ -107,3 +107,10 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - #112 checks: 10/11, Remote Playwright failed once (preview deploy succeeded, preview font stylesheet link verified in HTML). Re-running; do not merge red.
 - #112 runtime Google Fonts stylesheet failed Remote Playwright twice (preview deploy ok); switched to system font stacks (Georgia serif display, system sans) — no external font fetch at build or runtime. Self-hosted Playfair/Inter via Fontsource is the follow-up if founder wants exact typefaces back.
 - #105/#104 merged+deployed (e4c2eab/fbf80c9, health 200, no deploy-failure notification). packages/auth session-hashing implementation PR opened next (dual-read, no forced logout, rollback in db.ts header; satellites stay undeployed until it lands).
+
+## 2026-12-22 UI-library transformation slice 1 (canonical app)
+- Founder directive: implement the reel's 10 UI libraries transformation in the real project, canonical app apps/ai-institute (not only the Space prototype).
+- Slice: Antigravity-calm hero (particle dash field, one headline, two paths, beUI hold-to-begin, 8 KB SVG logo instead of 816 KB PNG in hero), EvilCharts-style animated cited counts (server-computed from academy-courses + curriculum registry + lesson registry), Bencho swap course cards, Transitions.dev method accordion, BoardUI OS preview cards, UIArc robot Bhavya guide dialog/toast. Adaptive scene-accent tokens, reduced motion, 44px targets.
+- Licences: patterns from free/MIT beUI, EvilCharts, UIArc, Transitions.dev core, Bencho free blocks, BoardUI free tier; MotionSites/HorizonX/Kobra paid = inspiration only, no paid code copied, no new dependency (React + existing tokens), zero budget.
+- Truth: not-yet-registered stated in hero, first lab planned not built, counts source-cited, no invented impact. SplitHero's unverified "public charitable trust" line no longer on homepage (other pages unchanged, claims wording still founder-pending).
+- Rollback: revert PR.
