@@ -149,7 +149,7 @@ export function CalmHero() {
   };
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
-      <DashField />
+      {false && <DashField />}
       <div className={styles.heroInner}>
         {/* Official logo, undistorted; SVG (8 KB) replaces the 816 KB PNG here. */}
         <img src="/brand/logo.svg" alt="Bhavya Foundation" width={104} height={102} className={styles.heroLogo} />
