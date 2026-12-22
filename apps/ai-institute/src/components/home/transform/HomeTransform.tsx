@@ -64,7 +64,7 @@ export function RobotBhavya({ size = 72 }: { size?: number }) {
 /* ------------------------------------------------------------------ */
 /* Antigravity-calm hero: particle dash field, one headline, 2 paths.  */
 /* ------------------------------------------------------------------ */
-const SHOW_DASH_FIELD = false;
+const SHOW_DASH_FIELD = true;
 
 function DashField() {
   const ref = useRef<HTMLCanvasElement>(null);
