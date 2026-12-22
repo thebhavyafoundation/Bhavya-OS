@@ -114,3 +114,4 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Licences: patterns from free/MIT beUI, EvilCharts, UIArc, Transitions.dev core, Bencho free blocks, BoardUI free tier; MotionSites/HorizonX/Kobra paid = inspiration only, no paid code copied, no new dependency (React + existing tokens), zero budget.
 - Truth: not-yet-registered stated in hero, first lab planned not built, counts source-cited, no invented impact. SplitHero's unverified "public charitable trust" line no longer on homepage (other pages unchanged, claims wording still founder-pending).
 - Rollback: revert PR.
+- ui-ux-pro-max (founder-approved, MIT, pinned 1752d28) checklist applied: contrast/focus/44px/reduced-motion/semantic tokens/SVG-no-emoji/150-300ms transitions; its generic generated look rejected, founder Antigravity/Renaissance + adaptive colour govern.
