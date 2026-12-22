@@ -115,3 +115,4 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Truth: not-yet-registered stated in hero, first lab planned not built, counts source-cited, no invented impact. SplitHero's unverified "public charitable trust" line no longer on homepage (other pages unchanged, claims wording still founder-pending).
 - Rollback: revert PR.
 - ui-ux-pro-max (founder-approved, MIT, pinned 1752d28) checklist applied: contrast/focus/44px/reduced-motion/semantic tokens/SVG-no-emoji/150-300ms transitions; its generic generated look rejected, founder Antigravity/Renaissance + adaptive colour govern.
+- #114 Remote Playwright failed once on a65fd0f (preview deploy succeeded); re-running checks to distinguish flake from regression.
