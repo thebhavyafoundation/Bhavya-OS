@@ -65,51 +65,41 @@ export function RobotBhavya({ size = 72 }: { size?: number }) {
 /* Antigravity-calm hero: particle dash field, one headline, 2 paths.  */
 /* ------------------------------------------------------------------ */
 function DashField() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rootStyle = getComputedStyle(document.documentElement);
-    const palette = [
-      "--color-forest-700",
-      "--color-brand-gold",
-      "--color-brand-sage",
-      "--color-forest-500",
-    ].map((token) => rootStyle.getPropertyValue(token).trim() || "currentColor");
-    const t = 0;
-    const draw = () => {
-      const { width, height } = canvas;
-      ctx.clearRect(0, 0, width, height);
-      const cx = width / 2;
-      const cy = height / 2;
-      for (let i = 0; i < 140; i++) {
-        const angle = (i / 140) * Math.PI * 2;
-        const radius = 90 + ((i * 53) % 260) + (reduced ? 0 : Math.sin(t / 900 + i) * 6);
-        const x = cx + Math.cos(angle) * radius * 1.5;
-        const y = cy + Math.sin(angle) * radius * 0.72;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.fillStyle = palette[i % palette.length] ?? "currentColor";
-        ctx.globalAlpha = 0.5;
-        ctx.fillRect(-7, -1.5, 14, 3);
-        ctx.restore();
-      }
-      void reduced;
-    };
-    const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      draw();
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
-  return <canvas ref={ref} className={styles.dashField} aria-hidden="true" />;
+  const dashes = Array.from({ length: 140 }, (_, i) => {
+    const angle = (i / 140) * Math.PI * 2;
+    const radius = 90 + ((i * 53) % 260);
+    const x = 600 + Math.cos(angle) * radius * 1.5;
+    const y = 300 + Math.sin(angle) * radius * 0.72;
+    const fills = [
+      "var(--color-forest-700)",
+      "var(--color-brand-gold)",
+      "var(--color-brand-sage)",
+      "var(--color-forest-500)",
+    ];
+    return (
+      <rect
+        key={i}
+        x={-7}
+        y={-1.5}
+        width={14}
+        height={3}
+        rx={1.5}
+        fill={fills[i % fills.length]}
+        opacity={0.5}
+        transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((angle * 180) / Math.PI).toFixed(1)})`}
+      />
+    );
+  });
+  return (
+    <svg
+      className={styles.dashField}
+      viewBox="0 0 1200 600"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      {dashes}
+    </svg>
+  );
 }
 
 export function CalmHero() {
