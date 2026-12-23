@@ -25,10 +25,15 @@ const PBKDF2_PREFIX = "pbkdf2";
 const PBKDF2_DIGEST = "sha256";
 
 /**
- * 100,000 iterations of PBKDF2-HMAC-SHA256. Native PBKDF2 on a server-class
- * CPU costs a few milliseconds at this count; it is stored per hash, so this
- * constant can be raised later. The value is deliberately not near the
- * platform's CPU ceiling.
+ * 100,000 iterations of PBKDF2-HMAC-SHA256, stored per hash so this constant
+ * can be raised later without invalidating existing passwords.
+ *
+ * Measured decision 2026-12-23 (docs/security/2026-12-19-auth-hardening-design.md
+ * §5.1): on the Cloudflare Free plan preview worker, 100k succeeds
+ * consistently while 130k/210k/600k terminate (CPU limit). Raising this now
+ * would risk login termination and founder lockout, so 100k is retained as a
+ * dated accepted risk against the OWASP 600k recommendation until the plan
+ * or platform CPU budget changes. Do not raise without re-measuring preview.
  */
 export const PBKDF2_ITERATIONS = 100_000;
 
