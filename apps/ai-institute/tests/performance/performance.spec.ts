@@ -411,8 +411,8 @@ test.describe("Performance verification - reduced motion", () => {
   });
 });
 
-test.describe("Performance verification - desktop dropdown", () => {
-  test("desktop dropdown open/close repeated with scroll", async ({ page }) => {
+test.describe("Performance verification - desktop navigation", () => {
+  test("flat reference nav hover repeated with scroll", async ({ page }) => {
     const state = { route: "/", scenario: "default" };
     const errors = watchHydration(page, state);
     const recorder = recorderFor(page);
@@ -420,32 +420,17 @@ test.describe("Performance verification - desktop dropdown", () => {
     recorder.step("navigate to the homepage");
     await page.goto("/", { waitUntil: "networkidle" });
 
-    // Open and close a desktop dropdown 10 times
-    recorder.step("open and close the desktop dropdown, repeated");
-    const dropdownTrigger = page.locator('button:has-text("Explore")').first();
-    for (let i = 0; i < 10; i++) {
-      await dropdownTrigger.click();
-      await page.waitForTimeout(100);
-      await dropdownTrigger.click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Reference lock Image 1: flat nav, no dropdowns to open/close.
+    recorder.step("hover the flat nav links, repeated");
+    for (const label of ["Mission", "Forest", "Knowledge", "Heritage", "Community"]) {
+      await page.locator(`a.nav-link:has-text("${label}")`).first().hover();
       await page.waitForTimeout(100);
     }
-
-    // Scroll then repeat
-    recorder.step("scroll, then open and close the dropdown again");
+    recorder.step("scroll, then hover again");
     await page.evaluate(() => window.scrollTo(0, 500));
     await page.waitForTimeout(300);
-    for (let i = 0; i < 5; i++) {
-      await dropdownTrigger.click();
-      await page.waitForTimeout(100);
-      await dropdownTrigger.click();
-      await page.waitForTimeout(100);
-    }
-
-    // Escape closes
-    recorder.step("close the dropdown with Escape");
-    await dropdownTrigger.click();
-    await page.waitForTimeout(100);
-    await page.keyboard.press("Escape");
+    await page.locator('a.nav-link:has-text("Forest")').first().hover();
     await page.waitForTimeout(100);
 
     console.log(recorder.report());

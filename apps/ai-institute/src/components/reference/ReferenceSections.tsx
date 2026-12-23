@@ -107,17 +107,17 @@ export function ReferenceHero() {
           flourish together. Not yet registered — stated plainly.
         </p>
         <div className={styles.heroCtas}>
-          <Link href="#missions" className={styles.goldButton}>
+          <Link href="#missions" prefetch={false} className={styles.goldButton}>
             Explore Bhavya
           </Link>
-          <Link href="/knowledge" className={styles.outlineButton}>
+          <Link href="/knowledge" prefetch={false} className={styles.outlineButton}>
             Enter Knowledge
           </Link>
         </div>
       </div>
       <nav className={styles.pillarBar} aria-label="Our four pillars">
         {PILLARS.map((p) => (
-          <Link key={p.name} href={p.href} className={styles.pillar}>
+          <Link key={p.name} href={p.href} prefetch={false} className={styles.pillar}>
             <BhavyaIcon name={p.icon} size={26} />
             <span className={styles.pillarName}>{p.name}</span>
             <span className={styles.pillarLine}>{p.line}</span>
@@ -173,7 +173,7 @@ export function MissionHero(props: MissionHeroProps) {
           </h1>
           <p className={styles.missionHeadline}>{props.headline}</p>
           <p className={styles.missionSub}>{props.sub}</p>
-          <Link href={props.ctaHref} className={styles.goldButton}>
+          <Link href={props.ctaHref} prefetch={false} className={styles.goldButton}>
             {props.ctaLabel}
           </Link>
         </div>
