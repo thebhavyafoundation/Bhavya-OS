@@ -54,7 +54,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
-      <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-[calc(var(--header-h)+5rem)] sm:px-6 lg:pt-[calc(var(--header-h)+3rem)]">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-4 sm:px-6">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)]">

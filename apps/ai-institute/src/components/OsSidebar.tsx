@@ -171,7 +171,7 @@ export function OsSidebar() {
                   fontSize: "var(--text-sm)",
                   fontWeight: 700,
                   letterSpacing: "-0.02em",
-                  color: "var(--color-text-inverse)",
+                  color: "var(--color-brand-ivory)",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -263,7 +263,7 @@ export function OsSidebar() {
                             ? "rgba(212, 175, 55, 0.1)"
                             : "transparent",
                           color: active
-                            ? "var(--color-text-inverse)"
+                            ? "var(--color-brand-ivory)"
                             : "rgba(247, 244, 236, 0.5)",
                           border: active
                             ? "1px solid rgba(212, 175, 55, 0.2)"
@@ -334,14 +334,16 @@ export function OsSidebar() {
         type="button"
         style={{
           position: "fixed",
-          top: "var(--space-3)",
+          top: "calc(var(--header-h) + var(--space-3))",
           left: "var(--space-3)",
-          zIndex: 50,
+          zIndex: 45,
+          minHeight: 44,
+          minWidth: 44,
           padding: "var(--space-2)",
           borderRadius: "var(--radius-md)",
           background: "rgba(10, 31, 26, 0.9)",
           border: "1px solid rgba(247, 244, 236, 0.1)",
-          color: "var(--color-text-inverse)",
+          color: "var(--color-brand-ivory)",
           cursor: "pointer",
         }}
         className="lg:hidden"
@@ -396,7 +398,6 @@ export function OsSidebar() {
           left: 0,
           bottom: 0,
           zIndex: 40,
-          display: "flex",
           flexDirection: "column",
           width: collapsed ? "64px" : "256px",
           borderRight: "1px solid rgba(247, 244, 236, 0.06)",

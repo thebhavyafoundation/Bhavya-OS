@@ -278,7 +278,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Content is full-width on phones; the 240px offset applies only
           where the desktop rail exists. minWidth 0 stops wide children
           forcing horizontal scroll. */}
-      <main className="lg:ml-[240px]" style={{ flex: 1, minWidth: 0, width: "100%" }}>
+      <main className="pt-[92px] lg:ml-[240px] lg:pt-6" style={{ flex: 1, minWidth: 0, width: "100%" }}>
         {children}
       </main>
     </div>

@@ -49,8 +49,12 @@ describe("profile page phone layout", () => {
     expect(page).toContain("var(--color-brand-forest)");
   });
 
-  it("clears the fixed site header and the mobile drawer toggle", () => {
-    expect(page).toContain("pt-[calc(var(--header-h)+5rem)]");
+  it("shell clears the fixed site header and the mobile drawer toggle", () => {
+    const layout = readFileSync(
+      join(process.cwd(), "src/components/AppLayout.tsx"),
+      "utf8",
+    );
+    expect(layout).toContain("pt-[92px]");
     expect(page).not.toContain("px-6 py-12");
   });
 
@@ -93,4 +97,43 @@ describe("every shell drawer can always be dismissed", () => {
       expect(source).toContain("}, [pathname]);");
     });
   }
+});
+
+describe("live smoke test 2026-12-23 shell regressions", () => {
+  const read = (path: string) =>
+    readFileSync(join(process.cwd(), path), "utf8");
+
+  it("OS desktop rail cannot defeat its own hidden class", () => {
+    // Root cause of the stuck-open OS drawer: inline display:flex on the
+    // desktop aside overrode Tailwind `hidden`, so the 256px rail was
+    // permanently open on phones beside the (closed) mobile drawer.
+    const os = read("src/components/OsSidebar.tsx");
+    const desktop = os.slice(os.indexOf("Desktop sidebar"));
+    expect(desktop).toContain('className="hidden lg:flex"');
+    expect(desktop).not.toContain('display: "flex",\n          flexDirection');
+    // Active item text must not be dark-on-dark via .dark text-inverse.
+    expect(os).not.toContain("var(--color-text-inverse)");
+    expect(os).toContain("var(--color-brand-ivory)");
+  });
+
+  it("skip link is hidden until keyboard focus", () => {
+    const css = read("src/app/globals.css");
+    expect(css).toContain("transform: translateY(-200%)");
+    expect(css).toContain(".skip-link:focus-visible");
+  });
+
+  it("legacy short tokens used by /app pages are defined", () => {
+    const css = read("src/app/globals.css");
+    for (const alias of ["--bg:", "--bg-raised:", "--text:", "--forest:", "--border:"]) {
+      expect(css).toContain(alias);
+    }
+  });
+
+  it("reveal content cannot stay invisible above the fold", () => {
+    const reveal = read("src/components/motion/Reveal.tsx");
+    expect(reveal).toContain("failsafeVisible");
+    expect(reveal).not.toContain('margin: "-80px"');
+    const css = read("src/app/globals.css");
+    expect(css).toContain("@keyframes reveal-failsafe");
+  });
 });
