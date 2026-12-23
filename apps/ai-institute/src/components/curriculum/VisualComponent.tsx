@@ -65,25 +65,12 @@ export function VisualComponent({
   className,
   style,
 }: VisualComponentProps) {
+  // Placeholder asset URLs ("[to-be-downloaded]") mean no real visual
+  // exists yet. Render nothing rather than showing learners an internal
+  // "pending download" box; the lesson's own diagram/content stands alone
+  // until a real asset (or a future lesson video) is added.
   if (assetUrl.includes("[to-be-downloaded]")) {
-    return (
-      <div
-        className={className}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "200px",
-          background: "var(--color-surface-forest-light)",
-          borderRadius: "var(--radius-lg)",
-          color: "var(--color-text-secondary)",
-          fontSize: "var(--text-sm)",
-          ...style,
-        }}
-      >
-        Asset pending download
-      </div>
-    );
+    return null;
   }
 
   if (

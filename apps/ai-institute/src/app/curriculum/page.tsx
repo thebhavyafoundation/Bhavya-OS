@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AICurriculumTimeline } from "@/components/curriculum/AICurriculumTimeline";
 import { DiagramBlock } from "@/components/editorial/DiagramBlock";
 import { getModuleLessonCounts } from "@/lib/curriculum/lessons";
+import { getModuleById } from "@/lib/curriculum/ai-registry";
 import {
   BookOpen,
   ArrowRight,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import {
   TRACKS,
-  getAllModules,
   getTrackCount,
   getTotalModules,
   levelParams,
@@ -65,13 +65,21 @@ export default function CurriculumPage() {
   // rendering concern. The list appears in curriculum order simply because
   // that is the order the catalogue already uses.
   const lessonCounts = getModuleLessonCounts();
-  const publishedModules = getAllModules()
-    .map((module) => ({
-      module,
-      level: module.level,
-      lessonCount: lessonCounts.get(module.id) ?? 0,
-    }))
-    .filter((entry) => entry.lessonCount > 0);
+  // Resolve published modules in the AI module registry — the same
+  // taxonomy as the timeline below and the /curriculum/modules pages
+  // these cards link to. (The catalog taxonomy shares some module ids
+  // with different titles; mixing them showed wrong titles and counts.)
+  const publishedModules = [...lessonCounts.entries()]
+    .map(([moduleId, lessonCount]) => {
+      const registryModule = getModuleById(moduleId);
+      return registryModule
+        ? { module: registryModule, level: registryModule.level, lessonCount }
+        : null;
+    })
+    .filter(
+      (entry): entry is NonNullable<typeof entry> =>
+        entry !== null && entry.lessonCount > 0,
+    );
   const publishedLessonCount = publishedModules.reduce(
     (total, entry) => total + entry.lessonCount,
     0,
@@ -558,7 +566,7 @@ export default function CurriculumPage() {
                 education standards. Your progress is saved as you go.
               </p>
             </div>
-            <AICurriculumTimeline />
+            <AICurriculumTimeline lessonCounts={Object.fromEntries(lessonCounts)} />
           </div>
         </section>
 
