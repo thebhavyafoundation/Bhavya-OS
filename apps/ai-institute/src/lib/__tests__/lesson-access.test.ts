@@ -92,9 +92,10 @@ describe("lesson page no longer bounces non-enrolled learners", () => {
       join(process.cwd(), "src/app/courses/[id]/page.tsx"),
       "utf8",
     );
-    // Enroll/start control sits above the module list, not below it.
+    // Enroll/start control sits above the lesson map, not below it.
+    // (Clief pattern: the map is CourseMenu, headed "Saare lessons".)
     expect(course.indexOf("<EnrollButton")).toBeLessThan(
-      course.indexOf(">Modules</h2>"),
+      course.indexOf("<CourseMenu"),
     );
     expect(course).toContain("enrols you automatically");
 

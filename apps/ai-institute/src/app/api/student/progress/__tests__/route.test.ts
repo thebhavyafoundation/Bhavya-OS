@@ -8,8 +8,11 @@ const dbState = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/auth", () => ({
-  requireAuth: vi.fn(),
   extractCorrelationId: vi.fn(() => "test-correlation-id"),
+}));
+
+vi.mock("@/lib/require-role", () => ({
+  getSessionUser: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -43,12 +46,12 @@ vi.mock("@/lib/logger", () => ({
   })),
 }));
 
-import { requireAuth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/require-role";
 import { POST } from "../route";
 
-const mockRequireAuth = vi.mocked(requireAuth);
+const mockRequireAuth = vi.mocked(getSessionUser);
 
-type AuthUser = Awaited<ReturnType<typeof requireAuth>>;
+type AuthUser = Awaited<ReturnType<typeof getSessionUser>>;
 
 function mockUser(role: string): AuthUser {
   return {
