@@ -116,3 +116,9 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Rollback: revert PR.
 - ui-ux-pro-max (founder-approved, MIT, pinned 1752d28) checklist applied: contrast/focus/44px/reduced-motion/semantic tokens/SVG-no-emoji/150-300ms transitions; its generic generated look rejected, founder Antigravity/Renaissance + adaptive colour govern.
 - #114 Remote Playwright failed once on a65fd0f (preview deploy succeeded); re-running checks to distinguish flake from regression.
+
+## 2026-12-23 founder feedback: mobile /app sidebar permanently open
+- Founder feedback [VERIFIED screen recording 09:31 IST]: opening /app/profile on his phone to change his admin password, the learner-app sidebar stayed permanently open covering ~60% of the screen, content squeezed beside it with overlapping/ghosted text while tapping Home/Community/Knowledge/Profile; skip-link pill over header.
+- Root cause [VERIFIED code]: AppLayout rendered a fixed 240px sidebar at every viewport width with a permanent marginLeft:240 content offset and no mobile drawer — same bug class as the /os drawer fixed in #111, different shell. Sweep: live shells are SiteHeader (root), AppLayout (/app), OsSidebar (/os); AppShell is only reachable via unused LayoutShell.
+- Fix: /app sidebar becomes an off-canvas mobile drawer hidden by default (toggle button, closes on link tap + route change + backdrop tap, opaque, aria-expanded/controls), desktop rail large-screen only, content full-width on phones with the 240px offset only at lg, no horizontal overflow. SiteHeader mobile menu now also closes on route change. Skip-link keyboard-only reveal already in globals.css, pinned by test.
+- Regression test: app-layout.test.ts (closed-by-default markup on /app/profile, full-width content, three close paths, SiteHeader route-change close, skip-link). Rollback: revert PR.

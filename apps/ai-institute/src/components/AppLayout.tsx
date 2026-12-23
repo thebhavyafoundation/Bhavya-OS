@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { getNavItems } from "@/lib/useNavigation";
 import { OS_ROLES, type Role } from "@/lib/roles";
@@ -17,6 +18,8 @@ import {
   Heart,
   LogOut,
   Terminal,
+  Menu,
+  X,
 } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -35,6 +38,17 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = () => setMobileOpen(false);
+
+  // The /app layout persists across navigation, so without this the mobile
+  // drawer stays open over the destination page after tapping an option
+  // (founder feedback 2026-12-23; same bug class as the /os drawer fixed
+  // in #111). Close on every route change; link onClick handlers below
+  // close it immediately on tap as well.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   // Get nav items from canonical registry
   const userRoles = user ? [user.role as Role] : undefined;
@@ -53,25 +67,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       : []),
   ];
 
-  return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <aside
-        style={{
-          width: 240,
-          background: "var(--color-bg-elevated)",
-          borderRight: "1px solid var(--color-border-primary)",
-          padding: "var(--space-6) 0",
-          display: "flex",
-          flexDirection: "column",
-          position: "fixed",
-          top: 0,
-          left: 0,
-          bottom: 0,
-          zIndex: 40,
-        }}
-      >
+  const sidebarContent = (
+    <>
         <Link
           href="/"
+          onClick={closeMobile}
           style={{
             display: "flex",
             alignItems: "center",
@@ -107,6 +107,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={closeMobile}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -131,7 +132,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div style={{ padding: "0 var(--space-6)", borderTop: "1px solid var(--color-border-primary)", paddingTop: "var(--space-4)" }}>
           <button
             type="button"
-            onClick={logout}
+            onClick={() => {
+              closeMobile();
+              logout();
+            }}
             style={{
               display: "flex",
               alignItems: "center",
@@ -150,9 +154,113 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             Sign Out
           </button>
         </div>
+    </>
+  );
+
+  return (
+    <div style={{ display: "flex", minHeight: "100vh", overflowX: "clip" }}>
+      {/* Mobile top bar: the only way to open the drawer on a phone. The
+          drawer itself is hidden by default so page content is full-width
+          (founder feedback 2026-12-23: the fixed 240px sidebar covered
+          ~60% of the phone screen permanently). */}
+      <div
+        className="lg:hidden"
+        style={{
+          position: "fixed",
+          top: "calc(var(--header-h) + var(--space-3))",
+          left: "var(--space-3)",
+          zIndex: 45,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle app navigation"
+          aria-expanded={mobileOpen}
+          aria-controls="app-mobile-nav"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "var(--space-2)",
+            minHeight: 44,
+            padding: "var(--space-2) var(--space-3)",
+            borderRadius: "var(--radius-md)",
+            background: "var(--color-bg-elevated)",
+            border: "1px solid var(--color-border-primary)",
+            color: "var(--color-text-primary)",
+            cursor: "pointer",
+            fontSize: "var(--text-sm)",
+            fontWeight: 600,
+          }}
+        >
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          My Bhavya
+        </button>
+      </div>
+
+      {/* Mobile backdrop: tap outside the drawer to close it. */}
+      {mobileOpen && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 40,
+            background: "rgba(0, 0, 0, 0.5)",
+          }}
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile drawer: off-canvas and hidden until opened. */}
+      <aside
+        id="app-mobile-nav"
+        aria-hidden={!mobileOpen}
+        className="lg:hidden"
+        style={{
+          width: "min(280px, 85vw)",
+          background: "var(--color-bg-elevated)",
+          borderRight: "1px solid var(--color-border-primary)",
+          padding: "var(--space-6) 0",
+          display: "flex",
+          flexDirection: "column",
+          position: "fixed",
+          top: 0,
+          left: 0,
+          bottom: 0,
+          zIndex: 41,
+          transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
+          visibility: mobileOpen ? "visible" : "hidden",
+          transition: "transform 200ms ease, visibility 200ms ease",
+          overflowY: "auto",
+        }}
+      >
+        {sidebarContent}
       </aside>
 
-      <main style={{ flex: 1, marginLeft: 240 }}>
+      {/* Desktop sidebar: unchanged fixed rail on large screens only. */}
+      <aside
+        className="hidden lg:flex"
+        style={{
+          width: 240,
+          background: "var(--color-bg-elevated)",
+          borderRight: "1px solid var(--color-border-primary)",
+          padding: "var(--space-6) 0",
+          flexDirection: "column",
+          position: "fixed",
+          top: 0,
+          left: 0,
+          bottom: 0,
+          zIndex: 40,
+        }}
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Content is full-width on phones; the 240px offset applies only
+          where the desktop rail exists. minWidth 0 stops wide children
+          forcing horizontal scroll. */}
+      <main className="lg:ml-[240px]" style={{ flex: 1, minWidth: 0, width: "100%" }}>
         {children}
       </main>
     </div>
