@@ -146,9 +146,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Authorisation precedes action dispatch: a caller without the student
-    // role must never learn whether an action name is valid.
-    if (!user.role || !PROGRESS_WRITE_ROLES.has(user.role)) {
+    const body = (await request.json()) as {
+      action?: string;
+      data?: Record<string, unknown>;
+    };
+    const action = body.action;
+    const data = body.data ?? {};
+
+    // Enrolling is open to every authenticated role — founder/admin,
+    // builder and researcher accounts learn too, and rejecting them made
+    // every academy lesson bounce (founder feedback 2026-12-23). All
+    // other progress writes remain student-only. The 403 shape is
+    // identical either way, so no action names leak.
+    if (
+      action !== "enroll" &&
+      (!user.role || !PROGRESS_WRITE_ROLES.has(user.role))
+    ) {
       return NextResponse.json(
         { error: "Insufficient permissions" },
         { status: 403 },
@@ -157,13 +170,6 @@ export async function POST(request: NextRequest) {
 
     const { getAsyncDb } = await import("@/lib/db");
     const db = getAsyncDb();
-
-    const body = (await request.json()) as {
-      action?: string;
-      data?: Record<string, unknown>;
-    };
-    const action = body.action;
-    const data = body.data ?? {};
 
     /*
      * A read must not mutate.

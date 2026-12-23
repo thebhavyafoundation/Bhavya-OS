@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   getCourseById,
   getLessonById,
@@ -11,7 +11,7 @@ import {
   getPublishedLessonContent,
 } from "@/data/academy-lessons";
 import { requireSessionUser } from "@/lib/require-role";
-import { getStudentByUserId } from "@/lib/student-store";
+import { ensureEnrolledInCourse } from "@/lib/student-store";
 import { getRelationshipsForLesson } from "@/data/source-relationships";
 import { sourceBPacks } from "@/data/source-b-registry.generated";
 
@@ -38,13 +38,21 @@ export default async function LessonPage({
   const { id, lessonId } = await params;
 
   const user = await requireSessionUser(`/courses/${id}/lessons/${lessonId}`);
-  const student = await getStudentByUserId(user.id);
-  if (!student || !student.enrolledCourses.includes(id)) {
-    redirect(`/courses/${id}`);
-  }
 
   const result = getLessonById(id, lessonId);
   if (!result) notFound();
+
+  // Opening a listed lesson enrols the learner (any authenticated role)
+  // and renders the lesson. Previously a non-enrolled tap silently
+  // redirected back to the course page, and non-student roles could
+  // never enrol at all, so lessons bounced forever (founder feedback
+  // 2026-12-23). Enrolment failure must not bounce either: the content
+  // is free academy material, enrolment is progress tracking.
+  try {
+    await ensureEnrolledInCourse(user, id);
+  } catch (error) {
+    console.error("Auto-enrol failed for lesson open", error);
+  }
 
   const { course, module: mod, lessonIndex } = result;
   const lesson = mod.lessons[lessonIndex];

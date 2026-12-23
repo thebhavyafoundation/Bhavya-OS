@@ -91,3 +91,39 @@ export async function completeLesson(
     lessonId,
   ) as unknown as StudentProfile | null;
 }
+
+/**
+ * Make sure an authenticated user is enrolled in a course, creating the
+ * learner profile if needed. Any role may learn: founder/admin, builder
+ * and researcher accounts were previously unable to enrol at all (the
+ * progress API rejected every non-student role), so every academy lesson
+ * tap bounced silently back to the course page (founder feedback
+ * 2026-12-23). Enrolment is progress tracking, not a paywall — opening a
+ * listed lesson enrols the learner and renders the lesson.
+ */
+export async function ensureEnrolledInCourse(
+  user: { id: string; email: string; name?: string },
+  courseId: string,
+): Promise<StudentProfile> {
+  await ensureDb();
+  const repo = getStudentRepository();
+  let profile = (await repo.findByUserId(user.id)) as unknown as
+    | StudentProfile
+    | null;
+  if (!profile) {
+    profile = (await repo.create({
+      userId: user.id,
+      name: user.name || user.email,
+      email: user.email,
+      role: "student",
+      interests: [],
+    })) as unknown as StudentProfile;
+  }
+  if (!profile.enrolledCourses.includes(courseId)) {
+    const updated = (await repo.update(user.id, {
+      enrolledCourses: [...profile.enrolledCourses, courseId],
+    })) as unknown as StudentProfile | null;
+    if (updated) profile = updated;
+  }
+  return profile;
+}
