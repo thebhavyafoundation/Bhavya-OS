@@ -31,20 +31,29 @@
    above the fold (founder smoke test 2026-12-23: blank heroes on
    /privacy, /terms, /about, /curriculum, /forest). If an element is
    still at opacity 0 after 2.5s, reveal it. Once framer-motion
-   animates, the inline style changes and this rule stops matching. */
+   animates, the inline style changes and this rule stops matching.
+   The selector must match opacity exactly 0 only: a plain
+   substring match on opacity:0 also matches opacity:0.72, which
+   forced the About hero's dark scrim to full opacity after 2.5s
+   and buried the image (founder feedback 2026-12-23: image
+   appears, then disappears). Semicolon/end anchors exclude 0.x. */
 @keyframes reveal-failsafe {
   to {
     opacity: 1;
     transform: none;
   }
 }
-[style*="opacity:0"],
-[style*="opacity: 0"] {
+[style*="opacity:0;"],
+[style*="opacity: 0;"],
+[style$="opacity:0"],
+[style$="opacity: 0"] {
   animation: reveal-failsafe 0.01s ease 2.5s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  [style*="opacity:0"],
-  [style*="opacity: 0"] {
+  [style*="opacity:0;"],
+  [style*="opacity: 0;"],
+  [style$="opacity:0"],
+  [style$="opacity: 0"] {
     animation-delay: 0s;
   }
 }
