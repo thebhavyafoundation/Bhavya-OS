@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ArrowRight, CheckCircle } from "lucide-react";
+import type { AddressedLesson } from "@/lib/course-navigation";
 
 export function EnrollButton({
   courseId,
   firstLessonId,
+  lessons,
 }: {
   courseId: string;
   firstLessonId: string | null;
+  /** Numbered lessons in order — resume target is first incomplete. */
+  lessons: AddressedLesson[];
 }) {
   const { student, isAuthenticated } = useAuth();
   const router = useRouter();
@@ -19,6 +23,9 @@ export function EnrollButton({
   const [error, setError] = useState<string | null>(null);
 
   const isEnrolled = student?.enrolledCourses.includes(courseId) ?? false;
+  const completed = new Set(student?.lessonsCompleted ?? []);
+  const resume = lessons.find((l) => !completed.has(l.id)) ?? null;
+  const doneCount = lessons.filter((l) => completed.has(l.id)).length;
 
   async function handleEnroll() {
     if (!isAuthenticated) {
@@ -52,38 +59,49 @@ export function EnrollButton({
     }
   }
 
-  if (isEnrolled) {
+  if (isEnrolled && resume) {
     return (
       <Link
-        href={
-          firstLessonId
-            ? `/courses/${courseId}/lessons/${firstLessonId}`
-            : `/courses/${courseId}`
-        }
-        className="inline-flex items-center gap-2 rounded-lg bg-accent-gold px-8 py-3 text-sm font-medium text-text-primary hover:bg-accent-gold/90 transition"
+        href={`/courses/${courseId}/lessons/${resume.id}`}
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-accent-gold px-6 py-3 text-sm font-medium text-text-primary hover:bg-accent-gold/90 transition"
       >
         <CheckCircle className="w-4 h-4" />
-        Continue Course
+        {doneCount > 0
+          ? `Wahin se shuru karo: ${resume.address} ${resume.title}`
+          : `Shuru karo: ${resume.address} ${resume.title}`}
         <ArrowRight className="w-4 h-4" />
       </Link>
     );
   }
 
+  if (isEnrolled && !resume) {
+    return (
+      <span className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-emerald-100 px-6 py-3 text-sm font-medium text-emerald-800">
+        <CheckCircle className="w-4 h-4" />
+        Course poora ho gaya ✓ — aage ka course neeche chuno
+      </span>
+    );
+  }
+
   return (
     <span className="inline-flex flex-col items-start gap-2">
-    <button
-      onClick={handleEnroll}
-      disabled={enrolling}
-      className="inline-flex items-center gap-2 rounded-lg bg-accent-gold px-8 py-3 text-sm font-medium text-text-primary hover:bg-accent-gold/90 transition disabled:opacity-50"
-    >
-      {enrolling ? "Enrolling..." : "Start Course"}
-      {!enrolling && <ArrowRight className="w-4 h-4" />}
-    </button>
-    {error && (
-      <span role="alert" className="text-sm text-red-600">
-        {error}
-      </span>
-    )}
+      <button
+        onClick={handleEnroll}
+        disabled={enrolling}
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-accent-gold px-6 py-3 text-sm font-medium text-text-primary hover:bg-accent-gold/90 transition disabled:opacity-50"
+      >
+        {enrolling
+          ? "Enrolling..."
+          : lessons[0]
+            ? `Shuru karo: ${lessons[0].address} ${lessons[0].title}`
+            : "Start Course"}
+        {!enrolling && <ArrowRight className="w-4 h-4" />}
+      </button>
+      {error && (
+        <span role="alert" className="text-sm text-red-600">
+          {error}
+        </span>
+      )}
     </span>
   );
 }

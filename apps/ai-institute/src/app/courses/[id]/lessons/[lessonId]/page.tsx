@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { courses, getLessonById } from "@/data/academy-courses";
 import {
-  getCourseById,
-  getLessonById,
-  getNextLesson,
-  getPreviousLesson,
-} from "@/data/academy-courses";
+  accessTierLabel,
+  flattenLessons,
+  nextAddressedLesson,
+  previousAddressedLesson,
+} from "@/lib/course-navigation";
+import { LessonNav } from "./lesson-nav";
 import {
   getLessonContent,
   getPublishedLessonContent,
@@ -59,8 +61,15 @@ export default async function LessonPage({
   const content =
     (await getPublishedLessonContent(lessonId)) || getLessonContent(lessonId);
 
-  const next = getNextLesson(id, lessonId);
-  const prev = getPreviousLesson(id, lessonId);
+  // One-way travel (Clief pattern): Menu or Next, no Previous button.
+  // Previous is only cross-referenced by number; review goes through
+  // the menu. Next crosses module boundaries seamlessly.
+  const next = nextAddressedLesson(course, lessonId);
+  const prev = previousAddressedLesson(course, lessonId);
+  const address = `${mod.order}.${lesson.order}`;
+  const crossesModule = next !== null && next.moduleOrder !== mod.order;
+  const otherCourses = courses.filter((c) => c.id !== course.id);
+  const totalLessons = flattenLessons(course).length;
 
   const externalRefs = getRelationshipsForLesson(lessonId)
     .map((rel) => ({
@@ -74,22 +83,25 @@ export default async function LessonPage({
 
   return (
     <div className="min-h-screen bg-bg-primary">
-      <div className="mx-auto max-w-4xl px-6 py-16">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-text-primary/50">
-          <Link href="/courses" className="hover:text-accent-gold">
-            Courses
-          </Link>
-          <span>/</span>
+      <div className="mx-auto max-w-4xl px-6 pt-16 pb-32">
+        {/* One-way control row: Saare lessons (menu) | Agla (next).
+            No breadcrumb, no Previous — Clief pattern. */}
+        <div className="flex items-center justify-between gap-3">
           <Link
             href={`/courses/${course.id}`}
-            className="hover:text-accent-gold"
+            className="inline-flex min-h-12 items-center text-sm font-medium text-accent-gold hover:underline"
           >
-            {course.title}
+            ← Saare lessons
           </Link>
-          <span>/</span>
-          <span className="text-text-primary">{lesson.title}</span>
-        </nav>
+          {next && (
+            <Link
+              href={`/courses/${course.id}/lessons/${next.id}`}
+              className="inline-flex min-h-12 items-center text-right text-sm font-medium text-accent-gold hover:underline"
+            >
+              Agla: {next.address} {next.title} →
+            </Link>
+          )}
+        </div>
 
         {/* Module context */}
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-text-tertiary/60">
@@ -98,17 +110,23 @@ export default async function LessonPage({
             {mod.lessons.length}
           </span>
           <span className="rounded-full border border-border-primary px-2.5 py-1">
-            Bhavya Academy
+            {accessTierLabel(course.level)}
           </span>
         </div>
 
         {/* Lesson title */}
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-text-primary">
-          {lesson.title}
+          {address} {lesson.title}
         </h1>
         <p className="mt-2 text-sm text-text-primary/50">
-          {lesson.duration} minutes
+          {lesson.duration} minutes · {course.title}
         </p>
+        {prev && (
+          <p className="mt-2 text-sm text-text-primary/60">
+            Pehle wala tha {prev.address} {prev.title} — wapas dekhna ho to
+            Saare lessons se chuno. Aage badhna hai to neeche Agla dabao.
+          </p>
+        )}
 
         {/* Content */}
         {content ? (
@@ -174,10 +192,14 @@ export default async function LessonPage({
 
             {/* Exercises */}
             {content.exercises.length > 0 && (
-              <section className="mt-12">
+              <section id="homework" className="mt-12 scroll-mt-24">
                 <h2 className="text-2xl font-bold text-text-primary">
-                  Exercises
+                  Homework — karke dekho ({address} ka homework)
                 </h2>
+                <p className="mt-2 text-sm text-text-primary/60">
+                  Khatam karke neeche “Ho gaya ✓” dabao. Check-in thread abhi
+                  nahi hai — homework apne paas photo/notes mein rakho.
+                </p>
                 <div className="mt-4 space-y-4">
                   {content.exercises.map((ex) => (
                     <div
@@ -257,36 +279,75 @@ export default async function LessonPage({
           </section>
         )}
 
-        {/* Navigation */}
-        <div className="mt-16 flex items-center justify-between border-t border-border-primary pt-8">
-          {prev ? (
+        {/* Authored in-text Next: names destination + benefit.
+            Course end becomes a routing hub. No Previous button. */}
+        {next ? (
+          <section className="mt-16 rounded-xl border border-accent-gold/40 bg-accent-gold/5 p-6">
+            <h2 className="text-xl font-bold text-text-primary">
+              Agla lesson: {next.address} {next.title}
+            </h2>
+            <p className="mt-2 text-sm text-text-primary/70">
+              {crossesModule
+                ? `Module ${next.moduleOrder} shuru hota hai — ${next.moduleTitle}. `
+                : ""}
+              {next.moduleDescription} ({next.duration} min)
+            </p>
+            {crossesModule && (
+              <p className="mt-2 text-sm text-text-primary/70">
+                Apni zaroorat se chuno: seedha {next.address} par jaao, ya{" "}
+                <Link
+                  href={`/courses/${course.id}`}
+                  className="font-medium text-accent-gold hover:underline"
+                >
+                  Saare lessons
+                </Link>{" "}
+                se koi aur lesson pehle karo.
+              </p>
+            )}
             <Link
-              href={`/courses/${prev.courseId}/lessons/${prev.lessonId}`}
-              className="rounded-lg border border-border-primary px-6 py-3 text-sm font-medium text-text-primary hover:bg-bg-secondary transition"
+              href={`/courses/${course.id}/lessons/${next.id}`}
+              className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-accent-gold px-6 py-3 text-sm font-semibold text-text-primary transition hover:bg-accent-gold/90"
             >
-              ← Previous Lesson
+              Agla: {next.address} {next.title} →
             </Link>
-          ) : (
-            <div />
-          )}
-
-          {next ? (
-            <Link
-              href={`/courses/${next.courseId}/lessons/${next.lessonId}`}
-              className="rounded-lg bg-bg-tertiary px-6 py-3 text-sm font-medium text-text-primary hover:bg-bg-tertiary/80 transition"
-            >
-              Next Lesson →
-            </Link>
-          ) : (
+          </section>
+        ) : (
+          <section className="mt-16 rounded-xl border border-emerald-600/30 bg-emerald-50 p-6">
+            <h2 className="text-xl font-bold text-text-primary">
+              Course khatam — {totalLessons} lessons poore ✓
+            </h2>
+            <p className="mt-2 text-sm text-text-primary/70">
+              Aage kahan jaayein? Apne goal ke hisaab se agla course chuno:
+            </p>
+            <div className="mt-4 space-y-1">
+              {otherCourses.map((other) => (
+                <Link
+                  key={other.id}
+                  href={`/courses/${other.id}`}
+                  className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 transition hover:bg-white"
+                >
+                  <span className="text-sm font-medium text-text-primary">
+                    {other.title}
+                    <span className="ml-2 text-xs font-normal text-text-primary/40">
+                      {other.level}
+                    </span>
+                  </span>
+                  <span className="text-xs text-text-secondary">
+                    {accessTierLabel(other.level)}
+                  </span>
+                </Link>
+              ))}
+            </div>
             <Link
               href={`/courses/${course.id}`}
-              className="rounded-lg bg-accent-gold hover:bg-accent-gold/80 transition"
+              className="mt-4 inline-flex min-h-12 items-center rounded-lg border border-border-primary bg-white px-6 py-3 text-sm font-medium text-text-primary transition hover:bg-bg-secondary"
             >
-              Course Complete ✓
+              ← Saare lessons
             </Link>
-          )}
-        </div>
+          </section>
+        )}
       </div>
+      <LessonNav courseId={course.id} lessonId={lessonId} next={next} />
     </div>
   );
 }

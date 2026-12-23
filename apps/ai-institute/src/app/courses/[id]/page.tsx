@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   loadPublishedCourseById,
+  loadPublishedCourses,
   getTotalLessonsAsync,
   getFirstLessonId,
 } from "@/lib/studio/courses";
+import { accessTierLabel, flattenLessons } from "@/lib/course-navigation";
 import { EnrollButton } from "./enroll-button";
+import { CourseMenu } from "./course-menu";
 
 const levelColors: Record<string, string> = {
   foundation: "bg-emerald-100 text-emerald-800",
@@ -40,29 +43,33 @@ export default async function CourseDetailPage({
 
   const totalLessons = await getTotalLessonsAsync(course.id);
   const firstLessonId = await getFirstLessonId(course.id);
+  const allCourses = await loadPublishedCourses();
+  const otherCourses = allCourses
+    .filter((c) => c.id !== course.id)
+    .map((c) => ({ id: c.id, title: c.title, level: c.level }));
 
   return (
     <div className="min-h-screen bg-bg-primary">
       <div className="mx-auto max-w-4xl px-6 py-16">
         <Link
           href="/courses"
-          className="text-sm text-accent-gold hover:underline"
+          className="inline-flex min-h-12 items-center text-sm font-medium text-accent-gold hover:underline"
         >
-          ← All Courses
+          ← Saare courses
         </Link>
 
-        <header className="mt-6">
-          <div className="flex items-center gap-3">
+        <header className="mt-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${levelColors[course.level]}`}
             >
               {course.level}
             </span>
+            <span className="rounded-full border border-border-primary px-2.5 py-0.5 text-xs text-text-secondary">
+              {accessTierLabel(course.level)}
+            </span>
             <span className="text-xs text-text-primary/50">
               Grade {course.grade} · {course.domain}
-            </span>
-            <span className="rounded-full border border-border-primary px-2.5 py-0.5 text-xs text-text-secondary">
-              Bhavya Academy
             </span>
           </div>
 
@@ -75,7 +82,7 @@ export default async function CourseDetailPage({
           </p>
         </header>
 
-        <div className="mt-8 flex flex-wrap gap-6 text-sm text-text-tertiary/60">
+        <div className="mt-6 flex flex-wrap gap-6 text-sm text-text-tertiary/60">
           <div>
             <span className="font-semibold text-text-primary">
               {course.modules.length}
@@ -98,7 +105,11 @@ export default async function CourseDetailPage({
 
         {firstLessonId && (
           <div className="mt-8">
-            <EnrollButton courseId={course.id} firstLessonId={firstLessonId} />
+            <EnrollButton
+              courseId={course.id}
+              firstLessonId={firstLessonId}
+              lessons={flattenLessons(course)}
+            />
             <p className="mt-3 text-sm text-text-tertiary/60">
               Free for signed-in learners — tapping any lesson below opens it
               and enrols you automatically.
@@ -106,58 +117,12 @@ export default async function CourseDetailPage({
           </div>
         )}
 
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold text-text-primary">Modules</h2>
-          <div className="mt-6 space-y-4">
-            {course.modules.map((mod) => (
-              <div
-                key={mod.id}
-                className="rounded-xl border border-border-primary bg-white p-6"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-xs font-medium text-accent-gold">
-                      Module {mod.order}
-                    </span>
-                    <h3 className="mt-1 text-lg font-semibold text-text-primary">
-                      {mod.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-text-tertiary/60">
-                      {mod.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  {mod.lessons.map((lesson) => (
-                    <Link
-                      key={lesson.id}
-                      href={`/courses/${course.id}/lessons/${lesson.id}`}
-                      className="flex items-center justify-between rounded-lg border border-border-primary/5 px-4 py-3 hover:bg-bg-primary transition group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bg-tertiary/5 text-xs font-medium text-text-tertiary/60">
-                          {lesson.order}
-                        </span>
-                        <span className="text-sm font-medium text-text-primary group-hover:text-accent-gold transition">
-                          {lesson.title}
-                        </span>
-                      </div>
-                      <span className="text-xs text-text-primary/40">
-                        {lesson.duration} min
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <CourseMenu course={course} otherCourses={otherCourses} />
 
         {course.prerequisites.length > 0 && (
           <div className="mt-12 rounded-xl border border-border-primary bg-white p-6">
             <h2 className="text-lg font-semibold text-text-primary">
-              Prerequisites
+              Prerequisites — pehle ye karo
             </h2>
             <p className="mt-2 text-sm text-text-tertiary/60">
               Before taking this course, complete:
@@ -167,7 +132,7 @@ export default async function CourseDetailPage({
                 <li key={preqId}>
                   <Link
                     href={`/courses/${preqId}`}
-                    className="text-sm font-medium text-accent-gold hover:underline"
+                    className="inline-flex min-h-12 items-center text-sm font-medium text-accent-gold hover:underline"
                   >
                     {preqId
                       .split("-")
@@ -181,7 +146,6 @@ export default async function CourseDetailPage({
             </ul>
           </div>
         )}
-
       </div>
     </div>
   );

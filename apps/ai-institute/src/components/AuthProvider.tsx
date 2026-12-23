@@ -267,7 +267,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeLesson = useCallback(
     async (lessonId: string) => {
-      if (!student) return;
+      // Any signed-in role may mark its own lesson complete (founder/
+      // admin accounts learn too); the API scopes writes to user.id.
+      if (!user && !student) return;
       const res = await fetch("/api/student/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -278,7 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStudent(studentData.student);
       }
     },
-    [student],
+    [student, user],
   );
 
   const completeLab = useCallback(
