@@ -33,7 +33,12 @@ const emptyProgress: AIProgressState = {
   expandedModules: [],
 };
 
-export function AICurriculumTimeline() {
+export function AICurriculumTimeline({
+  lessonCounts = {},
+}: {
+  /** moduleId -> published lesson count, from the server lesson registry. */
+  lessonCounts?: Record<string, number>;
+} = {}) {
   const [progress, setProgress] = useState<AIProgressState>(emptyProgress);
   const [filter, setFilter] = useState<AIBandFilterId>("all");
   const [hydrated, setHydrated] = useState(false);
@@ -120,6 +125,7 @@ export function AICurriculumTimeline() {
           <AIModuleRow
             key={module.id}
             module={module}
+            lessonCount={lessonCounts[module.id] ?? 0}
             completed={completedSet.has(module.id)}
             expanded={expandedSet.has(module.id)}
             standards={getStandardsForModule(module.id)}

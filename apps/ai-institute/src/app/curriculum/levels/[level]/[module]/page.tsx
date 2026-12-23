@@ -208,16 +208,18 @@ export default async function ModulePage({ params }: Props) {
           </ol>
         )}
       </section>
-      <p
-        style={{
-          color: "var(--color-accent-earth)",
-          borderTop: "1px solid var(--color-border-primary)",
-          paddingTop: "var(--space-6)",
-        }}
-      >
-        A certificate of completion is available once every lesson is complete
-        and the module check scores 80% or higher.
-      </p>
+      {lessons.length > 0 ? (
+        <p
+          style={{
+            color: "var(--color-accent-earth)",
+            borderTop: "1px solid var(--color-border-primary)",
+            paddingTop: "var(--space-6)",
+          }}
+        >
+          A certificate of completion is available once every lesson is
+          complete and the module check scores 80% or higher.
+        </p>
+      ) : null}
     </main>
   );
 }
