@@ -45,8 +45,10 @@
   animation: reveal-failsafe 0.01s ease 2.5s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  [style*="opacity:0"],
-  [style*="opacity: 0"] {
+  [style*="opacity:0;"],
+  [style*="opacity: 0;"],
+  [style$="opacity:0"],
+  [style$="opacity: 0"] {
     animation-delay: 0s;
   }
 }
