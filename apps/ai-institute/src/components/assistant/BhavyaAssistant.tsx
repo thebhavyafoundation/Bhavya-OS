@@ -90,7 +90,6 @@ export function BhavyaAssistant() {
           className="mb-3 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#bd9651]/40 bg-[#fffefa] shadow-2xl"
         >
           <header className="flex items-center gap-3 bg-[#102a22] px-4 py-3 text-[#f6f2e8]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/imagery/robot-bhavya.svg"
               alt=""
@@ -195,7 +194,6 @@ export function BhavyaAssistant() {
         aria-expanded={open}
         className="ml-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#bd9651] bg-[#102a22] shadow-xl transition-transform hover:scale-105 motion-safe:animate-[bhavya-float_4s_ease-in-out_infinite]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/imagery/robot-bhavya.svg"
           alt=""
