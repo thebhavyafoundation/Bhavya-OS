@@ -362,7 +362,7 @@ test.describe("Acceptance - layout and resilience", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     await expect(
-      page.getByRole("heading", { name: /Knowledge, for every valley/ }),
+      page.getByRole("heading", { name: /Building for Generations/ }),
     ).toBeVisible();
     expect(page.url()).toBeTruthy();
 
@@ -387,7 +387,7 @@ test.describe("Acceptance - layout and resilience", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     await expect(
-      page.getByRole("heading", { name: /Knowledge, for every valley/ }),
+      page.getByRole("heading", { name: /Building for Generations/ }),
     ).toBeVisible();
 
     console.log(recorder.report());
