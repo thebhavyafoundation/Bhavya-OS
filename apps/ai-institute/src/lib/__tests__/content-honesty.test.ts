@@ -33,8 +33,8 @@ describe("published curriculum lessons resolve in one taxonomy", () => {
     let total = 0;
     for (const [moduleId, count] of counts) {
       expect(count).toBeGreaterThan(0);
-      const module = getModuleById(moduleId);
-      expect(module, `module ${moduleId} missing from AI registry`).toBeDefined();
+      const registryModule = getModuleById(moduleId);
+      expect(registryModule, `module ${moduleId} missing from AI registry`).toBeDefined();
       total += count;
     }
     expect(total).toBe(getAllLessons().length);

@@ -71,9 +71,9 @@ export default function CurriculumPage() {
   // with different titles; mixing them showed wrong titles and counts.)
   const publishedModules = [...lessonCounts.entries()]
     .map(([moduleId, lessonCount]) => {
-      const module = getModuleById(moduleId);
-      return module
-        ? { module, level: module.level, lessonCount }
+      const registryModule = getModuleById(moduleId);
+      return registryModule
+        ? { module: registryModule, level: registryModule.level, lessonCount }
         : null;
     })
     .filter(
