@@ -28,6 +28,7 @@ import {
   Mail,
   ArrowRight,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { BhavyaLogo } from "./BhavyaLogo";
 import { getPublicNavGroups, type NavGroup } from "@/lib/useNavigation";
 
@@ -61,6 +62,7 @@ export function SiteHeader({
   activePillar,
   variant = "default",
 }: SiteHeaderProps) {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -68,6 +70,14 @@ export function SiteHeader({
 
   // Read navigation groups from canonical registry
   const navGroups = getPublicNavGroups();
+
+  // Header persists across navigation: close the mobile menu and any
+  // dropdown on every route change so neither can stick over the
+  // destination page (founder feedback 2026-12-21 and 2026-12-23).
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setActiveDropdown(null);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
