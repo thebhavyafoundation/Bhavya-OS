@@ -50,6 +50,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Rotating/resizing to desktop must not leave the mobile drawer or
+  // backdrop stuck over the desktop rail (shell audit 2026-12-23).
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
   // Escape closes the drawer and body scroll locks while it is open, so
   // the page behind cannot scroll and the drawer can always be dismissed
   // (founder feedback 2026-12-23: drawers sometimes do not disappear).
@@ -220,6 +231,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div
           aria-hidden="true"
+          className="lg:hidden"
           style={{
             position: "fixed",
             inset: 0,
@@ -234,13 +246,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <aside
         id="app-mobile-nav"
         aria-hidden={!mobileOpen}
-        className="lg:hidden"
+        className="flex lg:hidden"
         style={{
           width: "min(280px, 85vw)",
           background: "var(--color-bg-elevated)",
           borderRight: "1px solid var(--color-border-primary)",
           padding: "var(--space-6) 0",
-          display: "flex",
           flexDirection: "column",
           position: "fixed",
           top: 0,

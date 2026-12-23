@@ -88,6 +88,17 @@ export function OsSidebar() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Rotating/resizing to desktop must not leave the mobile drawer or
+  // backdrop stuck over the desktop rail (shell audit 2026-12-23).
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
   // Escape closes the drawer and body scroll locks while it is open, so
   // the page behind cannot scroll and the drawer can always be dismissed
   // (founder feedback 2026-12-23: drawers sometimes do not disappear).
@@ -362,6 +373,7 @@ export function OsSidebar() {
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
+          className="lg:hidden"
           style={{
             position: "fixed",
             inset: 0,

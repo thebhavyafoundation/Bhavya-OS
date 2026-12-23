@@ -137,3 +137,22 @@ describe("live smoke test 2026-12-23 shell regressions", () => {
     expect(css).toContain("@keyframes reveal-failsafe");
   });
 });
+
+describe("drawer resize cannot stick", () => {
+  it("mobile drawers close at desktop width and backdrops hide", () => {
+    for (const path of [
+      "src/components/AppLayout.tsx",
+      "src/components/OsSidebar.tsx",
+    ]) {
+      const source = readFileSync(join(process.cwd(), path), "utf8");
+      expect(source).toContain('matchMedia("(min-width: 1024px)")');
+      expect(source).toContain('className="lg:hidden"');
+    }
+    const app = readFileSync(
+      join(process.cwd(), "src/components/AppLayout.tsx"),
+      "utf8",
+    );
+    // Inline display:flex would defeat lg:hidden (the /os root cause).
+    expect(app).toContain('className="flex lg:hidden"');
+  });
+});
