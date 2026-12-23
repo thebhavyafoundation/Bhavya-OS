@@ -62,49 +62,12 @@ export function RobotBhavya({ size = 72 }: { size?: number }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Antigravity-calm hero: particle dash field, one headline, 2 paths.  */
+/* Sunrise hero: founder panel image, one headline, 2 paths.          */
 /* ------------------------------------------------------------------ */
-function DashField() {
-  const dashes = Array.from({ length: 140 }, (_, i) => {
-    const angle = (i / 140) * Math.PI * 2;
-    const radius = 90 + ((i * 53) % 260);
-    const x = 600 + Math.cos(angle) * radius * 1.5;
-    const y = 300 + Math.sin(angle) * radius * 0.72;
-    const fills = [
-      "var(--color-forest-700)",
-      "var(--color-brand-gold)",
-      "var(--color-brand-sage)",
-      "var(--color-forest-500)",
-    ];
-    return (
-      <rect
-        key={i}
-        x={-7}
-        y={-1.5}
-        width={14}
-        height={3}
-        rx={1.5}
-        fill={fills[i % fills.length]}
-        opacity={0.5}
-        transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((angle * 180) / Math.PI).toFixed(1)})`}
-      />
-    );
-  });
-  return (
-    <svg
-      className={styles.dashField}
-      viewBox="0 0 1200 600"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      {dashes}
-    </svg>
-  );
-}
-
 export function CalmHero() {
   const [held, setHeld] = useState(0);
   const timer = useRef<number | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
   const startHold = () => {
     const began = Date.now();
     timer.current = window.setInterval(() => {
@@ -120,12 +83,62 @@ export function CalmHero() {
     if (timer.current) window.clearInterval(timer.current);
     setHeld(0);
   };
+  /* Premium depth: pointer tilt on the 3D logo + scroll parallax on the
+     ridge background. Disabled for reduced-motion and touch-only devices;
+     the static composition is complete without it. */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, el.offsetHeight);
+        el.style.setProperty("--parallax", `${(y * 0.22).toFixed(1)}px`);
+        el.style.setProperty("--parallax-logo", `${(y * -0.08).toFixed(1)}px`);
+      });
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--tilt-y", `${(dx * 10).toFixed(2)}deg`);
+      el.style.setProperty("--tilt-x", `${(dy * -8).toFixed(2)}deg`);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("pointermove", onPointer);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointermove", onPointer);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   return (
-    <section className={styles.hero} aria-labelledby="hero-heading">
-      <DashField />
+    <section ref={heroRef} className={styles.hero} aria-labelledby="hero-heading">
+      {/* Generated sunrise ridges from the founder's panel (2026-12-23),
+          scene only — official logo lockup composited undistorted above,
+          headline/CTAs are real HTML. No white card. */}
+      <img
+        src="/photography/hero/hero-sunrise-generated.svg"
+        alt=""
+        aria-hidden="true"
+        width={1600}
+        height={900}
+        className={styles.heroBg}
+        fetchPriority="high"
+      />
+      <div className={styles.heroScrim} aria-hidden="true" />
+      <div className={styles.heroGlow} aria-hidden="true" />
+      <div className={styles.heroStage}>
+        <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
+          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerBack} />
+          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerMid} />
+          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerFront} />
+        </div>
+      </div>
       <div className={styles.heroInner}>
-        {/* Official logo, undistorted; SVG (8 KB) replaces the 816 KB PNG here. */}
-        <img src="/brand/logo.svg" alt="Bhavya Foundation" width={104} height={102} className={styles.heroLogo} />
         <h1 id="hero-heading" className={styles.heroTitle}>
           Knowledge, for every valley.
         </h1>

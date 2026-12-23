@@ -21,7 +21,7 @@ export function BhavyaLogo({
   const s = sizes[size];
   const img = (
     <img
-      src="/brand/logo-full.png"
+      src="/brand/logo-official.svg"
       alt="Bhavya Foundation"
       width={s.width}
       height={Math.round(s.width * 0.98)}
