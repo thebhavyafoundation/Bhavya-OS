@@ -66,13 +66,20 @@ export function Reveal({
   className,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once, margin: "-80px" });
+  const isInView = useInView(ref, { once, margin: "0px" });
   const [mounted, setMounted] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  const [failsafeVisible, setFailsafeVisible] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setPrefersReducedMotion(getPrefersReducedMotion());
+    // Failsafe (founder smoke test 2026-12-23): headings above the fold
+    // stayed invisible when the reveal never fired. Content must never
+    // depend on an animation completing — force visible after 1.2s.
+    const timer = setTimeout(() => setFailsafeVisible(true), 1200);
+    return () => clearTimeout(timer);
   }, []);
 
   const selected = variants[variant];
@@ -98,7 +105,7 @@ export function Reveal({
     <motion.div
       ref={ref}
       initial={hidden}
-      animate={mounted && isInView ? visible : hidden}
+      animate={failsafeVisible || (mounted && isInView) ? visible : hidden}
       transition={{
         duration,
         delay,

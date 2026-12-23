@@ -20,13 +20,13 @@ export default function OsLayout({ children }: { children: React.ReactNode }) {
         className="dark min-h-screen flex"
         style={{
           background: "var(--color-forest-950)",
-          color: "var(--color-text-inverse)",
+          color: "var(--color-brand-ivory)",
         }}
       >
         <OsSidebar />
         <main
           id="main-content"
-          className="flex-1 ml-0 lg:ml-64 pt-14 min-h-screen"
+          className="flex-1 ml-0 lg:ml-64 pt-[140px] lg:pt-[72px] min-h-screen"
         >
           {children}
         </main>
