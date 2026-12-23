@@ -286,5 +286,47 @@ rollback is only partial.
    with evidence why not). [BLOCKED on founder — production/credential action]
 2. §4: approve implementing the `packages/auth` dual-read migration,
    sequenced with PR #96. [Design ready]
-3. §5: approve the preview-measurement step; adopt 600k if it passes the
-   stated bar, else 210k interim. [Design ready]
+3. §5: preview measurement done 2026-12-23 — see §5.1. Neither 600k nor
+   210k is safe on the current Free plan; 100k retained, dated accepted risk.
+
+
+---
+
+## 5.1 Preview measurement and decision — 2026-12-23 [VERIFIED]
+
+Founder approved the measurement step on 2026-12-23. A temporary benchmark
+route (allowlisted iteration counts, benchmark input only, removed before
+merge) was deployed to the preview worker
+(`bhavya-foundation-preview`, same OpenNext build path as production, no
+runtime secrets) via PR #130 and measured 2026-12-23 ~14:09–14:31 UTC.
+Workers timers do not advance during native `deriveBits`, so the evidence is
+success/termination per count plus local timings, not a server-side ms figure.
+
+Preview results (20 requests per count, then 5-request confirmation):
+
+| Iterations | Preview outcome |
+|-----------:|-----------------|
+| 1,000 | 200 |
+| 100,000 (current) | 200, consistently (19/20 + 5/5; one 404 was the shared preview worker being replaced by another PR) |
+| 130,000 | 500 empty body (CPU termination), 4/5 + earlier 20/20 pattern at higher counts |
+| 160,000 | 500, 5/5 |
+| 210,000 | 500, 20/20 and 5/5 |
+| 600,000 | 500, 20/20 and 5/5 |
+| 700,000 (upgrade-login equivalent) | 500, 20/20 |
+
+Local timings same day (Node v24.22.1, linux x64, AMD EPYC 9D25 shared VM;
+WebCrypto `deriveBits`, 15 runs): 100k median 24.8 ms, 210k median 51.3 ms,
+600k median 147.4 ms, 700k median 172.9 ms. Local `pbkdf2Sync` benchmark
+minima agreed (24.1 / 50.9 / 145.8 ms).
+
+**Decision 2026-12-23: keep 100,000. Do not raise to 210,000 or 600,000 on
+the current Cloudflare Free plan.** The §5 bar (zero `exceededCpu`, p95 total
+login CPU ≤ ~120 ms) fails at 130k already in the preview route; raising the
+constant would risk intermittent login termination and founder lockout.
+Residual gap to the OWASP 600k recommendation is an **accepted risk dated
+2026-12-23**, tied to the Free-plan CPU ceiling and the zero-budget rule.
+Mitigations already in place: login rate limiting, per-hash salt, session
+hashing, lazy rehash path ready (`needsRehash`) the moment a higher count is
+safe. Revisit triggers: Workers plan/budget change, platform CPU policy
+change, or a measured-safe alternative KDF. No production constant changed;
+existing hashes unaffected. Cost ₹0.
