@@ -43,16 +43,7 @@ const communityAreas = [
 export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
-      <section
-        style={{
-          position: "relative",
-          minHeight: "70vh",
-          display: "flex",
-          alignItems: "center",
-          overflow: "hidden",
-          paddingTop: "var(--header-h)",
-        }}
-      >
+      <section className="mission-hero">
         <HeroBackground pillar="community" photo="/brand/imagery/community-hero.svg" />
 
         <div
@@ -63,10 +54,10 @@ export default function CommunityPage() {
             color: "var(--color-text-inverse)",
           }}
         >
-          <TextReveal>
+          <div>
             <span
               className="editorial-label"
-              style={{ color: "var(--color-brand-gold)" }}
+              style={{ color: "var(--color-gold-200)" }}
             >
               Community Mission
             </span>
@@ -96,6 +87,7 @@ export default function CommunityPage() {
               purpose.
             </p>
             <div
+              className="hero-actions"
               style={{
                 display: "flex",
                 gap: "var(--space-4)",
@@ -111,7 +103,7 @@ export default function CommunityPage() {
                 <ArrowRight size={16} />
               </a>
             </div>
-          </TextReveal>
+          </div>
         </div>
       </section>
 

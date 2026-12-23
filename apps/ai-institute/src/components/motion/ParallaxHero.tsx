@@ -45,24 +45,6 @@ export function ParallaxHero({
       },
     });
 
-    if (contentRef.current) {
-      gsap.fromTo(
-        contentRef.current,
-        { opacity: 0, y: 60 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: contentRef.current,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }
-
     return () => {
       tween.scrollTrigger?.kill();
       tween.kill();
@@ -78,6 +60,7 @@ export function ParallaxHero({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        paddingTop: "var(--header-h)",
       }}
     >
       {backgroundImage && (

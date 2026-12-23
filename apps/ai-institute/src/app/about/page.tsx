@@ -47,11 +47,12 @@ export default function AboutPage() {
       {/* ====== HERO ====== */}
       <ParallaxHero
         backgroundImage="/brand/imagery/mission-figure.svg"
-        overlayOpacity={0.75}
-        height="80vh"
+        overlayColor="var(--color-forest-950)"
+        overlayOpacity={0.72}
+        height="88svh"
         speed={0.2}
       >
-        <p className="editorial-label" style={{ color: "var(--color-accent-gold)" }}>
+        <p className="editorial-label" style={{ color: "var(--color-gold-200)" }}>
           About Us
         </p>
         <h1
