@@ -53,7 +53,7 @@ export default function CommunityPage() {
           paddingTop: "var(--header-h)",
         }}
       >
-        <HeroBackground pillar="community" />
+        <HeroBackground pillar="community" photo="/brand/imagery/community-hero.svg" />
 
         <div
           className="container"

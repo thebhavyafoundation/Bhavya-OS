@@ -7,7 +7,15 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
  */
 export function FinalCta() {
   return (
-    <section className="section-ivory" aria-label="Join the journey">
+    <section
+      aria-label="Join the journey"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(7,28,22,0.62), rgba(7,28,22,0.72)), url(/brand/imagery/seedling.svg)",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
       <div
         className="container"
         style={{
@@ -18,12 +26,12 @@ export function FinalCta() {
         <ScrollReveal>
           <div className="home-final">
             <span className="editorial-label">Invitation</span>
-            <h2 className="home-final-title">
+            <h2 className="home-final-title" style={{ color: "var(--color-brand-ivory)" }}>
               A kinder, more resilient India is possible.
             </h2>
             <p
               className="editorial-lead"
-              style={{ maxWidth: "560px", margin: "0 auto" }}
+              style={{ maxWidth: "560px", margin: "0 auto", color: "rgba(247,244,236,0.88)" }}
             >
               Volunteer, partner, research, or support the work — there is a
               place for you in what lasts.

@@ -20,6 +20,15 @@ const iconMap = {
   community: Users,
 } as const;
 
+/* Founder-supplied imagery, placed by meaning (2026-12-23): each mission
+   card carries its own image; chapters below keep rights-cleared photos. */
+const pillarPhoto: Record<string, { src: string; alt: string }> = {
+  forest: { src: "/brand/imagery/forest-canopy.svg", alt: "Dense green Himalayan forest canopy from above" },
+  knowledge: { src: "/brand/imagery/knowledge-student.svg", alt: "A student learning on a laptop in warm light" },
+  heritage: { src: "/brand/imagery/temple.svg", alt: "Carved stone temple tower" },
+  community: { src: "/brand/imagery/children-planting.svg", alt: "Children and a mentor planting a sapling together" },
+};
+
 const accentVar: Record<string, string> = {
   forest: "var(--color-forest-500)",
   knowledge: "var(--color-accent-gold)",
@@ -76,6 +85,12 @@ export function FourPillars() {
             const Icon = iconMap[p.id];
             const card = (
               <a href={p.href} className="home-pillar-card">
+                <img
+                  src={pillarPhoto[p.id].src}
+                  alt={pillarPhoto[p.id].alt}
+                  className="home-pillar-photo"
+                  loading="lazy"
+                />
                 <span
                   className="home-pillar-icon"
                   style={{

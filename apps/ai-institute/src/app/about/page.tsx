@@ -46,7 +46,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
       {/* ====== HERO ====== */}
       <ParallaxHero
-        backgroundImage="/images/about-hero.webp"
+        backgroundImage="/brand/imagery/mission-figure.svg"
         overlayOpacity={0.75}
         height="80vh"
         speed={0.2}
@@ -128,7 +128,9 @@ export default function AboutPage() {
                     borderRadius: "var(--radius-2xl)",
                     overflow: "hidden",
                     border: "1px solid var(--color-border-primary)",
-                    background: "var(--color-brand-forest)",
+                    backgroundImage: "url(/brand/imagery/banyan.svg)",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
                     position: "relative",
                     transformStyle: "preserve-3d",
                   }}

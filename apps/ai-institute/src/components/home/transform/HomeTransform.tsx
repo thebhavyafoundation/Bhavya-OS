@@ -409,7 +409,12 @@ export function OsPreview() {
               aria-label="Meet Bhavya, the robot guide"
               onClick={(e) => e.stopPropagation()}
             >
-              <RobotBhavya size={96} />
+              <img
+                src="/brand/imagery/robot-bhavya.svg"
+                alt="Bhavya, the ivory robot presenter with tree crown and sun halo, at her studio desk"
+                style={{ width: "100%", maxHeight: "320px", objectFit: "cover", objectPosition: "top", borderRadius: "16px" }}
+                loading="lazy"
+              />
               <h3>Meet Bhavya</h3>
               <p>
                 A small future robot who presents lessons, points at

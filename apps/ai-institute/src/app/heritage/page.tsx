@@ -41,7 +41,7 @@ export default function HeritagePage() {
           paddingTop: "var(--header-h)",
         }}
       >
-        <HeroBackground pillar="heritage" />
+        <HeroBackground pillar="heritage" photo="/brand/imagery/heritage-hero.svg" />
 
         <div
           className="container"
