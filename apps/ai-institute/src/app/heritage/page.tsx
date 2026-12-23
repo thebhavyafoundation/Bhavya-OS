@@ -2,7 +2,7 @@
 
 import { Building2, Palette, Scroll, Globe, ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
-import { HeroBackground } from "@/components/HeroBackground";
+import { MissionHero, HERITAGE_FOCUS } from "@/components/reference/ReferenceSections";
 
 const heritageAreas = [
   {
@@ -31,70 +31,17 @@ export default function HeritagePage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
       {/* Hero */}
-      <section className="mission-hero">
-        <HeroBackground pillar="heritage" photo="/brand/imagery/heritage-hero.svg" />
-
-        <div
-          className="container"
-          style={{
-            position: "relative",
-            zIndex: 2,
-            color: "var(--color-text-inverse)",
-          }}
-        >
-          <div>
-            <span
-              className="editorial-label"
-              style={{ color: "var(--color-gold-200)" }}
-            >
-              Heritage Mission
-            </span>
-            <h1
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(2.5rem, 5vw, 4rem)",
-                fontWeight: 400,
-                lineHeight: 1.1,
-                marginTop: "var(--space-4)",
-              }}
-            >
-              Preserving Our
-              <br />
-              Living Heritage
-            </h1>
-            <p
-              style={{
-                fontSize: "var(--text-lg)",
-                maxWidth: "600px",
-                marginTop: "var(--space-6)",
-                opacity: 0.9,
-                lineHeight: 1.7,
-              }}
-            >
-              From ancient architecture to living traditions, Bhavya Foundation
-              documents, preserves, and celebrates India&apos;s cultural
-              heritage for future generations.
-            </p>
-            <div
-              className="hero-actions"
-              style={{
-                display: "flex",
-                gap: "var(--space-4)",
-                marginTop: "var(--space-8)",
-              }}
-            >
-              <a href="/missions/heritage" className="btn btn-gold">
-                Explore Heritage
-                <ArrowRight size={16} />
-              </a>
-              <a href="/app/missions" className="btn btn-secondary-inverse">
-                View Missions
-                <ArrowRight size={16} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <MissionHero
+        title="Heritage"
+        headline="Honoring our past. Inspiring our future."
+        sub="We preserve our traditions, arts, architecture and cultural wisdom for future generations — documenting first, honestly, village by village."
+        photo="/brand/imagery/heritage-hero.svg"
+        photoAlt="Carved temple at golden hour"
+        ctaLabel="Explore Heritage"
+        ctaHref="/missions/heritage"
+        focusTitle="Our Heritage Work"
+        focus={HERITAGE_FOCUS}
+      />
 
       {/* Mission Statement */}
       <section

@@ -25,6 +25,7 @@ describe("founder imagery placement (2026-12-23)", () => {
   });
   it("mission heroes carry their scenes", () => {
     expect(read("app/forest/page.tsx")).toContain("forest-hero.svg");
+    expect(read("app/knowledge/page.tsx")).toContain("knowledge-student.svg");
     expect(read("app/heritage/page.tsx")).toContain("heritage-hero.svg");
     expect(read("app/community/page.tsx")).toContain("community-hero.svg");
   });

@@ -263,7 +263,7 @@ test.describe("Acceptance - navigation", () => {
     await page.evaluate(() => window.scrollTo(0, 2000));
     await page.waitForTimeout(300);
 
-    const trigger = page.locator('button:has-text("Explore")').first();
+    const trigger = page.locator('a:has-text("Forest")').first();
     await trigger.click();
     await page.waitForTimeout(200);
     await expect(page.locator("body")).toBeVisible();
@@ -362,7 +362,7 @@ test.describe("Acceptance - layout and resilience", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     await expect(
-      page.getByRole("heading", { name: /Knowledge, for every valley/ }),
+      page.getByRole("heading", { name: /Building for Generations/ }),
     ).toBeVisible();
     expect(page.url()).toBeTruthy();
 
@@ -387,7 +387,7 @@ test.describe("Acceptance - layout and resilience", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     await expect(
-      page.getByRole("heading", { name: /Knowledge, for every valley/ }),
+      page.getByRole("heading", { name: /Building for Generations/ }),
     ).toBeVisible();
 
     console.log(recorder.report());

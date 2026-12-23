@@ -13,7 +13,7 @@ import {
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { HeroBackground } from "@/components/HeroBackground";
+import { MissionHero, KNOWLEDGE_FOCUS } from "@/components/reference/ReferenceSections";
 
 const knowledgeTabs = [
   {
@@ -86,149 +86,17 @@ export default function KnowledgePage() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
-      <section
-        style={{
-          position: "relative",
-          minHeight: "70vh",
-          display: "flex",
-          alignItems: "center",
-          overflow: "hidden",
-          paddingTop: "var(--header-h)",
-        }}
-      >
-        <HeroBackground pillar="knowledge" />
-
-        <div
-          className="container mission-hero-grid"
-          style={{
-            position: "relative",
-            zIndex: 2,
-            color: "var(--color-text-inverse)",
-          }}
-        >
-          <TextReveal>
-            <span
-              className="editorial-label"
-              style={{ color: "var(--color-brand-gold)" }}
-            >
-              Knowledge Mission
-            </span>
-            <h1
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(2.5rem, 5vw, 4rem)",
-                fontWeight: 400,
-                lineHeight: 1.1,
-                marginTop: "var(--space-4)",
-              }}
-            >
-              Knowledge as a<br />
-              Public Right
-            </h1>
-            <p
-              style={{
-                fontSize: "var(--text-lg)",
-                maxWidth: "600px",
-                marginTop: "var(--space-6)",
-                opacity: 0.9,
-                lineHeight: 1.7,
-              }}
-            >
-              Education is a right, not a privilege. Bhavya Foundation makes
-              quality learning accessible to all through open knowledge, free
-              courses, and community research.
-            </p>
-            <div
-              style={{
-                display: "flex",
-                gap: "var(--space-4)",
-                marginTop: "var(--space-8)",
-              }}
-            >
-              <a href="/knowledge/academy" className="btn btn-gold">
-                Explore Academy
-                <ArrowRight size={16} />
-              </a>
-              <a
-                href="/knowledge/library"
-                className="btn btn-secondary-inverse"
-              >
-                Browse Library
-                <ArrowRight size={16} />
-              </a>
-            </div>
-          </TextReveal>
-
-          <ScrollReveal direction="up" delay={0.2}>
-            <div
-              style={{
-                background: "var(--color-surface-forest-light)",
-                backdropFilter: "blur(16px)",
-                border: "1px solid var(--color-border-secondary)",
-                borderRadius: "var(--radius-lg)",
-                padding: "var(--space-8)",
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "var(--text-xl)",
-                  fontWeight: 400,
-                  marginBottom: "var(--space-6)",
-                  color: "var(--color-brand-gold)",
-                }}
-              >
-                What We Offer
-              </h3>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--space-5)",
-                }}
-              >
-                {[
-                  { label: "Learning levels", note: "structured curriculum" },
-                  { label: "Knowledge packages", note: "open and growing" },
-                  { label: "AI-powered tools", note: "for learning" },
-                  {
-                    label: "Community contributors",
-                    note: "building together",
-                  },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      borderBottom:
-                        "1px solid var(--color-surface-forest-light)",
-                      paddingBottom: "var(--space-4)",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "var(--text-sm)",
-                        fontWeight: 600,
-                        color: "var(--color-text-inverse)",
-                      }}
-                    >
-                      {item.label}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "var(--text-xs)",
-                        color: "var(--color-text-secondary)",
-                        marginTop: "var(--space-1)",
-                      }}
-                    >
-                      {item.note}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+      <MissionHero
+        title="Knowledge"
+        headline="Learning for all. Innovation for impact."
+        sub="We advance education, research and innovation through our academy, library and knowledge platforms — free first, from computer basics to AI."
+        photo="/brand/imagery/knowledge-student.svg"
+        photoAlt="A student learning by lamplight"
+        ctaLabel="Explore Knowledge"
+        ctaHref="/knowledge/academy"
+        focusTitle="Featured Programs"
+        focus={KNOWLEDGE_FOCUS}
+      />
 
       <section style={{ padding: "var(--space-16) 0 0" }}>
         <div className="container">

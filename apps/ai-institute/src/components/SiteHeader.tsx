@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Search,
   Menu,
   X,
-  ChevronRight,
-  ChevronDown,
   TreePine,
   Brain,
   Landmark,
@@ -30,7 +28,7 @@ import {
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { BhavyaLogo } from "./BhavyaLogo";
-import { getPublicNavGroups, type NavGroup } from "@/lib/useNavigation";
+import { getPublicNavGroups } from "@/lib/useNavigation";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   TreePine,
@@ -65,8 +63,6 @@ export function SiteHeader({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Read navigation groups from canonical registry
   const navGroups = getPublicNavGroups();
@@ -76,7 +72,6 @@ export function SiteHeader({
   // destination page (founder feedback 2026-12-21 and 2026-12-23).
   useEffect(() => {
     setMobileMenuOpen(false);
-    setActiveDropdown(null);
   }, [pathname]);
 
   // Escape closes the mobile menu and body scroll locks while it is
@@ -102,53 +97,6 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (dropdownTimeoutRef.current) {
-        clearTimeout(dropdownTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleDropdownEnter = useCallback((groupId: string) => {
-    if (dropdownTimeoutRef.current) {
-      clearTimeout(dropdownTimeoutRef.current);
-    }
-    setActiveDropdown(groupId);
-  }, []);
-
-  const handleDropdownLeave = useCallback(() => {
-    dropdownTimeoutRef.current = setTimeout(() => {
-      setActiveDropdown(null);
-    }, 150);
-  }, []);
-
-  /**
-   * The dropdown is a disclosure: hover opens it, and a click or key press
-   * opens it too. Without the click path the menu can only be reached with a
-   * pointing device that can hover, so it is unreachable on touch and by
-   * keyboard.
-   */
-  const handleDropdownToggle = useCallback((groupId: string) => {
-    if (dropdownTimeoutRef.current) {
-      clearTimeout(dropdownTimeoutRef.current);
-    }
-    setActiveDropdown((current) => (current === groupId ? null : groupId));
-  }, []);
-
-  const handleDropdownKeyDown = useCallback(
-    (event: React.KeyboardEvent, groupId: string) => {
-      if (event.key === "Escape") {
-        setActiveDropdown(null);
-        return;
-      }
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        setActiveDropdown(groupId);
-      }
-    },
-    [],
-  );
 
   const prefersReducedMotion = useReducedMotion();
   const dropdownTransition = prefersReducedMotion
@@ -174,99 +122,26 @@ export function SiteHeader({
         <div className="site-nav-inner">
           <BhavyaLogo size="sm" variant={isDark ? "dark" : "light"} />
 
-          {/* Desktop Navigation — dropdown groups from registry */}
+          {/* Desktop Navigation — reference lock Image 1: flat, no drift */}
           <div className="nav-links">
-            {navGroups.map((group) => (
-              <div
-                key={group.id}
-                className="nav-dropdown"
-                data-open={activeDropdown === group.id}
-                onMouseEnter={() => handleDropdownEnter(group.id)}
-                onMouseLeave={handleDropdownLeave}
+            {[
+              { label: "Mission", href: "/missions" },
+              { label: "Forest", href: "/forest" },
+              { label: "Knowledge", href: "/knowledge" },
+              { label: "Heritage", href: "/heritage" },
+              { label: "Community", href: "/community" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="nav-link"
+                aria-current={pathname === item.href ? "page" : undefined}
+                style={
+                  isDark ? { color: "rgba(247, 244, 236, 0.85)" } : undefined
+                }
               >
-                <button
-                  className="nav-link nav-dropdown-trigger"
-                  aria-expanded={activeDropdown === group.id}
-                  aria-haspopup="true"
-                  aria-controls={`menu-${group.id}`}
-                  onClick={(event) => {
-                    // A keyboard-activated click carries detail 0; a pointer
-                    // click carries detail >= 1. A pointer has already opened
-                    // the group by hover, so a pointer click must keep it open
-                    // rather than toggle it shut under the cursor. A keyboard
-                    // user has no hover, so the same gesture must toggle.
-                    if (event.detail === 0) {
-                      handleDropdownToggle(group.id);
-                    } else {
-                      handleDropdownEnter(group.id);
-                    }
-                  }}
-                  onKeyDown={(event) => handleDropdownKeyDown(event, group.id)}
-                  style={
-                    isDark ? { color: "rgba(247, 244, 236, 0.7)" } : undefined
-                  }
-                >
-                  {group.label}
-                  <ChevronDown
-                    size={12}
-                    style={{
-                      display: "inline-block",
-                      marginLeft: "4px",
-                      transition: "transform 150ms ease",
-                      transform:
-                        activeDropdown === group.id
-                          ? "rotate(180deg)"
-                          : "rotate(0deg)",
-                    }}
-                  />
-                </button>
-                <AnimatePresence>
-                  {activeDropdown === group.id && (
-                    <motion.div
-                      id={`menu-${group.id}`}
-                      className="nav-dropdown-menu"
-                      role="menu"
-                      onKeyDown={(event) => {
-                        if (event.key === "Escape") setActiveDropdown(null);
-                      }}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={dropdownTransition}
-                    >
-                      {group.items.map((item) => {
-                        const ItemIcon = iconMap[item.icon] || Target;
-                        return (
-                          <a
-                            key={item.id}
-                            href={item.href}
-                            className="nav-dropdown-item"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            <ItemIcon className="w-4 h-4 shrink-0 text-text-muted" />
-                            <div>
-                              <div style={{ fontWeight: 500 }}>
-                                {item.label}
-                              </div>
-                              {item.description && (
-                                <div
-                                  style={{
-                                    fontSize: "var(--text-xs)",
-                                    opacity: 0.6,
-                                    marginTop: "2px",
-                                  }}
-                                >
-                                  {item.description}
-                                </div>
-                              )}
-                            </div>
-                          </a>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                {item.label}
+              </a>
             ))}
           </div>
 
@@ -285,36 +160,21 @@ export function SiteHeader({
               aria-label="Search"
             >
               <Search size={16} />
+              <span className="nav-search-label">Search</span>
             </button>
+            <a
+              href="/app"
+              className="nav-cta nav-cta-my"
+              aria-label="My Bhavya"
+            >
+              My Bhavya
+            </a>
             <a
               href="/donate"
               className="nav-cta nav-cta-support"
-              aria-label="Support our work"
+              aria-label="Support us — not yet registered, stated plainly on the support page"
             >
-              Support Our Work
-              <ArrowRight size={12} aria-hidden="true" />
-            </a>
-            <a
-              href="/os"
-              className="nav-cta nav-cta-os"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                padding: "var(--space-2) var(--space-4)",
-                borderRadius: "var(--radius-full)",
-                background: "transparent",
-                border: "1px solid var(--color-border-primary)",
-                color: "var(--color-text-secondary)",
-                fontSize: "var(--text-xs)",
-                fontWeight: 500,
-                letterSpacing: "0.02em",
-                textDecoration: "none",
-                transition: "all var(--duration-normal) var(--ease-out)",
-              }}
-            >
-              Bhavya OS
-              <ArrowRight size={12} />
+              Support Us
             </a>
             <button
               className="nav-mobile-trigger"
@@ -394,7 +254,7 @@ export function SiteHeader({
                     color: "var(--color-accent-gold)",
                   }}
                 >
-                  Support Our Work
+                  Support Us
                   <ArrowRight size={14} />
                 </a>
                 <a
