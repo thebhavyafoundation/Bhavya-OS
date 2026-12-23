@@ -4,6 +4,8 @@ import type { AIModule, AIStandard } from "@/types/curriculum";
 
 interface AIModuleRowProps {
   module: AIModule;
+  /** Published lessons for this module; 0 = honestly in development. */
+  lessonCount?: number;
   completed: boolean;
   expanded: boolean;
   standards: readonly AIStandard[];
@@ -14,6 +16,7 @@ interface AIModuleRowProps {
 
 export function AIModuleRow({
   module,
+  lessonCount = 0,
   completed,
   expanded,
   standards,
@@ -30,8 +33,13 @@ export function AIModuleRow({
           type="checkbox"
           className="ai-module-check"
           checked={completed}
+          disabled={lessonCount === 0}
           onChange={onToggleComplete}
-          aria-label={`Mark ${module.title} complete`}
+          aria-label={
+            lessonCount === 0
+              ? `${module.title} lessons are in development`
+              : `Mark ${module.title} complete`
+          }
         />
         <Link
           href={`/curriculum/modules/${module.id}`}
@@ -39,6 +47,12 @@ export function AIModuleRow({
           data-complete={completed}
         >
           {module.title}
+          {lessonCount === 0 ? (
+            <span style={{ fontSize: "0.85em", opacity: 0.75 }}>
+              {" "}
+              · Lessons in development
+            </span>
+          ) : null}
         </Link>
         <button
           type="button"
