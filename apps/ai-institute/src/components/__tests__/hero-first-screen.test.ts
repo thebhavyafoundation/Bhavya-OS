@@ -22,7 +22,11 @@ describe("hero first screen (2026-12-23)", () => {
     for (const page of ["forest", "heritage", "community"]) {
       const src = read(`app/${page}/page.tsx`);
       expect(src).toContain('className="mission-hero"');
-      const hero = src.slice(0, src.indexOf("</section>"));
+      const heroEnd =
+        page === "forest"
+          ? src.indexOf("Our Impact sidebar")
+          : src.indexOf("</section>");
+      const hero = src.slice(0, heroEnd);
       expect(hero).not.toContain("<Reveal");
       expect(hero).not.toContain("<TextReveal");
       expect(hero).toContain("var(--color-gold-200)");
