@@ -98,3 +98,23 @@ describe("reference design lock (Image 1)", () => {
     expect(ref).toContain("Not yet registered — stated plainly.");
   });
 });
+
+describe("exact hero scene (founder 2026-12-23 19:29, homepage only)", () => {
+  const ref = read("components/reference/ReferenceSections.tsx");
+  const css = read("components/reference/ReferenceSections.module.css");
+  it("uses exact scene asset, animated layers, truth line separate", () => {
+    expect(ref).toContain("hero-exact-scene.svg");
+    for (const cls of ["sunRays", "mistFar", "birds", "leaves", "heroTruth"]) {
+      expect(ref).toContain(cls);
+      expect(css).toContain(`.${cls}`);
+    }
+    expect(ref).toContain("Not yet registered — stated plainly.");
+  });
+  it("pillar bar overlaps lower centre, reduced-motion static", () => {
+    expect(css).toContain("width: min(64rem, 66%)");
+    expect(css).toContain("prefers-reduced-motion");
+    expect(css).toContain("raysTurn");
+    expect(css).toContain("birdFly");
+    expect(css).toContain("leafFall");
+  });
+});
