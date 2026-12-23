@@ -16,6 +16,7 @@ export function EnrollButton({
   const { student, isAuthenticated } = useAuth();
   const router = useRouter();
   const [enrolling, setEnrolling] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const isEnrolled = student?.enrolledCourses.includes(courseId) ?? false;
 
@@ -27,6 +28,7 @@ export function EnrollButton({
     if (isEnrolled || enrolling) return;
 
     setEnrolling(true);
+    setError(null);
     try {
       const res = await fetch("/api/student/progress", {
         method: "POST",
@@ -38,7 +40,13 @@ export function EnrollButton({
         if (firstLessonId) {
           router.push(`/courses/${courseId}/lessons/${firstLessonId}`);
         }
+      } else {
+        // Never swallow an enrol failure silently (founder feedback
+        // 2026-12-23: taps appeared to do nothing / bounce).
+        setError("Enrolment did not go through. Please try again.");
       }
+    } catch {
+      setError("Enrolment did not go through. Please try again.");
     } finally {
       setEnrolling(false);
     }
@@ -62,6 +70,7 @@ export function EnrollButton({
   }
 
   return (
+    <span className="inline-flex flex-col items-start gap-2">
     <button
       onClick={handleEnroll}
       disabled={enrolling}
@@ -70,5 +79,11 @@ export function EnrollButton({
       {enrolling ? "Enrolling..." : "Start Course"}
       {!enrolling && <ArrowRight className="w-4 h-4" />}
     </button>
+    {error && (
+      <span role="alert" className="text-sm text-red-600">
+        {error}
+      </span>
+    )}
+    </span>
   );
 }

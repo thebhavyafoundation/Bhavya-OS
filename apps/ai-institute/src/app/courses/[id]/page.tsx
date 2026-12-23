@@ -96,6 +96,16 @@ export default async function CourseDetailPage({
           </div>
         </div>
 
+        {firstLessonId && (
+          <div className="mt-8">
+            <EnrollButton courseId={course.id} firstLessonId={firstLessonId} />
+            <p className="mt-3 text-sm text-text-tertiary/60">
+              Free for signed-in learners — tapping any lesson below opens it
+              and enrols you automatically.
+            </p>
+          </div>
+        )}
+
         <div className="mt-12">
           <h2 className="text-2xl font-bold text-text-primary">Modules</h2>
           <div className="mt-6 space-y-4">
@@ -172,11 +182,6 @@ export default async function CourseDetailPage({
           </div>
         )}
 
-        {firstLessonId && (
-          <div className="mt-12 flex justify-center">
-            <EnrollButton courseId={course.id} firstLessonId={firstLessonId} />
-          </div>
-        )}
       </div>
     </div>
   );
