@@ -45,6 +45,14 @@ describe("hero first screen (2026-12-23)", () => {
     expect(bg).toContain("overlayOpacity * 100 + 38");
   });
 
+  it("reveal failsafe matches opacity exactly 0, never 0.x scrims", () => {
+    const css = read("app/globals.css");
+    expect(css).not.toContain('[style*="opacity:0"]');
+    expect(css).not.toContain('[style*="opacity: 0"]');
+    expect(css).toContain('[style*="opacity:0;"]');
+    expect(css).toContain('[style$="opacity:0"]');
+  });
+
   it("skip link is visibility-hidden until keyboard focus", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/\.skip-link \{[^}]*visibility: hidden;/);
