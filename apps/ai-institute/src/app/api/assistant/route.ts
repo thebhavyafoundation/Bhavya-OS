@@ -9,6 +9,7 @@ import {
   type AssistantTool,
 } from "@/lib/assistant";
 import { courses } from "@/data/academy-courses";
+import { consumeBudget } from "@/lib/free-tier";
 import { courseProgress } from "@/lib/course-navigation";
 
 /**
@@ -34,6 +35,22 @@ export async function POST(request: NextRequest) {
       { error: "Thoda ruko — bahut sawaal ho gaye. Ek minute baad phir poochho." },
       { status: 429 },
     );
+  }
+
+  // Free-tier guardrail: global daily budget + kill switch; degrade
+  // to static links, never to a paid path (docs/ops/FREE_TIER_GUARDRAILS.md).
+  const budget = consumeBudget("assistant");
+  if (!budget.allowed) {
+    return NextResponse.json({
+      answer:
+        "Aaj ke liye assistant ki free limit poori ho gayi. Courses aur missions yahan dekho — kal phir poochhna.",
+      links: [
+        { label: "Courses", href: "/courses" },
+        { label: "Missions", href: "/about" },
+      ],
+      role: role ?? "public",
+      tools: [],
+    });
   }
 
   let message = "";
