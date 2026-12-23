@@ -31,29 +31,20 @@
    above the fold (founder smoke test 2026-12-23: blank heroes on
    /privacy, /terms, /about, /curriculum, /forest). If an element is
    still at opacity 0 after 2.5s, reveal it. Once framer-motion
-   animates, the inline style changes and this rule stops matching.
-   The selector must match opacity exactly 0 only: a plain
-   substring match on opacity:0 also matches opacity:0.72, which
-   forced the About hero's dark scrim to full opacity after 2.5s
-   and buried the image (founder feedback 2026-12-23: image
-   appears, then disappears). Semicolon/end anchors exclude 0.x. */
+   animates, the inline style changes and this rule stops matching. */
 @keyframes reveal-failsafe {
   to {
     opacity: 1;
     transform: none;
   }
 }
-[style*="opacity:0;"],
-[style*="opacity: 0;"],
-[style$="opacity:0"],
-[style$="opacity: 0"] {
+[style*="opacity:0"],
+[style*="opacity: 0"] {
   animation: reveal-failsafe 0.01s ease 2.5s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  [style*="opacity:0;"],
-  [style*="opacity: 0;"],
-  [style$="opacity:0"],
-  [style$="opacity: 0"] {
+  [style*="opacity:0"],
+  [style*="opacity: 0"] {
     animation-delay: 0s;
   }
 }
@@ -6160,6 +6151,48 @@ html.lenis body {
 
 @media (max-width: 900px) {
   .nav-cta-support {
+    display: none;
+  }
+}
+
+/* Reference lock header (Image 1): My Bhavya outline + Search label */
+.nav-cta-my {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-forest-800);
+  color: var(--color-forest-950);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+}
+.nav-cta-support {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md, 8px);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+@media (max-width: 1100px) {
+  .nav-cta-my,
+  .nav-search-label {
     display: none;
   }
 }

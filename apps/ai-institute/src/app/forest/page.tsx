@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   TreePine,
   Droplets,
@@ -12,7 +11,7 @@ import {
   Bird,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
-import { HeroBackground } from "@/components/HeroBackground";
+import { MissionHero, FOREST_FOCUS } from "@/components/reference/ReferenceSections";
 
 const focusAreas = [
   {
@@ -59,148 +58,17 @@ export default function ForestPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
       {/* Hero */}
-      <section className="mission-hero">
-        <HeroBackground pillar="forest" photo="/brand/imagery/forest-hero.svg" />
-
-        <div
-          className="container mission-hero-grid"
-          style={{
-            position: "relative",
-            zIndex: 2,
-            color: "var(--color-text-inverse)",
-          }}
-        >
-          <div>
-            <span
-              className="editorial-label"
-              style={{ color: "var(--color-gold-200)" }}
-            >
-              Forest Mission
-            </span>
-            <h1
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(2.5rem, 5vw, 4rem)",
-                fontWeight: 400,
-                lineHeight: 1.1,
-                marginTop: "var(--space-4)",
-              }}
-            >
-              Restoring India&apos;s
-              <br />
-              Forest Heritage
-            </h1>
-            <p
-              style={{
-                fontSize: "var(--text-lg)",
-                maxWidth: "600px",
-                marginTop: "var(--space-6)",
-                opacity: 0.9,
-                lineHeight: 1.7,
-              }}
-            >
-              Through community-led plantation drives, scientific monitoring,
-              and ecosystem restoration, we are bringing India&apos;s degraded
-              forests back to life.
-            </p>
-            <div
-              className="hero-actions"
-              style={{
-                display: "flex",
-                gap: "var(--space-4)",
-                marginTop: "var(--space-8)",
-              }}
-            >
-              <a href="/app" className="btn btn-gold">
-                Join the Mission
-                <ArrowRight size={16} />
-              </a>
-              <a href="/app/missions" className="btn btn-secondary-inverse">
-                View Projects
-                <ArrowRight size={16} />
-              </a>
-            </div>
-          </div>
-
-          {/* Our Impact sidebar */}
-          <Reveal variant="slide-up" delay={0.4}>
-            <div
-              style={{
-                background: "rgba(247, 244, 236, 0.08)",
-                backdropFilter: "blur(16px)",
-                border: "1px solid rgba(247, 244, 236, 0.12)",
-                borderRadius: "var(--radius-lg)",
-                padding: "var(--space-8)",
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "var(--text-xl)",
-                  fontWeight: 400,
-                  marginBottom: "var(--space-6)",
-                  color: "var(--color-brand-gold)",
-                }}
-              >
-                Our Impact
-              </h3>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--space-5)",
-                }}
-              >
-                {[
-                  {
-                    label: "Forest cover restored",
-                    note: "across multiple states",
-                  },
-                  {
-                    label: "Community-led plantations",
-                    note: "with local participation",
-                  },
-                  {
-                    label: "Species documented",
-                    note: "through field surveys",
-                  },
-                  {
-                    label: "Watersheds protected",
-                    note: "for downstream communities",
-                  },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      borderBottom: "1px solid rgba(247, 244, 236, 0.08)",
-                      paddingBottom: "var(--space-4)",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "var(--text-sm)",
-                        fontWeight: 600,
-                        color: "var(--color-text-inverse)",
-                      }}
-                    >
-                      {item.label}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "var(--text-xs)",
-                        color: "rgba(247, 244, 236, 0.6)",
-                        marginTop: "var(--space-1)",
-                      }}
-                    >
-                      {item.note}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <MissionHero
+        title="Forest"
+        headline="Restoring ecosystems. Securing the future."
+        sub="We protect, restore and regenerate forests, watersheds and biodiversity for generations to come — community-led, honestly reported, first sites planned."
+        photo="/brand/imagery/forest-hero.svg"
+        photoAlt="Forest stream under dense Himalayan canopy"
+        ctaLabel="Explore Forest Mission"
+        ctaHref="/missions/forest"
+        focusTitle="Our Focus Areas"
+        focus={FOREST_FOCUS}
+      />
 
       {/* Focus Areas */}
       <section style={{ padding: "var(--space-24) 0" }}>

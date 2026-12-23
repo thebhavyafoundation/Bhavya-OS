@@ -1,6 +1,5 @@
 import {
   AnimatedCounts,
-  CalmHero,
   MethodAccordion,
   OsPreview,
   SwapCourses,
@@ -8,6 +7,7 @@ import {
 import { courses } from "@/data/academy-courses";
 import { getTotalModules } from "@/data/curriculum-levels";
 import { LESSONS } from "@/data/curriculum/lesson-registry";
+import { ReferenceHero } from "@/components/reference/ReferenceSections";
 import { FourPillars } from "@/components/home/FourPillars";
 import { CurriculumGrid } from "@/components/site/CurriculumGrid";
 import { InfographicCard } from "@/components/site/InfographicCard";
@@ -87,7 +87,7 @@ export default function HomePage() {
       style={{ background: "var(--color-bg-primary)" }}
     >
       <main id="main-content">
-        <CalmHero />
+        <ReferenceHero />
         <AnimatedCounts counts={counts} />
         <SwapCourses courses={courseSummaries} />
         <MethodAccordion />

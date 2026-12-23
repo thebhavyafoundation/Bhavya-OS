@@ -11,7 +11,7 @@ import {
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { HeroBackground } from "@/components/HeroBackground";
+import { MissionHero, COMMUNITY_FOCUS } from "@/components/reference/ReferenceSections";
 
 const communityAreas = [
   {
@@ -43,69 +43,17 @@ const communityAreas = [
 export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
-      <section className="mission-hero">
-        <HeroBackground pillar="community" photo="/brand/imagery/community-hero.svg" />
-
-        <div
-          className="container"
-          style={{
-            position: "relative",
-            zIndex: 2,
-            color: "var(--color-text-inverse)",
-          }}
-        >
-          <div>
-            <span
-              className="editorial-label"
-              style={{ color: "var(--color-gold-200)" }}
-            >
-              Community Mission
-            </span>
-            <h1
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(2.5rem, 5vw, 4rem)",
-                fontWeight: 400,
-                lineHeight: 1.1,
-                marginTop: "var(--space-4)",
-              }}
-            >
-              People Building
-              <br />a Stronger India
-            </h1>
-            <p
-              style={{
-                fontSize: "var(--text-lg)",
-                maxWidth: "600px",
-                marginTop: "var(--space-6)",
-                opacity: 0.9,
-                lineHeight: 1.7,
-              }}
-            >
-              Bhavya Foundation empowers youth, women, and communities to build
-              a stronger Bhavya Bharat through volunteering, events, and shared
-              purpose.
-            </p>
-            <div
-              className="hero-actions"
-              style={{
-                display: "flex",
-                gap: "var(--space-4)",
-                marginTop: "var(--space-8)",
-              }}
-            >
-              <a href="/app/community" className="btn btn-gold">
-                Join Community
-                <ArrowRight size={16} />
-              </a>
-              <a href="/app" className="btn btn-secondary-inverse">
-                Learn More
-                <ArrowRight size={16} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <MissionHero
+        title="Community"
+        headline="People at the heart. Change through togetherness."
+        sub="We empower individuals and communities to create lasting social impact and a stronger Bhavya Bharat — starting with our own community first."
+        photo="/brand/imagery/community-hero.svg"
+        photoAlt="Children and mentor together outdoors"
+        ctaLabel="Explore Community"
+        ctaHref="/app/community"
+        focusTitle="Get Involved"
+        focus={COMMUNITY_FOCUS}
+      />
 
       <section
         style={{

@@ -139,3 +139,37 @@ repeating decoration:
 
 Story chapters keep rights-cleared photography with credits; founder
 imagery does not duplicate them. Alt text describes the image.
+
+## Icon system (founder sheet 2026-12-23 17:07)
+
+Thin forest/gold line icons, round caps, one style everywhere
+(`src/components/reference/BhavyaIcons.tsx`, `ICON_MAP`). Icons and
+functions only — no statistics from the design sheet are used anywhere.
+
+| Icon | Function | Surface |
+|---|---|---|
+| Forest tree | Forest mission | Homepage pillar bar, /forest, OS workspace |
+| Knowledge brain | Knowledge mission | Homepage pillar bar, /knowledge |
+| Heritage temple | Heritage mission | Homepage pillar bar, /heritage |
+| Community people | Community mission | Pillar bar, /community, app nav |
+| Microscope | Research | Knowledge strip |
+| Graduation cap | Education / Academy | Knowledge strip, courses |
+| Bulb | Innovation | Values, AI Institute |
+| Leaf | Stewardship | Values, forest focus |
+| Shield | Integrity | Governance, transparency |
+| Handshake | Service / partnerships | Community strip |
+| Book | Library | Knowledge strip, /knowledge/library |
+| Chip | AI Lab (planned) | Knowledge strip, planned tense |
+| Heart-hands | Volunteers | Community strip, /volunteer |
+| Drop | Water security | Forest focus |
+| Sun | Energy / sunrise | Dividers, loading |
+| Sprout | Agriculture / reforestation | Forest focus |
+| Mountains | Himalaya / place | Dividers, heritage |
+| Temple | Monuments | Heritage strip |
+| Person | Youth programs | Community strip |
+| Medal | Excellence / completion | Lesson Ho gaya, Demo Day |
+| Home / Book / Compass / Profile / Search / Bell / Menu | App navigation | App nav, header, OS |
+
+Patterns: leaf, contour, trees, mountains. Decorative: sun, branch,
+waves, ridges. Dividers: ridge, sunrise, tree. Spot: books, globe,
+temple, family. Loading: B mark, branch, sunrise, waves.

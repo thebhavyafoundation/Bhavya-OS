@@ -1,0 +1,422 @@
+/* Reference design lock — Image 1 layout language (2026-12-23).
+   Warm ivory, deep forest, heritage gold, serif display. Adaptive
+   tokens only; scrims guarantee AA over photography. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-h) + var(--space-16)) 0 0;
+  background: var(--color-ivory-50);
+}
+.heroBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% + 120px);
+  object-fit: cover;
+  object-position: 72% 38%;
+  transform: translateY(calc(var(--parallax, 0px) * -1));
+  will-change: transform;
+}
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    92deg,
+    rgba(247, 244, 236, 0.96) 0%,
+    rgba(247, 244, 236, 0.88) 34%,
+    rgba(247, 244, 236, 0.35) 58%,
+    rgba(247, 244, 236, 0) 78%
+  );
+}
+.heroInner {
+  position: relative;
+  z-index: 2;
+  max-width: var(--max-w-wide);
+  margin: 0 auto;
+  padding: 0 var(--space-6) var(--space-16);
+}
+.heroTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3rem, 7.5vw, 5.6rem);
+  line-height: 1.04;
+  color: var(--color-forest-950);
+  margin: 0;
+  max-width: 13ch;
+}
+.heroTitle em {
+  font-style: italic;
+  color: var(--color-gold-600);
+}
+.heroSub {
+  margin-top: var(--space-6);
+  max-width: 44ch;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--color-forest-900);
+}
+.heroCtas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+.goldButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-md, 8px);
+  background: linear-gradient(180deg, var(--color-gold-300), var(--color-brand-gold));
+  color: var(--color-forest-950);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  border: 1px solid var(--color-gold-600);
+}
+.outlineButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-md, 8px);
+  background: rgba(247, 244, 236, 0.55);
+  color: var(--color-forest-950);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  border: 1px solid var(--color-forest-800);
+}
+
+/* Bottom overlapping dark-forest pillar bar (Image 1). */
+.pillarBar {
+  position: relative;
+  z-index: 3;
+  max-width: var(--max-w-wide);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: linear-gradient(180deg, var(--color-forest-800), var(--color-forest-950));
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -12px 40px rgba(4, 15, 11, 0.35);
+}
+.pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-gold-300);
+  text-decoration: none;
+  min-height: 44px;
+}
+.pillar + .pillar {
+  border-left: 1px solid rgba(212, 175, 55, 0.22);
+}
+.pillarName {
+  color: var(--color-ivory-50);
+  letter-spacing: 0.22em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.pillarLine {
+  color: rgba(247, 244, 236, 0.82);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 24ch;
+}
+
+/* Mission heroes (Image 1 pillar panels). */
+.missionHero {
+  padding-bottom: var(--space-24);
+}
+.missionBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% + 120px);
+  object-fit: cover;
+  object-position: 68% 40%;
+  transform: translateY(calc(var(--parallax, 0px) * -1));
+  will-change: transform;
+}
+.missionScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(92deg, rgba(4, 15, 11, 0.82) 0%, rgba(4, 15, 11, 0.55) 46%, rgba(4, 15, 11, 0.12) 78%),
+    linear-gradient(0deg, rgba(4, 15, 11, 0.55), rgba(4, 15, 11, 0) 45%);
+}
+.missionInner {
+  position: relative;
+  z-index: 2;
+  max-width: var(--max-w-wide);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  width: 100%;
+  color: var(--color-text-inverse);
+}
+.kicker {
+  letter-spacing: 0.28em;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.missionTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  line-height: 1.02;
+  margin: var(--space-4) 0 0;
+}
+.missionHeadline {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.3;
+  margin: var(--space-4) 0 0;
+  max-width: 26ch;
+}
+.missionSub {
+  margin: var(--space-5, 1.25rem) 0 var(--space-8);
+  max-width: 46ch;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: rgba(247, 244, 236, 0.92);
+}
+
+/* Torn-paper transition into ivory focus band (Image 1 Forest). */
+.focusBand {
+  position: relative;
+  background: var(--color-ivory-50);
+  color: var(--color-forest-900);
+  padding: var(--space-10) var(--space-6) var(--space-14, 3.5rem);
+  text-align: center;
+}
+.tornEdge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -41px;
+  width: 100%;
+  height: 42px;
+  color: var(--color-ivory-50);
+  pointer-events: none;
+}
+.focusTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  margin: 0 0 var(--space-8);
+  color: var(--color-forest-950);
+}
+.focusRow {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: var(--max-w-wide);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-6);
+}
+.focusItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-forest-800);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.focusItem svg {
+  color: var(--color-gold-600);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-top: calc(var(--header-h) + var(--space-10));
+  }
+  .heroScrim {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 244, 236, 0.95) 0%,
+      rgba(247, 244, 236, 0.82) 52%,
+      rgba(247, 244, 236, 0.25) 82%
+    );
+  }
+  .heroInner {
+    padding-bottom: var(--space-12);
+  }
+  .pillarBar {
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0 var(--space-4);
+  }
+  .pillar {
+    padding: var(--space-6) var(--space-3);
+  }
+  .pillar:nth-child(3) {
+    border-left: none;
+  }
+  .pillar:nth-child(n + 3) {
+    border-top: 1px solid rgba(212, 175, 55, 0.22);
+  }
+  .focusRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .focusItem:last-child {
+    grid-column: span 2;
+  }
+  .missionScrim {
+    background:
+      linear-gradient(180deg, rgba(4, 15, 11, 0.78) 0%, rgba(4, 15, 11, 0.45) 60%, rgba(4, 15, 11, 0.65) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroBg,
+  .missionBg {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* ---- Premium motion layer (founder 2026-12-23 17:04) ----
+   Animation serves the reference, never drifts it. Transform/opacity
+   only (60fps), final state always visible, reduced-motion static. */
+.sunGlow {
+  position: absolute;
+  z-index: 1;
+  width: 46vmax;
+  height: 46vmax;
+  right: -8vmax;
+  top: -14vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 130, 0.55) 0%, rgba(255, 190, 90, 0.18) 42%, rgba(255, 190, 90, 0) 70%);
+  animation: sunPulse 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes sunPulse {
+  from { transform: scale(1); opacity: 0.75; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+.mist {
+  position: absolute;
+  z-index: 1;
+  left: -20%;
+  right: -20%;
+  bottom: 12%;
+  height: 34%;
+  background:
+    radial-gradient(ellipse 55% 60% at 30% 60%, rgba(247, 244, 236, 0.5), rgba(247, 244, 236, 0) 70%),
+    radial-gradient(ellipse 45% 55% at 72% 45%, rgba(247, 244, 236, 0.42), rgba(247, 244, 236, 0) 70%);
+  animation: mistDrift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes mistDrift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(2.5%); }
+}
+.ridgeFar,
+.ridgeNear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 30%;
+  z-index: 1;
+  pointer-events: none;
+}
+.ridgeFar {
+  color: rgba(82, 109, 75, 0.35);
+  transform: translateY(calc(var(--parallax, 0px) * 0.45));
+}
+.ridgeNear {
+  color: rgba(16, 42, 34, 0.5);
+  transform: translateY(calc(var(--parallax, 0px) * 0.8));
+}
+.heroInner {
+  animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes heroRise {
+  from { transform: translateY(26px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.pillarBar {
+  animation: pillarRise 1000ms 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes pillarRise {
+  from { transform: translateY(44px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.pillar {
+  transition: transform 260ms ease, background 260ms ease;
+}
+.pillar:hover,
+.pillar:focus-visible {
+  transform: translateY(-5px);
+  background: rgba(212, 175, 55, 0.08);
+}
+.pillar svg {
+  transition: transform 260ms ease;
+}
+.pillar:hover svg {
+  transform: translateY(-3px) scale(1.08);
+}
+.goldButton {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.goldButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(160, 120, 30, 0.35);
+}
+.goldButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 650ms ease;
+}
+.goldButton:hover::after {
+  transform: translateX(120%);
+}
+.outlineButton {
+  transition: transform 220ms ease, background 220ms ease;
+}
+.outlineButton:hover {
+  transform: translateY(-2px);
+  background: rgba(247, 244, 236, 0.9);
+}
+.missionBg {
+  animation: missionZoom 18s ease-in-out infinite alternate;
+}
+@keyframes missionZoom {
+  from { scale: 1; }
+  to { scale: 1.07; }
+}
+.missionInner {
+  animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.focusItem {
+  animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sunGlow,
+  .mist,
+  .heroInner,
+  .pillarBar,
+  .missionBg,
+  .missionInner,
+  .focusItem {
+    animation: none;
+  }
+  .ridgeFar,
+  .ridgeNear {
+    transform: none;
+  }
+}

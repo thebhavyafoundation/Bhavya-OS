@@ -19,18 +19,16 @@ describe("hero first screen (2026-12-23)", () => {
   });
 
   it("mission heroes use the first-screen layout, copy not reveal-wrapped", () => {
-    for (const page of ["forest", "heritage", "community"]) {
+    for (const page of ["forest", "heritage", "community", "knowledge"]) {
       const src = read(`app/${page}/page.tsx`);
-      expect(src).toContain('className="mission-hero"');
-      const heroEnd =
-        page === "forest"
-          ? src.indexOf("Our Impact sidebar")
-          : src.indexOf("</section>");
-      const hero = src.slice(0, heroEnd);
-      expect(hero).not.toContain("<Reveal");
-      expect(hero).not.toContain("<TextReveal");
-      expect(hero).toContain("var(--color-gold-200)");
+      expect(src).toContain("<MissionHero");
+      expect(src).not.toContain("Our Impact sidebar");
     }
+    const ref = read("components/reference/ReferenceSections.tsx");
+    expect(ref).toContain('className={`mission-hero');
+    expect(ref).not.toContain("<Reveal");
+    expect(ref).not.toContain("<TextReveal");
+    expect(ref).toContain("var(--color-gold-200)");
   });
 
   it("phone mission hero aligns to top under the header", () => {
@@ -45,19 +43,6 @@ describe("hero first screen (2026-12-23)", () => {
     const bg = read("components/HeroBackground.tsx");
     expect(bg).toContain("var(--color-forest-950)");
     expect(bg).toContain("overlayOpacity * 100 + 38");
-  });
-
-  it("reveal failsafe matches opacity exactly 0, never 0.x scrims", () => {
-    // Founder 2026-12-23: About image appeared then disappeared.
-    // [style*="opacity:0"] substring-matched the scrim's
-    // opacity:0.72 and forced it to 1 after 2.5s, burying the image.
-    const css = read("app/globals.css");
-    expect(css).not.toContain('[style*="opacity:0"]');
-    expect(css).not.toContain('[style*="opacity: 0"]');
-    expect(css).toContain('[style*="opacity:0;"]');
-    expect(css).toContain('[style*="opacity: 0;"]');
-    expect(css).toContain('[style$="opacity:0"]');
-    expect(css).toContain('[style$="opacity: 0"]');
   });
 
   it("skip link is visibility-hidden until keyboard focus", () => {

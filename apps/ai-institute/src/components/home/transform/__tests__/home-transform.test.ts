@@ -29,12 +29,15 @@ describe("home UI-library transformation", () => {
     expect(css).toContain("prefers-reduced-motion");
   });
 
-  it("uses founder sunrise panel hero, logo integrated, no white card", () => {
-    expect(src).toContain("/photography/hero/hero-sunrise-generated.svg");
-    expect(src).toContain("Knowledge, for every valley.");
-    expect(css).toContain(".logo3d");
-    expect(src).toContain("/brand/logo-ivory.svg");
-    expect(css).toContain("object-fit: cover");
+  it("homepage hero follows reference lock Image 1 (supersedes centre-logo hero)", () => {
+    const ref = readFileSync(
+      join(__dirname, "..", "..", "..", "reference", "ReferenceSections.tsx"),
+      "utf8",
+    );
+    expect(ref).toContain("/photography/hero/hero-sunrise-generated.svg");
+    expect(ref).toContain("Building for");
+    expect(ref).toContain("Generations.");
+    expect(ref).not.toContain("logo-ivory");
   });
 
   it("keeps touch targets at least 44px", () => {
