@@ -96,3 +96,26 @@ heading, hover-only meaning, colour as the only signal.
 Before coding: state mood, type, tokens, wireframe. After: screenshot
 375px + desktop, drive every control, check contrast/focus/reduced
 motion/CLS, verify counts against registries, founder eye is final QA.
+
+## Logo system — distilled, not everywhere (founder directive 2026-12-23)
+
+The official B lockup (tree / mountains / sun / open book + BHAVYA
+FOUNDATION + Nature. Knowledge. Heritage.) is never redrawn, recoloured
+beyond the ivory-on-dark derivation, cropped, or distorted. The repo
+`logo.svg` is a broken redraw — do not use it. Assets:
+`public/brand/logo-official.svg` (light surfaces, 35 KB, replaces the
+815 KB PNG in header/footer/auth), `public/brand/logo-ivory.svg`
+(dark surfaces / hero), `public/brand/icon.svg` (favicon/manifest).
+
+Placement rules:
+- **3D hero logo** — homepage hero only: three depth layers of the
+  official ivory lockup over the generated sunrise ridges, pointer tilt,
+  scroll parallax, slow float; static under reduced-motion.
+- **Flat official logo** — site header, footer, login/register/forbidden/
+  not-found (via `BhavyaLogo`), favicon/app icon. One per surface.
+- **Statement medallion** — chapter openers and closing statements only,
+  small, where the institution signs the page.
+- **Robot chest** — Bhavya robot presenter already carries it.
+- **Never** on every card, button, lesson row, or as a repeating
+  background watermark. Course/lesson cards carry it only where brand
+  attribution is needed (shared/printed artefacts), not in-app lists.
