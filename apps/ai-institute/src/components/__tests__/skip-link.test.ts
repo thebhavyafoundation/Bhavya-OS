@@ -70,7 +70,10 @@ describe("skip link", () => {
     // The link is positioned off-screen until focused; without the focus rule
     // it would never become visible.
     expect(globalStyles).toMatch(/\.skip-link\s*\{/);
-    expect(globalStyles).toMatch(/\.skip-link:focus\s*\{/);
+    // Keyboard focus only: touch tap must not stick the pill over the
+    // header (founder smoke test 2026-12-23, pill permanently visible).
+    expect(globalStyles).toMatch(/\.skip-link:focus-visible\s*\{/);
+    expect(globalStyles).toContain("transform: translateY(-200%)");
   });
 });
 
