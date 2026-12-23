@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED = new Set([1_000, 100_000, 210_000, 600_000, 700_000]);
+const ALLOWED = new Set([1_000, 100_000, 130_000, 160_000, 180_000, 210_000, 600_000, 700_000]);
 
 export async function GET(request: Request) {
   const iterations = Number(new URL(request.url).searchParams.get("iterations"));
