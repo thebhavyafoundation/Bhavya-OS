@@ -263,7 +263,7 @@ test.describe("Acceptance - navigation", () => {
     await page.evaluate(() => window.scrollTo(0, 2000));
     await page.waitForTimeout(300);
 
-    const trigger = page.locator('button:has-text("Explore")').first();
+    const trigger = page.locator('a:has-text("Forest")').first();
     await trigger.click();
     await page.waitForTimeout(200);
     await expect(page.locator("body")).toBeVisible();
