@@ -184,9 +184,9 @@ export function HeroBackground({
                 )`
               : `linear-gradient(
                   to bottom,
-                  color-mix(in srgb, var(--color-brand-forest) ${Math.round(overlayOpacity * 60)}%, transparent) 0%,
-                  color-mix(in srgb, var(--color-brand-forest) ${Math.round(overlayOpacity * 80)}%, transparent) 40%,
-                  color-mix(in srgb, var(--color-brand-forest) ${Math.round(overlayOpacity * 100)}%, transparent) 100%
+                  color-mix(in srgb, var(--color-forest-950) ${Math.round(overlayOpacity * 100 + 38)}%, transparent) 0%,
+                  color-mix(in srgb, var(--color-forest-950) ${Math.round(overlayOpacity * 100 + 46)}%, transparent) 45%,
+                  color-mix(in srgb, var(--color-forest-950) ${Math.round(overlayOpacity * 100 + 58)}%, transparent) 100%
                 )`,
           }}
         />
@@ -198,7 +198,8 @@ export function HeroBackground({
             bottom: 0,
             left: 0,
             right: 0,
-            height: "150px",
+            height: "96px",
+            opacity: 0.45,
             background:
               "linear-gradient(to top, var(--color-bg-primary) 0%, transparent 100%)",
           }}

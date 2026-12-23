@@ -147,3 +147,7 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 
 ## 2026-12-23 founder imagery placed where it belongs
 - Directive: put extracted images properly where they should be. Placement: mission images photo-top on FourPillars cards (canopy/student/temple/planting), seedling FinalCta closing background with scrim, mission figure /about hero (fixes broken /images/about-hero.webp), banyan /about mission panel, generated same-language forest/heritage/community hero scenes from founder panels, robot portrait in Meet Bhavya dialog. Images only, no slide claims; chapters keep credited photography; logo per distilled system. Guard test imagery-placement.test.ts. Rollback: revert PR.
+
+## 2026-12-23 #122 inspection: hero contrast + first-screen headings
+- Inspection: About hero heading washed out (light ivory overlay under ivory text); Forest/Heritage phone first screens image-only (hero copy inside Reveal wrappers starting opacity 0, centred taller-than-viewport block); skip pill visible in headless capture.
+- Fix: About dark forest-950 scrim 0.72 + gold-200 label; HeroBackground photo scrim darkened (forest-950 68/76/88% over light skies, AA for ivory/gold-200); mission-hero layout aligns phone content to top under header, buttons stack 48px; hero copy no longer reveal-wrapped (forest/heritage/community), ParallaxHero content fade removed; skip-link visibility/clip hidden until focus-visible. Imagery placement #122 and sunrise hero #120 preserved. Guard test hero-first-screen.test.ts. Rollback: revert PR.

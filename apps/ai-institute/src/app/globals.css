@@ -95,11 +95,17 @@
   font-weight: 600;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   text-decoration: none;
-  transition: top var(--duration-fast) ease;
+  visibility: hidden;
+  clip-path: inset(50%);
+  transition:
+    transform var(--duration-fast) ease,
+    visibility var(--duration-fast) ease;
 }
 
 .skip-link:focus-visible {
   transform: translateY(0);
+  visibility: visible;
+  clip-path: none;
 }
 
 /* Touch tap focuses the link without keyboard intent; only reveal it for
@@ -107,6 +113,42 @@
    (founder feedback 2026-12-21). */
 .skip-link:focus:not(:focus-visible) {
   transform: translateY(-200%);
+  visibility: hidden;
+  clip-path: inset(50%);
+}
+
+/* Mission hero (forest/heritage/community): heading in the first screen.
+   Phone aligns content to the top under the fixed header instead of
+   centring a taller-than-viewport block, which pushed headings below
+   the fold in the #122 inspection. */
+.mission-hero {
+  position: relative;
+  min-height: 78vh;
+  min-height: 78svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: calc(var(--header-h) + var(--space-12)) 0 var(--space-16);
+}
+.mission-hero > .container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .mission-hero {
+    align-items: flex-start;
+    min-height: 0;
+    padding: calc(var(--header-h) + var(--space-10)) 0 var(--space-12);
+  }
+  .mission-hero .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mission-hero .hero-actions .btn {
+    justify-content: center;
+    min-height: 48px;
+  }
 }
 
 /* Global focus-visible indicator for keyboard navigation.

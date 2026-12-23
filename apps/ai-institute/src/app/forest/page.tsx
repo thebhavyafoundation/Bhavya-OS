@@ -59,16 +59,7 @@ export default function ForestPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
       {/* Hero */}
-      <section
-        style={{
-          position: "relative",
-          minHeight: "70vh",
-          display: "flex",
-          alignItems: "center",
-          overflow: "hidden",
-          paddingTop: "var(--header-h)",
-        }}
-      >
+      <section className="mission-hero">
         <HeroBackground pillar="forest" photo="/brand/imagery/forest-hero.svg" />
 
         <div
@@ -79,10 +70,10 @@ export default function ForestPage() {
             color: "var(--color-text-inverse)",
           }}
         >
-          <Reveal variant="slide-up" delay={0.2}>
+          <div>
             <span
               className="editorial-label"
-              style={{ color: "var(--color-brand-gold)" }}
+              style={{ color: "var(--color-gold-200)" }}
             >
               Forest Mission
             </span>
@@ -113,6 +104,7 @@ export default function ForestPage() {
               forests back to life.
             </p>
             <div
+              className="hero-actions"
               style={{
                 display: "flex",
                 gap: "var(--space-4)",
@@ -128,7 +120,7 @@ export default function ForestPage() {
                 <ArrowRight size={16} />
               </a>
             </div>
-          </Reveal>
+          </div>
 
           {/* Our Impact sidebar */}
           <Reveal variant="slide-up" delay={0.4}>
