@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAuth, extractCorrelationId } from "@/lib/auth";
+import { extractCorrelationId } from "@/lib/auth";
+import { getSessionUser } from "@/lib/require-role";
 import { createLogger, RateLimits, checkRateLimit } from "@/lib/logger";
 import { recordAuditEvent } from "@/lib/audit";
 
@@ -65,8 +66,22 @@ interface StudentProfile {
   updatedAt: string;
 }
 
-/** Only students may mutate their own progress. */
+/** Only students may mutate their own progress, except enrolment and
+ * lesson completion, which every canonical role may do for itself. */
 const PROGRESS_WRITE_ROLES = new Set(["student"]);
+const SELF_PROGRESS_ROLES = new Set([
+  "student",
+  "builder",
+  "researcher",
+  "volunteer",
+  "donor",
+  "mentor",
+  "educator",
+  "admin",
+  "instructor",
+  "trustee",
+  "staff",
+]);
 
 function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -125,7 +140,10 @@ export async function POST(request: NextRequest) {
   const log = createLogger("student:progress", correlationId);
 
   try {
-    const user = await requireAuth(request);
+    // Live login is the custom session (/api/auth on Turso), not
+    // Supabase — requireAuth here made every progress write fail for
+    // real signed-in learners, so completion could never be recorded.
+    const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
@@ -153,14 +171,19 @@ export async function POST(request: NextRequest) {
     const action = body.action;
     const data = body.data ?? {};
 
-    // Enrolling is open to every authenticated role — founder/admin,
-    // builder and researcher accounts learn too, and rejecting them made
-    // every academy lesson bounce (founder feedback 2026-12-23). All
-    // other progress writes remain student-only. The 403 shape is
-    // identical either way, so no action names leak.
+    // Enrolling and marking a lesson complete are open to every
+    // canonical role — founder/admin, builder and researcher accounts
+    // learn too, and rejecting them made every academy lesson bounce
+    // (founder feedback 2026-12-23) and would make "Ho gaya" dead for
+    // the founder. Writes are scoped to user.id, so this grants no
+    // access to anyone else's progress. All other progress writes
+    // remain student-only. The 403 shape is identical either way, so
+    // no action names leak.
     if (
-      action !== "enroll" &&
-      (!user.role || !PROGRESS_WRITE_ROLES.has(user.role))
+      action === "completeLesson"
+        ? !user.role || !SELF_PROGRESS_ROLES.has(user.role)
+        : action !== "enroll" &&
+          (!user.role || !PROGRESS_WRITE_ROLES.has(user.role))
     ) {
       return NextResponse.json(
         { error: "Insufficient permissions" },
