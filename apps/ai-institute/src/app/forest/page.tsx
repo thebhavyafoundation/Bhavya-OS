@@ -69,7 +69,7 @@ export default function ForestPage() {
           paddingTop: "var(--header-h)",
         }}
       >
-        <HeroBackground pillar="forest" />
+        <HeroBackground pillar="forest" photo="/brand/imagery/forest-hero.svg" />
 
         <div
           className="container mission-hero-grid"

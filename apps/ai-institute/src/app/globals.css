@@ -5795,6 +5795,14 @@ html.lenis body {
   background: rgba(247, 244, 236, 0.08);
 }
 
+.home-pillar-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+
 .home-pillar-icon {
   display: flex;
   align-items: center;

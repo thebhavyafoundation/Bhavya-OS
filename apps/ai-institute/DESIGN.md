@@ -119,3 +119,23 @@ Placement rules:
 - **Never** on every card, button, lesson row, or as a repeating
   background watermark. Course/lesson cards carry it only where brand
   attribution is needed (shared/printed artefacts), not in-app lists.
+
+## Imagery placement — founder images where they belong (2026-12-23)
+
+Extracted founder imagery (`public/brand/imagery/*.svg`, WebP-in-SVG,
+images only — no slide text/claims) is placed semantically, never as
+repeating decoration:
+
+| Image | Surface | Why |
+| --- | --- | --- |
+| Sunrise ridges + 3D logo | Homepage hero | Identity statement |
+| Forest canopy / student / temple / children planting | FourPillars mission cards | Each mission shows itself |
+| Seedling | Homepage FinalCta background | Growth closing statement, text on scrim |
+| Mission figure | /about hero | Mission statement (fixes broken about-hero path) |
+| Banyan | /about mission panel | Roots / founder / heritage |
+| Forest / heritage / community scenes (generated same-language from founder panels) | /forest /heritage /community heroes | Page identity, hero resolution |
+| Robot Bhavya portrait | Meet Bhavya dialog | Presenter introduction |
+| Logo lockups | Per logo system above | Distilled, not everywhere |
+
+Story chapters keep rights-cleared photography with credits; founder
+imagery does not duplicate them. Alt text describes the image.
