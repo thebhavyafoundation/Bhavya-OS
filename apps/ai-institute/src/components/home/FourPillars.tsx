@@ -85,7 +85,6 @@ export function FourPillars() {
             const Icon = iconMap[p.id];
             const card = (
               <a href={p.href} className="home-pillar-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={pillarPhoto[p.id].src}
                   alt={pillarPhoto[p.id].alt}

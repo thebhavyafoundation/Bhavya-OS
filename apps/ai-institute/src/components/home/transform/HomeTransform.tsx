@@ -409,7 +409,6 @@ export function OsPreview() {
               aria-label="Meet Bhavya, the robot guide"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/imagery/robot-bhavya.svg"
                 alt="Bhavya, the ivory robot presenter with tree crown and sun halo, at her studio desk"
