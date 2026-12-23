@@ -13,6 +13,22 @@ export const metadata: Metadata = {
   description: "Your institutional profile at Bhavya Foundation.",
 };
 
+/**
+ * Founder feedback 2026-12-23: profile on his phone was "reckless".
+ * Root causes fixed here:
+ * - The layout was a fixed `1fr 2fr` inline grid with no mobile collapse,
+ *   so on a phone the identity column was ~97px wide (the 120px avatar
+ *   overflowed it) and every card was squeezed into ~198px.
+ * - It styled itself with CSS variables that do not exist in the design
+ *   system (--bg, --text, --forest, --border, --bg-raised,
+ *   --text-secondary), so cards, avatar and role chip rendered
+ *   transparent with no borders. Real tokens are --color-* (platform-ui).
+ * - py-12 (48px) did not clear the fixed 72px site header, let alone the
+ *   floating mobile "My Bhavya" drawer toggle below it, so both sat on
+ *   top of the Profile title.
+ * Layout is now single-column on phones, two columns from md up, with
+ * 44px touch targets and email/name wrapping instead of overflowing.
+ */
 export default async function ProfilePage() {
   // Server-side session: this page never renders another person's data,
   // and never invents a sample user.
@@ -30,311 +46,142 @@ export default async function ProfilePage() {
   const enrolledCount = student?.enrolledCourses.length ?? 0;
   const completedCount = student?.lessonsCompleted.length ?? 0;
 
+  const stats = [
+    { label: "Enrolled", value: String(enrolledCount), icon: BookOpen },
+    { label: "Completed", value: String(completedCount), icon: Award },
+    { label: "Streak", value: `${student?.streak ?? 0}d`, icon: Flame },
+  ];
+
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <div className="max-w-4xl mx-auto px-6 py-12">
-        <header className="mb-12">
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-            }}
-          >
-            <div>
-              <h1
-                style={{
-                  fontSize: "var(--text-3xl)",
-                  fontWeight: 800,
-                  color: "var(--text)",
-                  letterSpacing: "-0.03em",
-                }}
-              >
-                Profile
-              </h1>
-              <p
-                style={{
-                  fontSize: "var(--text-lg)",
-                  color: "var(--text-secondary)",
-                  marginTop: "var(--space-3)",
-                }}
-              >
-                Your institutional identity at Bhavya Foundation.
-              </p>
-            </div>
-            <Link
-              href="/app/learn"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                padding: "var(--space-2) var(--space-4)",
-                background: "transparent",
-                color: "var(--text-secondary)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-md)",
-                fontSize: "var(--text-sm)",
-              }}
-            >
-              My Learning
-            </Link>
+    <div className="min-h-screen bg-[var(--color-bg-primary)]">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-[calc(var(--header-h)+5rem)] sm:px-6 lg:pt-[calc(var(--header-h)+3rem)]">
+        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
+              Profile
+            </h1>
+            <p className="mt-2 text-base text-[var(--color-text-secondary)] sm:text-lg">
+              Your institutional identity at Bhavya Foundation.
+            </p>
           </div>
+          <Link
+            href="/app/learn"
+            className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-primary)] px-4 text-sm font-semibold text-[var(--color-text-secondary)]"
+          >
+            My Learning
+          </Link>
         </header>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 2fr",
-            gap: "var(--space-8)",
-          }}
-        >
-          <div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_2fr] md:gap-8">
+          <section
+            aria-label="Identity"
+            className="rounded-[var(--radius-lg)] border border-[var(--color-border-primary)] bg-[var(--color-bg-elevated)] p-5 sm:p-6"
+          >
             <div
-              style={{
-                width: 120,
-                height: 120,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "var(--border)",
-                borderRadius: "50%",
-                marginBottom: "var(--space-4)",
-              }}
+              aria-hidden="true"
+              className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-brand-forest)] sm:h-24 sm:w-24"
             >
               {initials ? (
-                <span
-                  style={{
-                    fontSize: "var(--text-3xl)",
-                    fontWeight: 800,
-                    color: "var(--text)",
-                  }}
-                >
+                <span className="text-2xl font-extrabold text-[var(--color-brand-ivory)] sm:text-3xl">
                   {initials}
                 </span>
               ) : (
-                <User size={48} style={{ color: "var(--text-secondary)" }} />
+                <User size={40} className="text-[var(--color-brand-ivory)]" />
               )}
             </div>
 
-            <h2
-              style={{
-                fontSize: "var(--text-xl)",
-                fontWeight: 700,
-                color: "var(--text)",
-                marginBottom: "var(--space-1)",
-              }}
-            >
+            <h2 className="break-words text-xl font-bold text-[var(--color-text-primary)]">
               {user.name}
             </h2>
-            <p
-              style={{
-                fontSize: "var(--text-sm)",
-                color: "var(--text-secondary)",
-                marginBottom: "var(--space-4)",
-              }}
-            >
+            <p className="mb-4 break-all text-sm text-[var(--color-text-secondary)]">
               {user.email}
             </p>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "var(--space-2)",
-                flexWrap: "wrap",
-              }}
-            >
-              <span
-                style={{
-                  padding: "4px 12px",
-                  background: "var(--forest)",
-                  color: "var(--bg)",
-                  borderRadius: "var(--radius-sm)",
-                  fontSize: "var(--text-xs)",
-                  fontWeight: 600,
-                }}
-              >
-                {roleLabel}
-              </span>
-            </div>
-          </div>
+            <span className="inline-flex min-h-[32px] items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-forest)] px-3 text-xs font-semibold text-[var(--color-brand-ivory)]">
+              {roleLabel}
+            </span>
+          </section>
 
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--space-6)",
-            }}
-          >
-            <div
-              style={{
-                padding: "var(--space-6)",
-                background: "var(--bg-raised)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-lg)",
-              }}
+          <div className="flex min-w-0 flex-col gap-6">
+            <section
+              aria-label="Learning record"
+              className="rounded-[var(--radius-lg)] border border-[var(--color-border-primary)] bg-[var(--color-bg-elevated)] p-5 sm:p-6"
             >
-              <h3
-                style={{
-                  fontSize: "var(--text-base)",
-                  fontWeight: 700,
-                  color: "var(--text)",
-                  marginBottom: "var(--space-4)",
-                }}
-              >
+              <h3 className="mb-4 text-base font-bold text-[var(--color-text-primary)]">
                 Learning record
               </h3>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, 1fr)",
-                  gap: "var(--space-4)",
-                }}
-              >
-                {[
-                  {
-                    label: "Enrolled",
-                    value: String(enrolledCount),
-                    icon: BookOpen,
-                  },
-                  {
-                    label: "Completed",
-                    value: String(completedCount),
-                    icon: Award,
-                  },
-                  {
-                    label: "Streak",
-                    value: `${student?.streak ?? 0}d`,
-                    icon: Flame,
-                  },
-                ].map((stat) => (
-                  <div key={stat.label} style={{ textAlign: "center" }}>
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="min-w-0 text-center">
                     <stat.icon
                       size={20}
-                      style={{
-                        color: "var(--forest)",
-                        marginBottom: "var(--space-2)",
-                      }}
+                      aria-hidden="true"
+                      className="mx-auto mb-2 text-[var(--color-brand-forest)]"
                     />
-                    <div
-                      style={{
-                        fontSize: "var(--text-2xl)",
-                        fontWeight: 800,
-                        color: "var(--text)",
-                      }}
-                    >
+                    <div className="text-2xl font-extrabold text-[var(--color-text-primary)]">
                       {stat.value}
                     </div>
-                    <div
-                      style={{
-                        fontSize: "var(--text-sm)",
-                        color: "var(--text-secondary)",
-                      }}
-                    >
+                    <div className="break-words text-sm text-[var(--color-text-secondary)]">
                       {stat.label}
                     </div>
                   </div>
                 ))}
               </div>
               {enrolledCount === 0 && (
-                <p
-                  style={{
-                    fontSize: "var(--text-xs)",
-                    color: "var(--text-secondary)",
-                    marginTop: "var(--space-3)",
-                    textAlign: "center",
-                  }}
-                >
+                <p className="mt-3 text-center text-sm text-[var(--color-text-secondary)]">
                   No enrollments yet.{" "}
-                  <Link href="/courses" style={{ textDecoration: "underline" }}>
+                  <Link
+                    href="/courses"
+                    className="inline-flex min-h-[44px] items-center font-semibold underline"
+                  >
                     Browse courses
                   </Link>
-                  .
                 </p>
               )}
-            </div>
+            </section>
 
-            <div
-              style={{
-                padding: "var(--space-6)",
-                background: "var(--bg-raised)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-lg)",
-              }}
+            <section
+              aria-label="Interests"
+              className="rounded-[var(--radius-lg)] border border-[var(--color-border-primary)] bg-[var(--color-bg-elevated)] p-5 sm:p-6"
             >
-              <h3
-                style={{
-                  fontSize: "var(--text-base)",
-                  fontWeight: 700,
-                  color: "var(--text)",
-                  marginBottom: "var(--space-4)",
-                }}
-              >
+              <h3 className="mb-4 text-base font-bold text-[var(--color-text-primary)]">
                 Interests
               </h3>
 
               {interests.length > 0 ? (
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "var(--space-2)",
-                    flexWrap: "wrap",
-                  }}
-                >
+                <div className="flex flex-wrap gap-2">
                   {interests.map((interest) => (
                     <span
                       key={interest}
-                      style={{
-                        padding: "4px 12px",
-                        background: "var(--border)",
-                        color: "var(--text-secondary)",
-                        borderRadius: "var(--radius-sm)",
-                        fontSize: "var(--text-xs)",
-                      }}
+                      className="inline-flex min-h-[32px] items-center rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)] px-3 text-xs font-medium text-[var(--color-text-secondary)]"
                     >
                       {interest}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p
-                  style={{
-                    fontSize: "var(--text-sm)",
-                    color: "var(--text-secondary)",
-                  }}
-                >
+                <p className="text-sm text-[var(--color-text-secondary)]">
                   No interests recorded yet.{" "}
                   <Link
                     href="/onboarding"
-                    style={{ textDecoration: "underline" }}
+                    className="inline-flex min-h-[44px] items-center font-semibold underline"
                   >
                     Complete onboarding
                   </Link>
-                  .
                 </p>
               )}
-            </div>
+            </section>
 
-            <div
-              style={{
-                padding: "var(--space-6)",
-                background: "var(--bg-raised)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-lg)",
-              }}
+            <section
+              aria-label="Security"
+              className="rounded-[var(--radius-lg)] border border-[var(--color-border-primary)] bg-[var(--color-bg-elevated)] p-5 sm:p-6"
             >
-              <h3
-                style={{
-                  fontSize: "var(--text-base)",
-                  fontWeight: 700,
-                  color: "var(--text)",
-                  marginBottom: "var(--space-4)",
-                }}
-              >
+              <h3 className="mb-4 text-base font-bold text-[var(--color-text-primary)]">
                 Security
               </h3>
               <ChangePasswordForm />
-            </div>
+            </section>
           </div>
         </div>
       </div>

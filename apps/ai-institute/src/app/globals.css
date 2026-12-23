@@ -512,8 +512,8 @@ body {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
   background: transparent;
   border: none;
@@ -1527,8 +1527,8 @@ body {
 }
 
 .mobile-menu-close {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid var(--color-border-primary);
