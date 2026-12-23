@@ -87,6 +87,24 @@ export function OsSidebar() {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  // Escape closes the drawer and body scroll locks while it is open, so
+  // the page behind cannot scroll and the drawer can always be dismissed
+  // (founder feedback 2026-12-23: drawers sometimes do not disappear).
+  // Scroll lock is released on close and on unmount.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileOpen]);
   const { user, isLoading } = useAuth();
 
   const userRole = (user?.role || "student") as Role;

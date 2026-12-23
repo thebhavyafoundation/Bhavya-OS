@@ -79,6 +79,23 @@ export function SiteHeader({
     setActiveDropdown(null);
   }, [pathname]);
 
+  // Escape closes the mobile menu and body scroll locks while it is
+  // open, matching the /app and /os drawers (founder feedback
+  // 2026-12-23). Scroll lock is released on close and on unmount.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
     window.addEventListener("scroll", handleScroll, { passive: true });
