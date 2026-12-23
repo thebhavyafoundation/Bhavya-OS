@@ -32,8 +32,17 @@ function useParallax<T extends HTMLElement>() {
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    const onPointer = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--mx", x.toFixed(3));
+      el.style.setProperty("--my", y.toFixed(3));
+    };
+    el.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointermove", onPointer);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -78,7 +87,7 @@ export function ReferenceHero() {
   return (
     <section ref={ref} className={styles.hero} aria-labelledby="hero-heading">
       <img
-        src="/photography/hero/hero-sunrise-generated.svg"
+        src="/photography/hero/hero-exact-scene.svg"
         alt=""
         aria-hidden="true"
         width={1600}
@@ -88,7 +97,15 @@ export function ReferenceHero() {
       />
       <div className={styles.heroScrim} aria-hidden="true" />
       <div className={styles.sunGlow} aria-hidden="true" />
+      <div className={styles.sunRays} aria-hidden="true" />
       <div className={styles.mist} aria-hidden="true" />
+      <div className={styles.mistFar} aria-hidden="true" />
+      <div className={styles.birds} aria-hidden="true">
+        <span /><span /><span /><span /><span />
+      </div>
+      <div className={styles.leaves} aria-hidden="true">
+        <span /><span /><span /><span /><span /><span /><span /><span />
+      </div>
       <svg className={styles.ridgeFar} viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,220 L0,150 L180,90 L340,140 L520,70 L700,130 L880,60 L1060,120 L1240,80 L1440,140 L1440,220 Z" fill="currentColor" />
       </svg>
@@ -104,8 +121,9 @@ export function ReferenceHero() {
         <p className={styles.heroSub}>
           Bhavya Foundation is building an ecosystem where nature thrives,
           knowledge is accessible, heritage is preserved, and communities
-          flourish together. Not yet registered — stated plainly.
+          flourish together.
         </p>
+        <p className={styles.heroTruth}>Not yet registered — stated plainly.</p>
         <div className={styles.heroCtas}>
           <Link href="#missions" prefetch={false} className={styles.goldButton}>
             Explore Bhavya
