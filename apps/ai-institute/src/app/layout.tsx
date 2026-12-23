@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
 import { AppProviders } from "@/lib/providers/AppProviders";
+import { BhavyaAssistant } from "@/components/assistant/BhavyaAssistant";
 import { siteMetadata } from "@/lib/seo/site-metadata";
 
 // Fonts use system stacks defined in globals.css, NOT next/font/google and
@@ -58,6 +59,7 @@ export default function RootLayout({
           <SiteHeader variant="default" />
           <main id="main-content">{children}</main>
           <SiteFooter />
+          <BhavyaAssistant />
         </AppProviders>
       </body>
     </html>
