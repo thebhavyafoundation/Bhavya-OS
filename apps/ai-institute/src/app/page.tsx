@@ -11,7 +11,6 @@ import { ReferenceHero } from "@/components/reference/ReferenceSections";
 import { FourPillars } from "@/components/home/FourPillars";
 import { CurriculumGrid } from "@/components/site/CurriculumGrid";
 import { InfographicCard } from "@/components/site/InfographicCard";
-import { PublicStoryShell } from "@/components/site/PublicStoryShell";
 import { LearningJourney } from "@/components/home/LearningJourney";
 import { ActiveLearning } from "@/components/home/ActiveLearning";
 import { SmallTiles } from "@/components/home/SmallTiles";
@@ -127,7 +126,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-        <PublicStoryShell />
+        
         <WhereWeStand />
         <LearningJourney />
         <ActiveLearning />
