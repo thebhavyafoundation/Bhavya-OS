@@ -16,4 +16,15 @@ describe("hero logo typography (founder feedback 2026-12-24)", () => {
     expect(src).toContain("/brand/logo-hero.svg");
     expect(src).not.toContain("logoDepth");
   });
+  it("founder sunrise hero + mission images placed, night image excluded", () => {
+    const ref = read("src/components/reference/ReferenceSections.tsx");
+    expect(ref).toContain("/photography/founder/hero-sunrise-himalaya.svg");
+    expect(read("src/app/forest/page.tsx")).toContain("forest-deodar-stream.svg");
+    expect(read("src/app/heritage/page.tsx")).toContain("heritage-temple-golden-hour.svg");
+    expect(read("src/app/knowledge/page.tsx")).toContain("knowledge-library-reading.svg");
+    expect(read("src/app/community/page.tsx")).toContain("community-learning-circle.svg");
+    for (const f of ["hero-sunrise-himalaya.svg","forest-deodar-stream.svg","heritage-temple-golden-hour.svg","knowledge-library-reading.svg","community-learning-circle.svg"]) {
+      expect(existsSync(join(process.cwd(), "public/photography/founder", f))).toBe(true);
+    }
+  });
 });

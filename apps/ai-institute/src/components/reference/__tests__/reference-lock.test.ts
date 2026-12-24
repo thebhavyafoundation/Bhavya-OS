@@ -18,7 +18,7 @@ describe("reference design lock (Image 1)", () => {
     expect(ref).toContain("<em>Generations.</em>");
     expect(ref).toContain("Explore Bhavya");
     expect(ref).toContain("Enter Knowledge");
-    expect(ref).toContain("/brand/logo-official.svg");
+    expect(ref).toContain("/brand/logo-hero.svg");
     expect(ref).not.toContain("logo-ivory");
     expect(ref).not.toContain("Knowledge, for every valley");
     expect(read("app/page.tsx")).toContain("<ReferenceHero />");
@@ -104,7 +104,7 @@ describe("exact hero scene (founder 2026-12-23 19:29, homepage only)", () => {
   const ref = read("components/reference/ReferenceSections.tsx");
   const css = read("components/reference/ReferenceSections.module.css");
   it("uses exact scene asset, animated layers, truth line separate", () => {
-    expect(ref).toContain("hero-sunset-peak.svg");
+    expect(ref).toContain("hero-sunrise-himalaya.svg");
     for (const cls of ["sunRays", "mistFar", "birds", "leaves", "heroTruth"]) {
       expect(ref).toContain(cls);
       expect(css).toContain(`.${cls}`);
@@ -125,7 +125,8 @@ describe("sunset peak + 3D logo hero (founder 2026-12-24 09:58)", () => {
   const css = read("components/reference/ReferenceSections.module.css");
   it("exact official logo composited 3D, exact colours, never redrawn/ivory", () => {
     expect(ref).toContain("logo3d");
-    expect((ref.match(/logo-official\.svg/g) || []).length).toBe(3);
+    expect((ref.match(/logo-hero\.svg/g) || []).length).toBe(1);
+    expect(ref).not.toContain("logoDepth");
     expect(ref).not.toContain("20 DECEMBER");
     expect(css).toContain(".logoFace");
     expect(css).toContain("logoFloat");

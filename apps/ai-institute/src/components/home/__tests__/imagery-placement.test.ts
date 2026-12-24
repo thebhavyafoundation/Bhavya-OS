@@ -21,12 +21,12 @@ describe("founder imagery placement (2026-12-23)", () => {
     const about = read("app/about/page.tsx");
     expect(about).toContain("mission-figure.svg");
     expect(about).toContain("banyan.svg");
-    expect(about).not.toContain("/images/about-hero.webp");
+    expect(about).not.toContain("/images/about-hero.svg");
   });
   it("mission heroes carry their scenes", () => {
-    expect(read("app/forest/page.tsx")).toContain("forest-hero.svg");
-    expect(read("app/knowledge/page.tsx")).toContain("knowledge-student.svg");
-    expect(read("app/heritage/page.tsx")).toContain("heritage-hero.svg");
-    expect(read("app/community/page.tsx")).toContain("community-hero.svg");
+    expect(read("app/forest/page.tsx")).toContain("forest-deodar-stream.svg");
+    expect(read("app/knowledge/page.tsx")).toContain("knowledge-library-reading.svg");
+    expect(read("app/heritage/page.tsx")).toContain("heritage-temple-golden-hour.svg");
+    expect(read("app/community/page.tsx")).toContain("community-learning-circle.svg");
   });
 });

@@ -87,7 +87,9 @@ export function ReferenceHero() {
   return (
     <section ref={ref} className={styles.hero} aria-labelledby="hero-heading">
       <img
-        src="/photography/hero/hero-sunset-peak.svg"
+        src="/photography/founder/hero-sunrise-himalaya.svg"
+        srcSet="/photography/founder/hero-sunrise-himalaya-phone.svg 645w, /photography/founder/hero-sunrise-himalaya.svg 1344w"
+        sizes="100vw"
         alt=""
         aria-hidden="true"
         width={1600}
@@ -114,6 +116,7 @@ export function ReferenceHero() {
       </svg>
       <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
         <img src="/brand/logo-hero.svg" alt="" aria-hidden="true" width={800} height={784} className={styles.logoFace} />
+        <span aria-hidden="true" className={styles.logoShine} />
       </div>
       <div className={styles.heroInner}>
         <h1 id="hero-heading" className={styles.heroTitle}>

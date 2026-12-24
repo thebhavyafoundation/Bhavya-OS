@@ -162,4 +162,4 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - #119 closed as superseded by #131 (merged 4d2f6bd, live fingerprint verified 2026-12-23); evidence comment already on #119.
 - #102 recreated on current master: seeded /os/github/repositories and [id] pages (test-seed rows, invented health/Bhavya scores) replaced with redirect to real read-only /os/github; guard test github-seeded-subpages.test.ts. Rollback: revert PR.
 
-- 2026-12-24 founder feedback: hero logo blur root cause = 3 offset ivory ghost layers; founder picked F Golden Hour Official from sunrise options; single crisp official lockup + centred sun glow + masked shine sweep shipped, mission heroes same.
+- 2026-12-24 founder feedback: hero logo blur root cause = 3 offset ivory ghost layers; founder picked F Golden Hour Official from sunrise options; single crisp official lockup + centred sun glow + masked shine sweep; founder Himalayan sunrise full hero background (watermark cropped out) animated above; founder images placed Forest stream/Heritage temple/Knowledge library/Community learning circle, illustrative alt text, night-moon image excluded per founder.
