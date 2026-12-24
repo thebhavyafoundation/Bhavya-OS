@@ -126,7 +126,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-        
         <WhereWeStand />
         <LearningJourney />
         <ActiveLearning />

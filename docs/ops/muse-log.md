@@ -166,4 +166,10 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 
 - 2026-12-24 founder copy directive: transparent, never over-explained. Removed not-yet-registered repetition from hero/header/assistant; one formal-status line in footer; support page rewritten confident with no registered/80G/donation claim (false registered-trust 80G copy removed); module empty state confident. Guard test copy-confidence.test.ts.
 
-- 2026-12-24 founder feedback: Chapter 1/2/3 story portion removed from homepage hero.
+- 2026-12-24 founder feedback: Community pillar card foreign-stock children planting replaced with rural Himachal learning circle (Gemini asset 2026-12-23, watermark cropped, AI-generated illustrative alt, never a claimed real Bhavya event). Audit: Heritage gopuram (not Himachal) -> Himachal stone-slate temple; Forest generic canopy -> Himachal deodar stream; Knowledge student already Indian/Himalayan, kept. Same three scenes replace course covers reusing them. Guard test imagery-placement.test.ts. Rollback: revert PR.
+
+## 2026-12-24 icon system completion (founder audit)
+
+9/27 icons defined-only, decorative categories missing. Wired all icons to real surfaces + BhavyaDecor dividers/patterns/spots/loading + guard test. Notifications defined-only (no system, no fake bell).
+
+- 2026-12-24 founder feedback: Chapter 1/2/3 PublicStoryShell portion removed from homepage (hero/pillars intact); guard test homepage-no-chapters.
