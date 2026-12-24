@@ -11,6 +11,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { BhavyaIcon } from "@/components/reference/BhavyaIcons";
 import { useAuth } from "@/components/AuthProvider";
 import type { AddressedLesson } from "@/lib/course-navigation";
 
@@ -63,7 +64,11 @@ export function LessonNav({
               : "inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-lg border border-emerald-600 px-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
           }
         >
-          <CheckCircle2 aria-hidden className="h-5 w-5" />
+          {done ? (
+            <BhavyaIcon name="excellence" size={20} />
+          ) : (
+            <CheckCircle2 aria-hidden className="h-5 w-5" />
+          )}
           {done ? "Ho gaya ✓" : saving ? "Save ho raha hai…" : "Ho gaya ✓"}
         </button>
         {next ? (

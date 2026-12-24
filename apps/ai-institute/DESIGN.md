@@ -170,6 +170,17 @@ functions only — no statistics from the design sheet are used anywhere.
 | Medal | Excellence / completion | Lesson Ho gaya, Demo Day |
 | Home / Book / Compass / Profile / Search / Bell / Menu | App navigation | App nav, header, OS |
 
-Patterns: leaf, contour, trees, mountains. Decorative: sun, branch,
-waves, ridges. Dividers: ridge, sunrise, tree. Spot: books, globe,
-temple, family. Loading: B mark, branch, sunrise, waves.
+Audit 2026-12-24: icons render through `BhavyaIcon` on the pillar bar,
+mission focus strips, header (search/profile/menu), app nav
+(home/learn/missions/community/profile/forest/research/excellence/
+service), lesson Ho gaya completed state (excellence medal) and the
+governance values row (integrity/stewardship/innovation/service).
+Notifications icon is defined only — no notification system exists,
+so no fake bell is shown. FourPillars cards still use raw Lucide
+glyphs (Knowledge = book there, brain in the pillar bar).
+
+Decorative system (`BhavyaDecor.tsx`): dividers ridge/sunrise/tree
+(sunrise under every mission focus strip, tree on /governance),
+patterns leaf/contour/trees/mountains (contour band on /governance),
+spot medallions books/globe/temple/family (/governance), sunrise
+loading mark (/courses and /app loading). Reduced-motion static.

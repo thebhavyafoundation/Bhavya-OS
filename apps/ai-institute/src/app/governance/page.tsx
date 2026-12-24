@@ -6,6 +6,12 @@ import { SectionHeader } from "@/components/site/SectionHeader";
 import { HubCard } from "@/components/site/HubCard";
 import { CTABand } from "@/components/site/CTABand";
 import { DiagramBlock } from "@/components/editorial/DiagramBlock";
+import { BhavyaIcon, type BhavyaIconName } from "@/components/reference/BhavyaIcons";
+import {
+  PatternBand,
+  SectionDivider,
+  SpotMedallions,
+} from "@/components/reference/BhavyaDecor";
 
 export const metadata: Metadata = {
   title: "Governance — Bhavya Foundation",
@@ -63,6 +69,13 @@ const governancePaths = [
       "Financial disclosures, governance records, project tracking, and releases.",
     status: "available" as const,
   },
+];
+
+const trusteeValues: { icon: BhavyaIconName; label: string; line: string }[] = [
+  { icon: "integrity", label: "Integrity", line: "Records that do not exaggerate" },
+  { icon: "stewardship", label: "Stewardship", line: "Held for future generations" },
+  { icon: "innovation", label: "Innovation", line: "Responsible AI, human oversight" },
+  { icon: "service", label: "Service", line: "Authority flows down, accountability up" },
 ];
 
 const authorityChain = [
@@ -148,6 +161,34 @@ export default function GovernancePage() {
           </div>
         </div>
       </Section>
+
+      <SectionDivider variant="tree" />
+      <Section>
+        <SectionHeader
+          label="Values"
+          title="What every Trustee owes"
+          description="Loyalty, care, integrity, stewardship, and a duty to future generations."
+        />
+        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          {trusteeValues.map((v) => (
+            <li
+              key={v.label}
+              className="rounded-xl border border-border bg-bg-raised px-4 py-5 text-center"
+              style={{ color: "var(--color-brand-forest)" }}
+            >
+              <BhavyaIcon name={v.icon} size={28} />
+              <p style={{ fontWeight: 600, marginTop: "0.5rem" }}>{v.label}</p>
+              <p style={{ color: "var(--color-text-secondary)", fontSize: "var(--text-sm)" }}>
+                {v.line}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div style={{ marginTop: "2rem" }}>
+          <SpotMedallions />
+        </div>
+      </Section>
+      <PatternBand pattern="contour" />
 
       <Section>
         <SectionHeader

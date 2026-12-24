@@ -165,3 +165,7 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - 2026-12-24 founder feedback: hero logo blur root cause = 3 offset ivory ghost layers; founder picked F Golden Hour Official from sunrise options; single crisp official lockup + centred sun glow + masked shine sweep; founder Himalayan sunrise full hero background (watermark cropped out) animated above; founder images placed Forest stream/Heritage temple/Knowledge library/Community learning circle, illustrative alt text, night-moon image excluded per founder.
 
 - 2026-12-24 founder copy directive: transparent, never over-explained. Removed not-yet-registered repetition from hero/header/assistant; one formal-status line in footer; support page rewritten confident with no registered/80G/donation claim (false registered-trust 80G copy removed); module empty state confident. Guard test copy-confidence.test.ts.
+
+## 2026-12-24 icon system completion (founder audit)
+
+9/27 icons defined-only, decorative categories missing. Wired all icons to real surfaces + BhavyaDecor dividers/patterns/spots/loading + guard test. Notifications defined-only (no system, no fake bell).
