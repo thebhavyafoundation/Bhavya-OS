@@ -34,7 +34,7 @@ describe("home UI-library transformation", () => {
       join(__dirname, "..", "..", "..", "reference", "ReferenceSections.tsx"),
       "utf8",
     );
-    expect(ref).toContain("/photography/hero/hero-exact-scene.svg");
+    expect(ref).toContain("/photography/hero/hero-sunset-peak.svg");
     expect(ref).toContain("Building for");
     expect(ref).toContain("Generations.");
     expect(ref).not.toContain("logo-ivory");
