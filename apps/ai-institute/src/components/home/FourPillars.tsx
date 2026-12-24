@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { TreePine, BookOpen, Landmark, Users, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BhavyaIcon, type BhavyaIconName } from "@/components/reference/BhavyaIcons";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { TiltCard } from "@/components/motion/TiltCard";
@@ -13,12 +14,13 @@ const LazyMistScene = dynamic(() => import("@/components/three/MistScene"), {
   loading: () => null,
 });
 
-const iconMap = {
-  forest: TreePine,
-  knowledge: BookOpen,
-  heritage: Landmark,
-  community: Users,
-} as const;
+/* Founder sheet mission icons: tree / brain / temple / people. */
+const iconMap: Record<string, BhavyaIconName> = {
+  forest: "forest",
+  knowledge: "knowledge",
+  heritage: "heritage",
+  community: "community",
+};
 
 /* Himachal imagery, placed by meaning (founder feedback 2026-12-24):
    AI-generated illustrative scenes of rural Himachal Pradesh — not
@@ -83,7 +85,7 @@ export function FourPillars() {
 
         <div className="home-pillar-grid">
           {PILLARS.map((p, i) => {
-            const Icon = iconMap[p.id];
+            const iconName = iconMap[p.id];
             const card = (
               <a href={p.href} className="home-pillar-card">
                 <img
@@ -100,7 +102,7 @@ export function FourPillars() {
                   }}
                   aria-hidden="true"
                 >
-                  <Icon size={22} />
+                  <BhavyaIcon name={iconName} size={22} />
                 </span>
                 <span className="home-pillar-name">{p.name}</span>
                 <span className="home-pillar-blurb">{p.blurb}</span>
