@@ -129,7 +129,7 @@ repeating decoration:
 | Image | Surface | Why |
 | --- | --- | --- |
 | Sunrise ridges + 3D logo | Homepage hero | Identity statement |
-| Forest canopy / student / temple / children planting | FourPillars mission cards | Each mission shows itself |
+| Himachal deodar stream / student / Himachal stone temple / rural Himachal learning circle | FourPillars mission cards | Each mission shows itself, in Himachal (founder 2026-12-24; AI-generated illustrative scenes, never claimed as real Bhavya events) |
 | Seedling | Homepage FinalCta background | Growth closing statement, text on scrim |
 | Mission figure | /about hero | Mission statement (fixes broken about-hero path) |
 | Banyan | /about mission panel | Roots / founder / heritage |

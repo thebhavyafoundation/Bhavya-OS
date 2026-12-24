@@ -95,7 +95,8 @@ export function accessTierLabel(level: CourseLevel): string {
   return "Free account — sign in karke seekho";
 }
 
-/** Cover imagery per course, from the founder image set placed in #122. */
+/** Cover imagery per course. Himachal scenes are AI-generated
+ * illustrative images, not photographs of real Bhavya events. */
 const COVERS: Record<string, { src: string; alt: string }> = {
   "ai-foundations": {
     src: "/brand/imagery/knowledge-student.svg",
@@ -110,16 +111,16 @@ const COVERS: Record<string, { src: string; alt: string }> = {
     alt: "A great banyan tree with deep roots",
   },
   "deep-learning": {
-    src: "/brand/imagery/forest-canopy.svg",
-    alt: "Dense green Himalayan forest canopy from above",
+    src: "/brand/imagery/forest-himachal.svg",
+    alt: "Illustrative image: a stream through deodar forest in Himachal Pradesh",
   },
   "mathematics-for-ai": {
-    src: "/brand/imagery/temple.svg",
-    alt: "Carved stone temple tower",
+    src: "/brand/imagery/heritage-himachal.svg",
+    alt: "Illustrative image: a stone-and-slate Himachal temple in the hills",
   },
   "ai-safety": {
-    src: "/brand/imagery/children-planting.svg",
-    alt: "Children and a mentor planting a sapling together",
+    src: "/brand/imagery/community-himachal.svg",
+    alt: "Illustrative image: a teacher and children learning together in a rural Himachal village",
   },
   transformers: {
     src: "/brand/imagery/forest-hero.svg",
