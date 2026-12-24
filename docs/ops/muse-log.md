@@ -173,3 +173,5 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 9/27 icons defined-only, decorative categories missing. Wired all icons to real surfaces + BhavyaDecor dividers/patterns/spots/loading + guard test. Notifications defined-only (no system, no fake bell).
 
 - 2026-12-24 founder feedback: Chapter 1/2/3 PublicStoryShell portion removed from homepage (hero/pillars intact); guard test homepage-no-chapters.
+
+- 2026-12-24 founder feedback follow-up: Chapter I-IV kickers removed from homepage sections (sections kept, plain kickers).
