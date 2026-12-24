@@ -561,3 +561,28 @@
 .heroInner{padding-bottom:clamp(1.4rem,4vh,2.4rem)}
 .pillar{padding:1.15rem 1rem 1.3rem}
 @media (max-width:760px){.hero{padding-top:calc(var(--header-h) + 1.6rem)}.pillar{padding:1rem .7rem 1.15rem}}
+
+/* ---- Sunset peak + 3D official logo (founder 2026-12-24 09:58) ----
+   Image 1: sunset peak scene, exact logo 3D exact colours top-centre.
+   Image 2: Building for / Generations. left, subcopy, CTAs, pillar bar.
+   Logo = official asset composited in 3 depth layers, never redrawn. */
+.hero{background:#1a0f14}
+.heroBg{object-position:50% 46%}
+.heroScrim{background:linear-gradient(92deg,rgba(247,244,236,.88) 0%,rgba(247,244,236,.62) 30%,rgba(247,244,236,.12) 52%,rgba(247,244,236,0) 66%),linear-gradient(0deg,rgba(6,24,18,.5),rgba(6,24,18,0) 38%),linear-gradient(180deg,rgba(247,244,236,.35),rgba(247,244,236,0) 30%)}
+.logo3d{position:relative;z-index:2;width:clamp(168px,17vw,228px);margin:0 auto;perspective:900px;animation:logoFloat 7s ease-in-out infinite alternate;filter:drop-shadow(0 22px 28px rgba(20,8,4,.45))}
+.logo3d img{display:block;width:100%;height:auto}
+.logoDepth,.logoDepth2{position:absolute;inset:0;opacity:.35;filter:brightness(0) sepia(1) hue-rotate(60deg) saturate(2)}
+.logoDepth{transform:translate(3px,4px)}
+.logoDepth2{transform:translate(1.5px,2px);opacity:.5}
+.logoFace{position:relative;transform:rotateY(calc(var(--mx,0)*-7deg)) rotateX(calc(var(--my,0)*5deg));transition:transform .35s ease}
+@keyframes logoFloat{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.heroInner{padding-top:clamp(.6rem,2vh,1.4rem)}
+.sunGlow{left:51%;top:52%}
+.sunRays{left:51%;top:52%;opacity:.5}
+@media (max-width:760px){
+  .logo3d{width:158px}
+  .heroBg{object-position:56% 44%}
+  .heroScrim{background:linear-gradient(180deg,rgba(247,244,236,.82) 0%,rgba(247,244,236,.55) 34%,rgba(247,244,236,.14) 58%,rgba(6,24,18,.42) 100%)}
+  .sunGlow,.sunRays{left:58%;top:46%}
+}
+@media (prefers-reduced-motion:reduce){.logo3d{animation:none}.logoFace{transform:none;transition:none}}

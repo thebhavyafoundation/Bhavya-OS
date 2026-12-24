@@ -87,7 +87,7 @@ export function ReferenceHero() {
   return (
     <section ref={ref} className={styles.hero} aria-labelledby="hero-heading">
       <img
-        src="/photography/hero/hero-exact-scene.svg"
+        src="/photography/hero/hero-sunset-peak.svg"
         alt=""
         aria-hidden="true"
         width={1600}
@@ -112,6 +112,11 @@ export function ReferenceHero() {
       <svg className={styles.ridgeNear} viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,220 L0,180 L220,120 L430,170 L650,105 L870,165 L1090,115 L1280,160 L1440,125 L1440,220 Z" fill="currentColor" />
       </svg>
+      <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
+        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth} />
+        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth2} />
+        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoFace} />
+      </div>
       <div className={styles.heroInner}>
         <h1 id="hero-heading" className={styles.heroTitle}>
           Building for
