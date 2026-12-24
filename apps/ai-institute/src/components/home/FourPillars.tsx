@@ -20,13 +20,14 @@ const iconMap = {
   community: Users,
 } as const;
 
-/* Founder-supplied imagery, placed by meaning (2026-12-23): each mission
-   card carries its own image; chapters below keep rights-cleared photos. */
+/* Himachal imagery, placed by meaning (founder feedback 2026-12-24):
+   AI-generated illustrative scenes of rural Himachal Pradesh — not
+   photographs of real Bhavya events or learners. */
 const pillarPhoto: Record<string, { src: string; alt: string }> = {
-  forest: { src: "/brand/imagery/forest-canopy.svg", alt: "Dense green Himalayan forest canopy from above" },
+  forest: { src: "/brand/imagery/forest-himachal.svg", alt: "Illustrative image: a stream through deodar forest in Himachal Pradesh" },
   knowledge: { src: "/brand/imagery/knowledge-student.svg", alt: "A student learning on a laptop in warm light" },
-  heritage: { src: "/brand/imagery/temple.svg", alt: "Carved stone temple tower" },
-  community: { src: "/brand/imagery/children-planting.svg", alt: "Children and a mentor planting a sapling together" },
+  heritage: { src: "/brand/imagery/heritage-himachal.svg", alt: "Illustrative image: a stone-and-slate Himachal temple in the hills" },
+  community: { src: "/brand/imagery/community-himachal.svg", alt: "Illustrative image: a teacher and children learning together in a rural Himachal village" },
 };
 
 const accentVar: Record<string, string> = {

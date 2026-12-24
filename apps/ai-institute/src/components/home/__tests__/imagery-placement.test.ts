@@ -5,13 +5,20 @@ import { describe, expect, it } from "vitest";
 const srcRoot = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(srcRoot, p), "utf8");
 
-describe("founder imagery placement (2026-12-23)", () => {
+describe("founder imagery placement (2026-12-23, Himachal pillar scenes 2026-12-24)", () => {
   it("places each mission image on its own pillar card", () => {
     const src = read("components/home/FourPillars.tsx");
-    for (const img of ["forest-canopy", "knowledge-student", "temple", "children-planting"]) {
+    for (const img of ["forest-himachal", "knowledge-student", "heritage-himachal", "community-himachal"]) {
       expect(src).toContain(`/brand/imagery/${img}.svg`);
       expect(existsSync(join(srcRoot, "..", "public", "brand", "imagery", `${img}.svg`))).toBe(true);
     }
+  });
+  it("pillar cards carry no foreign-stock scenes (founder 2026-12-24)", () => {
+    const src = read("components/home/FourPillars.tsx");
+    for (const img of ["children-planting", "forest-canopy", "temple.svg"]) {
+      expect(src).not.toContain(img);
+    }
+    expect(src).toContain("Illustrative image");
   });
   it("seedling closes the homepage, robot presents Meet Bhavya", () => {
     expect(read("components/home/FinalCta.tsx")).toContain("seedling.svg");
