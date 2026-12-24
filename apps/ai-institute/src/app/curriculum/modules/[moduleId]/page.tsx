@@ -117,12 +117,11 @@ export default async function ModulePage({ params }: ModulePageProps) {
             </p>
           </>
         ) : (
-          // Most modules are catalogued before their lessons are authored, so
-          // this is the common path, not an edge case. It is stated plainly
-          // and given somewhere to go, rather than rendering an empty list.
+          // Catalogued modules whose lessons are still in development get a
+          // confident label and a clear next step.
           <EmptyState
-            title="No lessons published for this module yet"
-            description="The module is part of the curriculum and its objectives and prerequisites are recorded, but its lessons are still being written. Nothing here is locked or missing from your progress record."
+            title="Lessons in development"
+            description="This module is part of the Bhavya curriculum. Its lessons will appear here as they are published — explore the published modules in the meantime."
             meta={`Topics on record: ${mod.topics.length} · Standards mapped: ${standards.length}`}
             action={
               <Link className="btn btn-secondary" href="/curriculum">

@@ -12,9 +12,9 @@ const css = readFileSync(
 );
 
 describe("home UI-library transformation", () => {
-  it("states honest status and cites counts", () => {
-    expect(src).toContain("Not yet registered");
-    expect(src).toContain("planned, not built");
+  it("confident product copy, cites counts (founder 2026-12-24)", () => {
+    expect(src).not.toContain("Not yet registered");
+    expect(src).not.toContain("stated plainly");
     expect(src).toContain("Bhavya OS catalogue");
   });
 
@@ -34,7 +34,7 @@ describe("home UI-library transformation", () => {
       join(__dirname, "..", "..", "..", "reference", "ReferenceSections.tsx"),
       "utf8",
     );
-    expect(ref).toContain("/photography/hero/hero-sunset-peak.svg");
+    expect(ref).toContain("/photography/founder/hero-sunrise-himalaya.svg");
     expect(ref).toContain("Building for");
     expect(ref).toContain("Generations.");
     expect(ref).not.toContain("logo-ivory");

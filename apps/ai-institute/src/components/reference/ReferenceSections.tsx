@@ -7,7 +7,7 @@
  *
  * Truth overrides vs the reference artwork: no invented impact stats
  * (hectares / trees / water bodies), commitment tense for planned work,
- * Support Us routes to the honest support page (not yet registered).
+ * Support Us routes to the support page; formal status lives in the footer.
  * Images persist after arrival: no reveal/parallax fade to invisible.
  */
 import { useEffect, useRef } from "react";
@@ -87,7 +87,9 @@ export function ReferenceHero() {
   return (
     <section ref={ref} className={styles.hero} aria-labelledby="hero-heading">
       <img
-        src="/photography/hero/hero-sunset-peak.svg"
+        src="/photography/founder/hero-sunrise-himalaya.svg"
+        srcSet="/photography/founder/hero-sunrise-himalaya-phone.svg 645w, /photography/founder/hero-sunrise-himalaya.svg 1344w"
+        sizes="100vw"
         alt=""
         aria-hidden="true"
         width={1600}
@@ -113,9 +115,8 @@ export function ReferenceHero() {
         <path d="M0,220 L0,180 L220,120 L430,170 L650,105 L870,165 L1090,115 L1280,160 L1440,125 L1440,220 Z" fill="currentColor" />
       </svg>
       <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth} />
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth2} />
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoFace} />
+        <img src="/brand/logo-hero.svg" alt="" aria-hidden="true" width={800} height={784} className={styles.logoFace} />
+        <span aria-hidden="true" className={styles.logoShine} />
       </div>
       <div className={styles.heroInner}>
         <h1 id="hero-heading" className={styles.heroTitle}>
@@ -128,7 +129,6 @@ export function ReferenceHero() {
           knowledge is accessible, heritage is preserved, and communities
           flourish together.
         </p>
-        <p className={styles.heroTruth}>Not yet registered — stated plainly.</p>
         <div className={styles.heroCtas}>
           <Link href="#missions" prefetch={false} className={styles.goldButton}>
             Explore Bhavya

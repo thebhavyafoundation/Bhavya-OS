@@ -86,9 +86,9 @@ export const PUBLIC_KB: KbEntry[] = [
   {
     match: /register|registration|trust|80g|donat|support us|paisa|donation/i,
     answer:
-      "Sach ye hai: Bhavya Foundation is not yet registered, so we do not accept donations as a registered trust and there is no 80G benefit to claim. Support today means volunteering, learning with us, and spreading the word — registration status is stated plainly on the site.",
+      "Bhavya Foundation's formal registration is pending, so donations and 80G tax benefits are not available at this stage. The strongest support today is learning with us, volunteering, and spreading the word.",
     links: [
-      { label: "Support honestly", href: "/volunteer" },
+      { label: "Volunteer with Bhavya", href: "/volunteer" },
       { label: "About Bhavya", href: "/about" },
     ],
   },

@@ -571,9 +571,6 @@
 .heroScrim{background:linear-gradient(92deg,rgba(247,244,236,.88) 0%,rgba(247,244,236,.62) 30%,rgba(247,244,236,.12) 52%,rgba(247,244,236,0) 66%),linear-gradient(0deg,rgba(6,24,18,.5),rgba(6,24,18,0) 38%),linear-gradient(180deg,rgba(247,244,236,.35),rgba(247,244,236,0) 30%)}
 .logo3d{position:relative;z-index:2;width:clamp(168px,17vw,228px);margin:0 auto;perspective:900px;animation:logoFloat 7s ease-in-out infinite alternate;filter:drop-shadow(0 22px 28px rgba(20,8,4,.45))}
 .logo3d img{display:block;width:100%;height:auto}
-.logoDepth,.logoDepth2{position:absolute;inset:0;opacity:.35;filter:brightness(0) sepia(1) hue-rotate(60deg) saturate(2)}
-.logoDepth{transform:translate(3px,4px)}
-.logoDepth2{transform:translate(1.5px,2px);opacity:.5}
 .logoFace{position:relative;transform:rotateY(calc(var(--mx,0)*-7deg)) rotateX(calc(var(--my,0)*5deg));transition:transform .35s ease}
 @keyframes logoFloat{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 .heroInner{padding-top:clamp(.6rem,2vh,1.4rem)}
@@ -586,3 +583,12 @@
   .sunGlow,.sunRays{left:58%;top:46%}
 }
 @media (prefers-reduced-motion:reduce){.logo3d{animation:none}.logoFace{transform:none;transition:none}}
+
+/* Founder 2026-12-24: F Golden Hour Official — light sweep masked by the
+   single crisp official lockup; entrance rise for hero copy above the
+   founder sunrise background. Reduced-motion: static. */
+.logoShine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgb(255 244 214/.55) 48%,transparent 62%);background-size:260% 100%;background-position:120% 0;-webkit-mask-image:url("/brand/logo-hero.svg");mask-image:url("/brand/logo-hero.svg");-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:logoShineSweep 7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes logoShineSweep{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+.heroInner{animation:heroRise .9s ease-out both}
+@keyframes heroRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.logoShine{animation:none;opacity:0}.heroInner{animation:none}}

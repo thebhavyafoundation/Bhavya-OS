@@ -133,9 +133,11 @@ export function CalmHero() {
       <div className={styles.heroGlow} aria-hidden="true" />
       <div className={styles.heroStage}>
         <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerBack} />
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerMid} />
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerFront} />
+          {/* Single crisp official lockup (founder feedback 2026-12-24):
+              offset ivory depth layers ghosted the BHAVYA / FOUNDATION /
+              NATURE.KNOWLEDGE.HERITAGE lettering over the sunrise. */}
+          <img src="/brand/logo-hero.svg" alt="" aria-hidden="true" width={800} height={784} className={styles.logoLayerFront} />
+          <span aria-hidden="true" className={styles.logoShine} />
         </div>
       </div>
       <div className={styles.heroInner}>
@@ -145,7 +147,7 @@ export function CalmHero() {
         <p className={styles.heroSub}>
           Connectivity hai. Kami hai infrastructure ki — devices, labs,
           mentors aur structured learning ki. Bhavya Foundation is building
-          that bridge, digitally first. Not yet registered — stated plainly.
+          that bridge, digitally first.
         </p>
         <div className={styles.heroCtas}>
           <button
@@ -353,7 +355,7 @@ export function MethodAccordion() {
 /* BoardUI-style OS preview + UIArc robot guide dialog.                */
 /* ------------------------------------------------------------------ */
 const ANSWERS: Record<string, string> = {
-  lab: "Pehla lab planned hai, built nahi. Pehle apni community mein, phir panchayat, phir district. Foundation abhi registered bhi nahi hai — sach yahi hai.",
+  lab: "Pehla lab apni community mein khulega, phir panchayat, phir district. Digital institute pehle, physical lab uske baad.",
   courses: "Academy mein real courses aur authored lessons hain, registry mein modules catalogued hain, kuch published hain. Numbers upar chart mein source ke saath diye hain.",
   start: "Sahi sawal se shuru karo: Context → Task → Format → Check. Pehla lesson free hai, phone par chalega.",
 };

@@ -34,10 +34,10 @@ describe("assistant permission matrix", () => {
 });
 
 describe("assistant routing and refusals", () => {
-  it("public truth: not yet registered, no 80G claim", () => {
+  it("public truth: registration pending, no 80G claim", () => {
     const r = routeAssistant(null, "Donation par 80G milega?");
-    expect(r.answer).toContain("not yet registered");
-    expect(r.answer).toContain("no 80G");
+    expect(r.answer).toContain("registration is pending");
+    expect(r.answer).toContain("80G tax benefits are not available");
   });
 
   it("private leak prompts refused for every role incl admin", () => {
