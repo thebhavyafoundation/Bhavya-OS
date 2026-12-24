@@ -14,6 +14,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import styles from "./ReferenceSections.module.css";
 import { BhavyaIcon, type BhavyaIconName } from "./BhavyaIcons";
+import { SectionDivider } from "./BhavyaDecor";
 
 /* Subtle parallax on the background only; copy never moves or fades.
    Reduced-motion: fully static. */
@@ -223,6 +224,7 @@ export function MissionHero(props: MissionHeroProps) {
           ))}
         </ul>
       </section>
+      <SectionDivider variant="sunrise" />
     </>
   );
 }
@@ -231,7 +233,7 @@ export const FOREST_FOCUS = [
   { icon: "agriculture", label: "Reforestation" },
   { icon: "water", label: "Water Security" },
   { icon: "stewardship", label: "Wildlife Protection" },
-  { icon: "stewardship", label: "Sustainable Living" },
+  { icon: "energy", label: "Sustainable Living" },
   { icon: "mountains", label: "Climate Action" },
 ] as const;
 

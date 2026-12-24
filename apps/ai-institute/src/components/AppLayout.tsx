@@ -6,33 +6,21 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { getNavItems } from "@/lib/useNavigation";
 import { OS_ROLES, type Role } from "@/lib/roles";
-import {
-  Home,
-  BookOpen,
-  Users,
-  Compass,
-  User,
-  TreePine,
-  FlaskConical,
-  Award,
-  Heart,
-  LogOut,
-  Terminal,
-  Menu,
-  X,
-} from "lucide-react";
+import { BhavyaIcon, type BhavyaIconName } from "./reference/BhavyaIcons";
+import { LogOut, Terminal, X } from "lucide-react";
 
-const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  Home,
-  BookOpen,
-  Users,
-  Compass,
-  User,
-  TreePine,
-  FlaskConical,
-  Award,
-  Heart,
-  Terminal,
+/* Sheet app-nav icons render through BhavyaIcon (thin line, one style);
+   OS Terminal has no sheet equivalent and stays a plain Lucide glyph. */
+const sheetIconMap: Record<string, BhavyaIconName> = {
+  Home: "home",
+  BookOpen: "learn",
+  Users: "community",
+  Compass: "missions",
+  User: "profile",
+  TreePine: "forest",
+  FlaskConical: "research",
+  Award: "excellence",
+  Heart: "service",
 };
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -89,10 +77,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const navItems = [
     ...appNavItems.map((item) => ({
       ...item,
-      icon: iconMap[item.icon] || Home,
+      icon: sheetIconMap[item.icon] || ("home" as BhavyaIconName),
     })),
     ...(hasOsAccess
-      ? [{ id: "os", label: "OS", href: "/os", icon: Terminal }]
+      ? [{ id: "os", label: "OS", href: "/os", icon: null }]
       : []),
   ];
 
@@ -151,7 +139,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   transition: "all 0.15s ease",
                 }}
               >
-                <item.icon size={18} />
+                {item.icon ? (
+                  <BhavyaIcon name={item.icon} size={18} />
+                ) : (
+                  <Terminal size={18} aria-hidden="true" />
+                )}
                 {item.label}
               </Link>
             );
@@ -222,7 +214,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             fontWeight: 600,
           }}
         >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          {mobileOpen ? <X size={20} /> : <BhavyaIcon name="menu" size={20} />}
           My Bhavya
         </button>
       </div>

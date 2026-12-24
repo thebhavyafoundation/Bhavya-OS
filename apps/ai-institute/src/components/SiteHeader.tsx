@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
-  Search,
-  Menu,
   X,
   TreePine,
   Brain,
@@ -28,6 +26,7 @@ import {
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { BhavyaLogo } from "./BhavyaLogo";
+import { BhavyaIcon } from "./reference/BhavyaIcons";
 import { getPublicNavGroups } from "@/lib/useNavigation";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -159,7 +158,7 @@ export function SiteHeader({
               }
               aria-label="Search"
             >
-              <Search size={16} />
+              <BhavyaIcon name="search" size={16} />
               <span className="nav-search-label">Search</span>
             </button>
             <a
@@ -167,7 +166,7 @@ export function SiteHeader({
               className="nav-cta nav-cta-my"
               aria-label="My Bhavya"
             >
-              My Bhavya
+              <BhavyaIcon name="profile" size={16} /> My Bhavya
             </a>
             <a
               href="/donate"
@@ -182,7 +181,7 @@ export function SiteHeader({
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
             >
-              <Menu size={24} />
+              <BhavyaIcon name="menu" size={24} />
             </button>
           </div>
         </div>
