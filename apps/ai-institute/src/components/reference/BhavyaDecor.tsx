@@ -26,7 +26,7 @@ export function SectionDivider({
       )}
       {variant === "sunrise" && (
         <svg viewBox="0 0 220 36" className={styles.dividerArt}>
-          <circle cx="110" cy="26" r="11" fill="var(--color-accent-gold, #c9a227)" />
+          <circle cx="110" cy="26" r="11" fill="var(--color-accent-gold)" />
           <path d="M20 32 Q55 24 90 32 T160 32 T220 32" fill="none" stroke="currentColor" strokeWidth="1.6" />
           <path d="M0 36 Q35 28 70 36 T140 36 T220 36" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.6" />
         </svg>
@@ -97,10 +97,10 @@ export function BhavyaLoadingMark({ label = "Loading" }: { label?: string }) {
   return (
     <div className={styles.loading} role="status" aria-label={label}>
       <svg viewBox="0 0 220 90" className={styles.loadingArt} aria-hidden="true">
-        <circle cx="110" cy="52" r="17" fill="var(--color-accent-gold, #c9a227)" className={styles.loadingSun} />
+        <circle cx="110" cy="52" r="17" fill="var(--color-accent-gold)" className={styles.loadingSun} />
         <path d="M0 90 L45 52 L85 72 L125 44 L165 68 L220 90 Z" fill="currentColor" opacity="0.75" />
         <path d="M0 90 L60 64 L115 80 L170 60 L220 90 Z" fill="currentColor" />
-        <path d="M15 84 Q45 77 75 84 T135 84 T205 84" fill="none" stroke="var(--color-accent-gold, #c9a227)" strokeWidth="1.8" className={styles.loadingWaves} />
+        <path d="M15 84 Q45 77 75 84 T135 84 T205 84" fill="none" stroke="var(--color-accent-gold)" strokeWidth="1.8" className={styles.loadingWaves} />
       </svg>
       <span className={styles.loadingLabel}>{label}…</span>
     </div>
