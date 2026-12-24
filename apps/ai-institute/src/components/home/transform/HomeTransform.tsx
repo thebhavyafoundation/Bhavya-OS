@@ -133,9 +133,11 @@ export function CalmHero() {
       <div className={styles.heroGlow} aria-hidden="true" />
       <div className={styles.heroStage}>
         <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerBack} />
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerMid} />
-          <img src="/brand/logo-ivory.svg" alt="" aria-hidden="true" width={480} height={470} className={styles.logoLayerFront} />
+          {/* Single crisp official lockup (founder feedback 2026-12-24):
+              offset ivory depth layers ghosted the BHAVYA / FOUNDATION /
+              NATURE.KNOWLEDGE.HERITAGE lettering over the sunrise. */}
+          <img src="/brand/logo-hero.svg" alt="" aria-hidden="true" width={800} height={784} className={styles.logoLayerFront} />
+          <span aria-hidden="true" className={styles.logoShine} />
         </div>
       </div>
       <div className={styles.heroInner}>

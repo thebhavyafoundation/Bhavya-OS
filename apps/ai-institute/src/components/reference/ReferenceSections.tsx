@@ -113,9 +113,7 @@ export function ReferenceHero() {
         <path d="M0,220 L0,180 L220,120 L430,170 L650,105 L870,165 L1090,115 L1280,160 L1440,125 L1440,220 Z" fill="currentColor" />
       </svg>
       <div className={styles.logo3d} role="img" aria-label="Bhavya Foundation — Nature. Knowledge. Heritage.">
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth} />
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoDepth2} />
-        <img src="/brand/logo-official.svg" alt="" aria-hidden="true" width={240} height={235} className={styles.logoFace} />
+        <img src="/brand/logo-hero.svg" alt="" aria-hidden="true" width={800} height={784} className={styles.logoFace} />
       </div>
       <div className={styles.heroInner}>
         <h1 id="hero-heading" className={styles.heroTitle}>
