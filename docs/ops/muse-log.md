@@ -157,3 +157,7 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 - Bottleneck found+fixed: completion backend existed but no UI called it, and progress API authenticated via Supabase while live login is custom session — every progress write failed for real learners. Route now uses getSessionUser; completeLesson open to canonical roles (own progress only), other writes student-only.
 - Tier labels honest only: advanced/expert show subscription-later/abhi-free; no payment/locking built (registration legal gate). No per-lesson check-in thread exists — homework anchored, gap stated in UI. Public curriculum registry (86 modules) untouched, honesty #119 separate.
 - Guard test course-navigation.test.ts. Rollback: revert PR.
+
+## 2026-12-24 queue resume (founder present to tap)
+- #119 closed as superseded by #131 (merged 4d2f6bd, live fingerprint verified 2026-12-23); evidence comment already on #119.
+- #102 recreated on current master: seeded /os/github/repositories and [id] pages (test-seed rows, invented health/Bhavya scores) replaced with redirect to real read-only /os/github; guard test github-seeded-subpages.test.ts. Rollback: revert PR.
