@@ -7,21 +7,12 @@ interface PlaygroundConfig {
   topP: number;
   maxTokens: number;
   systemPrompt: string;
-  model: string;
 }
 
 interface PlaygroundMessage {
   role: "user" | "assistant" | "system";
   content: string;
 }
-
-const models = [
-  { id: "gpt-4", name: "GPT-4", provider: "OpenAI" },
-  { id: "gpt-3.5", name: "GPT-3.5 Turbo", provider: "OpenAI" },
-  { id: "claude-3", name: "Claude 3", provider: "Anthropic" },
-  { id: "llama-3", name: "Llama 3", provider: "Meta" },
-  { id: "gemini", name: "Gemini", provider: "Google" },
-];
 
 const promptTemplates = [
   {
@@ -58,7 +49,6 @@ export function AIPromptPlayground() {
     topP: 1.0,
     maxTokens: 256,
     systemPrompt: "You are a helpful AI assistant.",
-    model: "gpt-4",
   });
   const [messages, setMessages] = useState<PlaygroundMessage[]>([]);
   const [input, setInput] = useState("");
@@ -103,6 +93,7 @@ export function AIPromptPlayground() {
     const template = promptTemplates.find((t) => t.id === templateId);
     if (template) {
       setSelectedTemplate(templateId);
+      setInput(template.template.replace("{input}", "").trimEnd() + " ");
     }
   };
 
@@ -114,7 +105,12 @@ export function AIPromptPlayground() {
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold">AI Prompt Playground</h3>
+        <h3 className="text-lg font-bold">
+          AI Prompt Playground{" "}
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent-gold">
+            Simulated preview
+          </span>
+        </h3>
         <div className="flex gap-2">
           <button
             onClick={() => setShowStats(!showStats)}
@@ -131,26 +127,18 @@ export function AIPromptPlayground() {
         </div>
       </div>
 
+      <p className="text-xs text-white/50 mb-4">
+        Simulated preview — replies are pre-written examples produced in your
+        browser. No live AI model is called, and the illustrative controls
+        below do not change the simulated reply.
+      </p>
+
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         {/* Controls */}
         <div className="lg:col-span-1 space-y-4">
-          {/* Model Selection */}
-          <div>
-            <label className="text-xs text-white/40 block mb-1">Model</label>
-            <select
-              value={config.model}
-              onChange={(e) =>
-                setConfig((prev) => ({ ...prev, model: e.target.value }))
-              }
-              className="w-full bg-bg-primary/30 border border-white/10 rounded-lg px-3 py-2 text-white text-sm"
-            >
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.provider})
-                </option>
-              ))}
-            </select>
-          </div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/40">
+            Illustrative controls
+          </p>
 
           {/* Temperature */}
           <div>
@@ -262,8 +250,9 @@ export function AIPromptPlayground() {
           <div className="flex-1 bg-bg-primary/30 rounded-lg p-4 mb-4 h-80 overflow-y-auto space-y-3">
             {messages.length === 0 && (
               <div className="text-center text-white/30 text-sm py-12">
-                Start a conversation to see how different parameters affect the
-                output.
+                Type a prompt to see a simulated reply. In a real model API
+                the parameters on the left would shape the output; here they
+                are illustrative only.
               </div>
             )}
             {messages.map((msg, i) => (
@@ -279,7 +268,9 @@ export function AIPromptPlayground() {
                   }`}
                 >
                   <div className="text-[10px] text-white/40 mb-1">
-                    {msg.role === "user" ? "You" : config.model}
+                    {msg.role === "user"
+                      ? "You"
+                      : "Simulated reply — not a live model"}
                   </div>
                   <div className="text-sm whitespace-pre-wrap">
                     {msg.content}
@@ -314,7 +305,6 @@ export function AIPromptPlayground() {
             <div className="flex gap-4 mb-4 text-xs text-white/40">
               <span>Messages: {messages.length}</span>
               <span>~{tokenCount} tokens</span>
-              <span>Model: {config.model}</span>
               <span>Temp: {config.temperature}</span>
             </div>
           )}
@@ -329,7 +319,7 @@ export function AIPromptPlayground() {
                 e.key === "Enter" && !e.shiftKey && generateResponse()
               }
               className="flex-1 bg-bg-primary/30 border border-white/10 rounded-lg px-4 py-3 text-white text-sm"
-              placeholder="Type your prompt..."
+              placeholder="Type a prompt for the simulated reply..."
               disabled={isGenerating}
             />
             <button
@@ -337,7 +327,7 @@ export function AIPromptPlayground() {
               disabled={isGenerating || !input.trim()}
               className="px-6 py-3 bg-accent-green text-text-primary font-semibold rounded-lg hover:bg-accent-green/80 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isGenerating ? "..." : "Send"}
+              {isGenerating ? "..." : "Simulate reply"}
             </button>
           </div>
         </div>

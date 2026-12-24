@@ -71,7 +71,7 @@ export function AITutor() {
     {
       role: "tutor",
       content:
-        "Welcome! I'm your AI tutor. I'll help you understand today's lesson through questions and exploration. What would you like to learn about?",
+        "Welcome! This is a simulated tutor preview: replies are pre-written prompts, not answers from a live AI tutor. Use them to practise explaining today's lesson in your own words.",
       type: "question",
     },
   ]);
@@ -207,7 +207,12 @@ export function AITutor() {
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold">AI Tutor</h3>
+        <h3 className="text-lg font-bold">
+          AI Tutor{" "}
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent-gold">
+            Simulated preview
+          </span>
+        </h3>
         <div className="flex gap-2">
           {tutorPersonalities.map((p) => (
             <button
@@ -225,6 +230,11 @@ export function AITutor() {
           ))}
         </div>
       </div>
+
+      <p className="text-xs text-white/50 mb-4">
+        Simulated preview — replies are pre-written prompts chosen in your
+        browser. No live AI tutor reads or answers your message.
+      </p>
 
       {/* Context Bar */}
       <div className="flex items-center gap-4 mb-4 p-3 bg-bg-primary/30 rounded-lg">
@@ -268,7 +278,7 @@ export function AITutor() {
             >
               {msg.role === "tutor" && msg.type && (
                 <div className="text-[10px] text-white/40 mb-1 capitalize">
-                  {msg.type}
+                  simulated · {msg.type}
                 </div>
               )}
               <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
@@ -305,7 +315,7 @@ export function AITutor() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           className="flex-1 bg-bg-primary/30 border border-white/10 rounded-lg px-4 py-3 text-white text-sm"
-          placeholder="Ask your tutor a question..."
+          placeholder="Type a message for the simulated tutor..."
           disabled={isTyping}
         />
         <button
