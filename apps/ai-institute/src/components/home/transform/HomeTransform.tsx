@@ -200,7 +200,7 @@ export function AnimatedCounts({ counts }: { counts: HomeTransformProps["counts"
   return (
     <section className={styles.section} aria-labelledby="counts-heading" data-scene="knowledge">
       <div className={styles.container}>
-        <p className={styles.kicker}>Chapter I · Knowledge — active</p>
+        <p className={styles.kicker}>Knowledge — active</p>
         <h2 id="counts-heading" className={styles.heading}>Where we actually stand</h2>
         <div className={styles.chartCard}>
           <div className={styles.tabRow} role="tablist" aria-label="Count view">
@@ -273,7 +273,7 @@ export function SwapCourses({ courses }: { courses: CourseSummary[] }) {
   return (
     <section className={styles.section} aria-labelledby="swap-heading" data-scene="knowledge">
       <div className={styles.container}>
-        <p className={styles.kicker}>Chapter II · The catalogue</p>
+        <p className={styles.kicker}>The catalogue</p>
         <h2 id="swap-heading" className={styles.heading}>Arrange your ascent</h2>
         <p className={styles.lede}>
           Tap two course cards to swap them. Real courses, real lesson counts.
@@ -324,7 +324,7 @@ export function MethodAccordion() {
   return (
     <section className={styles.section} aria-labelledby="method-heading" data-scene="ethics">
       <div className={styles.container}>
-        <p className={styles.kicker}>Chapter III · The method</p>
+        <p className={styles.kicker}>The method</p>
         <h2 id="method-heading" className={styles.heading}>
           Context → Task → Format → Check
         </h2>
@@ -368,7 +368,7 @@ export function OsPreview() {
   return (
     <section className={styles.section} aria-labelledby="os-heading" data-scene="os">
       <div className={styles.container}>
-        <p className={styles.kicker}>Chapter IV · Inside Bhavya OS</p>
+        <p className={styles.kicker}>Inside Bhavya OS</p>
         <h2 id="os-heading" className={styles.heading}>The operating system, honestly</h2>
         <div className={styles.board}>
           <div className={styles.boardCard}>
