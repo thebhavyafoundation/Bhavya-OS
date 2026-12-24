@@ -139,6 +139,9 @@ export function SiteFooter() {
             &copy;{" "}
             <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
             Bhavya Foundation. Building for Generations.
+            <span style={{ display: "block", marginTop: "var(--space-2)" }}>
+              A public mission in formation — formal registration is pending.
+            </span>
           </p>
           <div style={{ display: "flex", gap: "var(--space-4)" }}>
             <a

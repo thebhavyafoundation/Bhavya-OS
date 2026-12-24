@@ -7,7 +7,7 @@
  *
  * Truth overrides vs the reference artwork: no invented impact stats
  * (hectares / trees / water bodies), commitment tense for planned work,
- * Support Us routes to the honest support page (not yet registered).
+ * Support Us routes to the support page; formal status lives in the footer.
  * Images persist after arrival: no reveal/parallax fade to invisible.
  */
 import { useEffect, useRef } from "react";
@@ -129,7 +129,6 @@ export function ReferenceHero() {
           knowledge is accessible, heritage is preserved, and communities
           flourish together.
         </p>
-        <p className={styles.heroTruth}>Not yet registered — stated plainly.</p>
         <div className={styles.heroCtas}>
           <Link href="#missions" prefetch={false} className={styles.goldButton}>
             Explore Bhavya

@@ -172,7 +172,7 @@ export function SiteHeader({
             <a
               href="/donate"
               className="nav-cta nav-cta-support"
-              aria-label="Support us — not yet registered, stated plainly on the support page"
+              aria-label="Support Bhavya Foundation"
             >
               Support Us
             </a>

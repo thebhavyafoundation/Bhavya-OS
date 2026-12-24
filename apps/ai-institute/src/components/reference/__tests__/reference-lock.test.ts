@@ -95,21 +95,21 @@ describe("reference design lock (Image 1)", () => {
     expect(ref).toContain("styles.sunGlow");
   });
 
-  it("truth: not-yet-registered stated in hero", () => {
-    expect(ref).toContain("Not yet registered — stated plainly.");
+  it("hero carries no status over-explanation (founder 2026-12-24)", () => {
+    expect(ref).not.toContain("Not yet registered");
+    expect(ref).not.toContain("stated plainly");
   });
 });
 
 describe("exact hero scene (founder 2026-12-23 19:29, homepage only)", () => {
   const ref = read("components/reference/ReferenceSections.tsx");
   const css = read("components/reference/ReferenceSections.module.css");
-  it("uses exact scene asset, animated layers, truth line separate", () => {
+  it("uses exact scene asset and animated layers", () => {
     expect(ref).toContain("hero-sunrise-himalaya.svg");
-    for (const cls of ["sunRays", "mistFar", "birds", "leaves", "heroTruth"]) {
+    for (const cls of ["sunRays", "mistFar", "birds", "leaves"]) {
       expect(ref).toContain(cls);
       expect(css).toContain(`.${cls}`);
     }
-    expect(ref).toContain("Not yet registered — stated plainly.");
   });
   it("pillar bar overlaps lower centre, reduced-motion static", () => {
     expect(css).toContain("width: min(64rem, 66%)");
