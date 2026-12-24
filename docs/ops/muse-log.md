@@ -161,3 +161,6 @@ Legacy Vercel status failure = expected noise only once #29-intent is in flight;
 ## 2026-12-24 queue resume (founder present to tap)
 - #119 closed as superseded by #131 (merged 4d2f6bd, live fingerprint verified 2026-12-23); evidence comment already on #119.
 - #102 recreated on current master: seeded /os/github/repositories and [id] pages (test-seed rows, invented health/Bhavya scores) replaced with redirect to real read-only /os/github; guard test github-seeded-subpages.test.ts. Rollback: revert PR.
+
+## 2026-12-24 #100 recreated: simulated AI labelled honestly
+- Playground model picker (GPT-4/Claude never called) deleted, simulated-preview banner; tutor/mentor canned replies labelled simulated; FAQ cloud-lab/GPU claims rewritten; curriculum Labs caveat. Guard test knowledge-honesty.test.ts. Rollback: revert PR.
