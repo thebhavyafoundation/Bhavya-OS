@@ -8,7 +8,6 @@ import { JobActions, RequestApprovalButton, DecisionForm, NewVersionForm, Integr
 import { LessonIntakeForm } from "../../components/intake";
 import { MissionGraph } from "../../components/graph";
 import { diffVersions } from "@/lib/mission-compare";
-import { getGitHubData } from "@/lib/os-data";
 import { courses as academyCourses } from "@/data/academy-courses";
 
 function canonicalLessonLink(path: string): { href: string; label: string } | null {
@@ -26,36 +25,17 @@ function canonicalLessonLink(path: string): { href: string; label: string } | nu
   return null;
 }
 
-function evaluationFacts(path: string) {
+/**
+ * Historical evaluation artifacts reference `github-os:repository:<id>`.
+ * That dataset is seeded locally (apps/github-os seed) with invented
+ * stars/scores and no provenance, so its numbers are never re-displayed
+ * here as facts or as a live reference. Only the reference itself and
+ * this disclaimer are shown; any scores embedded in the historical
+ * version note above are likewise seeded and unverified.
+ */
+function seededEvaluationRef(path: string): string | null {
   const m = /^github-os:repository:(.+)$/.exec(path);
-  if (!m) return null;
-  let row: Record<string, unknown> | undefined;
-  try {
-    const data = getGitHubData();
-    const rows = data.repositories as unknown as Record<string, unknown>[];
-    row = rows.find((r) => String(r.id) === m[1]);
-  } catch {
-    return null;
-  }
-  if (!row) return null;
-  const str = (v: unknown) => (typeof v === "string" && v ? v : null);
-  const num = (v: unknown) => (typeof v === "number" ? String(v) : null);
-  const facts = [
-    row.name ? `Repository: ${String(row.name)}` : null,
-    str(row.language) ? `Language: ${row.language}` : null,
-    num(row.stars) ? `Stars: ${row.stars}` : null,
-    num(row.forks) ? `Forks: ${row.forks}` : null,
-    str(row.license) ? `License: ${row.license}` : null,
-    num(row.health_score) ? `Health: ${row.health_score}` : null,
-    num(row.technology_score) ? `Technology: ${row.technology_score}` : null,
-    str(row.engineering_maturity) ? `Maturity: ${row.engineering_maturity}` : null,
-  ].filter((x): x is string => Boolean(x));
-  const recommendations = [
-    num(row.bhavya_score) ? `Bhavya score: ${row.bhavya_score}` : null,
-    str(row.recommendation_type) ? `Recommended action: ${row.recommendation_type}` : null,
-    str(row.why_bhavya_cares) ? `Rationale: ${row.why_bhavya_cares}` : null,
-  ].filter((x): x is string => Boolean(x));
-  return { facts, recommendations };
+  return m ? m[1] : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -163,19 +143,19 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               {(() => {
                 const ref = versions.map((v) => v.path).find((p) => p.startsWith("github-os:repository:"));
                 if (!ref) return null;
-                const panel = evaluationFacts(ref);
-                if (!panel) return null;
+                const repoRef = seededEvaluationRef(ref);
                 return (
                   <div className="mt-4 rounded-lg bg-bg-primary/50 border border-border-primary p-4 text-xs">
-                    <div className="font-semibold text-text-primary mb-2">GitHub OS facts (live reference — not copied)</div>
-                    <div className="text-text-secondary">
-                      <span className="font-semibold text-text-primary">FACT: </span>
-                      {panel.facts.length > 0 ? panel.facts.join(" · ") : "No fact fields available."}
-                    </div>
-                    <div className="text-text-secondary mt-1">
-                      <span className="font-semibold text-text-primary">RECOMMENDATION (heuristic, not Bhavya fact): </span>
-                      {panel.recommendations.length > 0 ? panel.recommendations.join(" · ") : "No recommendation recorded."}
-                    </div>
+                    <div className="font-semibold text-text-primary mb-2">Seeded GitHub OS reference (not live data)</div>
+                    <p className="text-text-secondary">
+                      This evaluation was created from the seeded local github-os dataset
+                      {repoRef ? <> (record <span className="font-mono">{repoRef}</span>)</> : null}.
+                      Its stars and health/technology/Bhavya scores were invented seed
+                      values with no provenance, so they are not shown as facts here —
+                      including any scores embedded in the historical version note above.
+                      For live, authenticated GitHub data, use{" "}
+                      <Link href="/os/github" className="text-accent-gold hover:underline">the GitHub page</Link>.
+                    </p>
                   </div>
                 );
               })()}

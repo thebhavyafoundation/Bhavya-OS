@@ -443,6 +443,16 @@ export interface GitHubADR {
   consequences: string;
 }
 
+/**
+ * @deprecated Seeded-data accessor. Rows come from the local github-os
+ * database, whose only writer is the apps/github-os seed (invented stars
+ * and health/technology/Bhavya scores, no provenance column). Never
+ * present these values as live or verified GitHub data. Remaining
+ * consumers are the /os/github surfaces being replaced by the
+ * authenticated read-only GitHub view (#98) and seeded-subpage removal
+ * (#102); delete the getGitHub* accessors once those merge. Mission
+ * Control no longer consumes this data.
+ */
 export interface GitHubData {
   repositories: GitHubRepository[];
   recentActivity: GitHubActivityEvent[];
