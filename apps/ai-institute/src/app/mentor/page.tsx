@@ -135,22 +135,16 @@ export default function MentorPage() {
           <span style={{ fontSize: "var(--text-lg)" }}>&larr;</span> Dashboard
         </Link>
         <div className="flex items-center gap-2">
-          <div
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: "50%",
-              background: "var(--color-status-success)",
-              animation: "pulse-soft 2s infinite",
-            }}
-          />
           <span
             style={{
               fontSize: "var(--text-xs)",
-              color: "var(--color-status-success)",
+              color: "var(--color-text-gold)",
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
             }}
           >
-            AI Mentors
+            Simulated preview
           </span>
         </div>
       </div>
@@ -178,8 +172,8 @@ export default function MentorPage() {
             color: "var(--color-text-tertiary)",
           }}
         >
-          {publicAgents.length} specialized mentors for every aspect of your
-          learning journey
+          {publicAgents.length} curated mentor personas for every aspect of
+          your learning journey
         </p>
         <p
           style={{
@@ -188,8 +182,9 @@ export default function MentorPage() {
             marginTop: "var(--space-2)",
           }}
         >
-          Guided preview — mentors currently respond with curated guidance while
-          the full AI mentor is under development.
+          Simulated preview — replies are pre-written, keyword-matched
+          guidance produced in your browser. No live AI model reads or answers
+          your message; the full AI mentor is under development.
         </p>
       </motion.div>
 
@@ -427,22 +422,16 @@ export default function MentorPage() {
                 gap: 6,
               }}
             >
-              <div
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: "50%",
-                  background: "var(--color-status-success)",
-                  animation: "pulse-soft 2s infinite",
-                }}
-              />
               <span
                 style={{
                   fontSize: "10px",
-                  color: "var(--color-status-success)",
+                  color: "var(--color-text-gold)",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
                 }}
               >
-                Available
+                Simulated preview
               </span>
             </div>
           </div>
@@ -581,7 +570,7 @@ export default function MentorPage() {
                         marginLeft: 4,
                       }}
                     >
-                      {selectedAgent.name} is thinking...
+                      Selecting a pre-written reply...
                     </span>
                   </div>
                 </div>
@@ -637,7 +626,7 @@ export default function MentorPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`Ask ${selectedAgent.name} anything...`}
+                placeholder="Type a message — replies are pre-written guidance..."
                 style={{
                   flex: 1,
                   padding: "12px 16px",
